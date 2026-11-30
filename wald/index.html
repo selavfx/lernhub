@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2f7d4a">
+<title>Wald-Abenteuer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌲</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#2f7d4a;--p2:#e4f4e8;--o:#ff9f1c;--g:#1fae6f;--r:#ef476f;--b:#2f80ed;--ink:#26332b;--mut:#66756b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Baloo 2',system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(160deg,#e3f5e6 0%,#f2f7e2 50%,#fff3e0 100%);background-attachment:fixed;font-size:18px}
+button{font-family:inherit}
+#app{max-width:640px;margin:0 auto;min-height:100dvh}
+
+/* Home */
+.home{padding:20px 16px 40px}
+.hello{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:26px;margin:0;line-height:1.1}
+.namebtn{color:var(--p);cursor:pointer;border-bottom:2px dashed #a9d6b5}
+.nmi{font:inherit;font-size:24px;width:160px;padding:2px 8px;border:3px solid var(--p);border-radius:10px}
+.total{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 3px 0 rgba(47,125,74,.15);white-space:nowrap}
+.sub{margin:4px 0 18px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:#fff;border-radius:20px;padding:14px 14px 12px;box-shadow:0 4px 0 rgba(47,125,74,.18);cursor:pointer;border:3px solid transparent;position:relative;text-align:left;color:inherit;font-size:inherit}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(47,125,74,.18)}
+.card .ic{font-size:34px;line-height:1.1}
+.card .nm{font-weight:800;font-size:19px;line-height:1.1;margin-top:6px}
+.card .ds{font-size:14px;color:var(--mut);line-height:1.25;margin-top:2px}
+.card .st{margin-top:6px;font-size:20px;letter-spacing:2px;color:#f5b400}
+.card .st i{font-style:normal;color:#dfe6dc}
+.card.wide{grid-column:1/-1;background:linear-gradient(120deg,#2f7d4a,#5aa65f);color:#fff;display:flex;align-items:center;gap:14px}
+.card.wide .ds{color:#dff3e2}
+.card.wide .st i{color:#8cc493}
+.toR{display:block;text-align:center;margin:18px 0 0;color:var(--p);font-weight:800;text-decoration:none}
+details.parents{margin-top:18px;background:rgba(255,255,255,.85);border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.4}
+details.parents summary{font-weight:800;cursor:pointer}
+.ptab{width:100%;border-collapse:collapse;margin:8px 0}
+.ptab td{padding:4px 2px;border-bottom:1px solid #eee}
+.ptab td:not(:first-child){text-align:right;white-space:nowrap}
+.errs{margin:4px 0 0;padding-left:20px}
+.mini{font-size:14px;border:none;background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.foot{margin-top:14px;display:flex;gap:8px;justify-content:center}
+
+/* Game */
+.game{display:flex;flex-direction:column;height:100dvh}
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.back{border:none;background:#fff;border-radius:12px;font-size:18px;width:42px;height:42px;cursor:pointer;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.dots{display:flex;gap:6px;flex:1;flex-wrap:wrap;align-items:center}
+.dot{width:13px;height:13px;border-radius:50%;background:#cfe3d3;transition:transform .2s}
+.dot.done{background:var(--g)}.dot.half{background:var(--o)}.dot.miss{background:#b5bdb7}
+.dot.now{background:var(--p);transform:scale(1.35)}
+.scroll{flex:1;overflow:auto;padding:2px 12px 16px;-webkit-overflow-scrolling:touch}
+.task{background:#fff;border-radius:22px;padding:16px;box-shadow:0 4px 0 rgba(47,125,74,.14)}
+.ttl{font-weight:800;font-size:21px;line-height:1.2}
+.tip{font-size:15px;color:var(--mut);margin:2px 0 6px;line-height:1.3}
+.img{margin:10px auto 4px;max-width:300px}
+.ill{width:100%;height:auto;display:block}
+.img>svg[viewBox="0 0 100 100"],.img>svg[viewBox="0 0 100 120"]{max-width:170px;margin:0 auto}
+.choices{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.chgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.ch{font-size:18px;text-align:left;padding:10px 12px;border-radius:14px;border:3px solid #dcebdf;background:#fff;cursor:pointer;color:var(--ink);line-height:1.25}
+.chgrid .ch{padding:6px}
+.ch.sel{border-color:var(--p);background:var(--p2)}
+.ch.ok{border-color:var(--g);background:#e6f8f0}
+.ch.no{border-color:var(--r);background:#ffe9ee;opacity:.6}
+.choices .ch.no{text-decoration:line-through}
+.mcount{font-size:15px;color:var(--mut);margin-top:6px}
+.tline{font-size:20px;font-weight:700;margin:12px 0 8px;line-height:1.3}
+.inp{width:100%;font:inherit;font-size:24px;font-weight:700;padding:8px 12px;border:3px dashed #a9d6b5;border-radius:14px;background:#f6fbf7;color:var(--ink);outline:none}
+.inp:focus{border-style:solid;border-color:var(--p)}
+.inp.ok{border:3px solid var(--g);background:#e6f8f0;color:#137a52}
+.inp.sol{border:3px solid var(--b);background:#e8f1ff;color:var(--b)}
+.srow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #edf3ee}
+.srow:last-child{border-bottom:none}
+.stx{flex:1;font-size:17px;line-height:1.25}
+.seg{display:flex;gap:4px;flex:none}
+.seg button{font-size:15px;font-weight:800;padding:8px 9px;border-radius:12px;border:3px solid #dcebdf;background:#fff;cursor:pointer;color:var(--ink);min-width:66px}
+.seg button.on{border-color:var(--p);background:var(--p);color:#fff}
+.srow.good .seg button.on{border-color:var(--g);background:var(--g)}
+.srow.bad{background:#ffeef2;border-radius:10px}
+.srow.bad .seg button.on{border-color:var(--r);background:var(--r)}
+.srow.sol .seg button.on{border-color:var(--b);background:var(--b)}
+.srow.good .seg,.srow.sol .seg{pointer-events:none}
+.built{min-height:62px;border:3px dashed #a9d6b5;border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 10px;background:#f6fbf7}
+.built.ok{border:3px solid var(--g);background:#e6f8f0}
+.built.sol{border:3px solid var(--b);background:#e8f1ff}
+.built.bad{border-color:var(--r);background:#fff3f5}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font-size:19px;font-weight:700;padding:6px 12px;border-radius:12px;border:none;background:#fff1da;box-shadow:0 3px 0 #f0cf98;cursor:pointer;color:var(--ink)}
+.chip.used{visibility:hidden}
+.built .chip{background:#fff;box-shadow:0 2px 0 #cfe3d3}
+.ph{color:#9db3a3;font-size:15px;padding:4px 6px}
+.hitr{fill:transparent;cursor:pointer}
+.hitr.ok{fill:rgba(31,174,111,.42);stroke:#1fae6f;stroke-width:3}
+.hitr.no{fill:rgba(239,71,111,.32)}
+.fb{margin-top:12px;border-radius:14px;padding:10px 12px;font-size:17px;line-height:1.4;display:none}
+.fb.show{display:block;animation:pop .25s ease-out}
+.fb.ok{background:#e6f8f0}.fb.hint{background:#fff1da}.fb.sol{background:#e8f1ff}
+@keyframes pop{from{transform:scale(.96);opacity:.3}to{transform:none;opacity:1}}
+.bar{flex:none;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.07);border-radius:20px 20px 0 0}
+.next{font-size:23px;font-weight:800;height:60px;border:none;border-radius:16px;background:var(--p);color:#fff;width:100%;cursor:pointer;box-shadow:0 4px 0 #1f5a34}
+.next:active{transform:translateY(3px);box-shadow:none}
+.next:disabled{opacity:.4;cursor:default}
+.next.light{background:#fff;color:var(--p);box-shadow:0 4px 0 #cfe3d3}
+
+/* End */
+.end{padding:50px 20px;text-align:center}
+.end h2{font-size:32px;margin:10px 0 4px}
+.bigstars{font-size:64px;letter-spacing:6px;color:#f5b400}
+.bigstars i{font-style:normal;color:#dfe6dc}
+.end p{font-size:19px;color:var(--mut);margin:6px 0 24px}
+.end .next{margin-bottom:12px;max-width:360px}
+
+/* Lernkarte */
+.ov{position:fixed;inset:0;background:linear-gradient(160deg,#e3f5e6,#f2f7e2 60%,#fff3e0);z-index:40;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+.ohead{display:flex;align-items:center;gap:10px;padding:10px 12px;font-weight:800;font-size:21px}
+.ohead span{flex:1}
+.obody{flex:1;overflow:auto;padding:0 12px 16px}
+.lc{background:#fff;border-radius:20px;padding:12px 14px;box-shadow:0 4px 0 rgba(47,125,74,.13);margin-bottom:12px;font-size:17px;line-height:1.4}
+.lc h3{margin:0 0 4px;font-size:20px}
+.lc p{margin:4px 0}
+.lc ul{margin:4px 0;padding-left:20px}
+.lc .ex{background:#f2f8f3;border-radius:10px;padding:6px 10px;font-weight:700}
+.merk{background:#fffbea;border-radius:12px;padding:8px 10px;font-weight:800;text-align:center;font-size:19px;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>div{background:#f6fbf7;border-radius:14px;padding:8px}
+.two h4{margin:0 0 4px;font-size:19px;text-align:center}
+.two ul{padding-left:18px;font-size:15px;margin:4px 0}
+.ftab{width:100%;border-collapse:collapse}
+.ftab td{padding:4px;border-bottom:1px solid #eef3ef;vertical-align:middle;font-size:16px}
+.ftab td.pic{width:64px}
+.ftab svg{width:60px;height:auto;display:block}
+.pair{background:#f6fbf7;border-radius:12px;padding:6px 10px;margin:6px 0;font-size:16px}
+.pair b{color:var(--p)}
+
+.cf{position:fixed;top:-14px;width:10px;height:14px;border-radius:2px;z-index:50;pointer-events:none;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(600deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- Helfer ---------- */
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pickN=(a,n)=>shuffle(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip=s=>String(s).replace(/<[^>]*>/g,'');
+const f1=n=>Math.round(n*10)/10;
+const KEY='waldabenteuer-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
+S.w=S.w||{};S.st=S.st||{};S.err=S.err||{};S.seen=S.seen||{};
+if(S.sound===undefined)S.sound=true;if(!S.name)S.name='Wald-Profi';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- Zeichnungen (SVG) ---------- */
+function cr(p){const n=p.length;let d=`M${p[0][0]} ${p[0][1]}`;for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
+  d+=`C${f1(b[0]+(c[0]-a[0])/6)} ${f1(b[1]+(c[1]-a[1])/6)} ${f1(c[0]-(e[0]-b[0])/6)} ${f1(c[1]-(e[1]-b[1])/6)} ${c[0]} ${c[1]}`;}return d+'Z';}
+const mir=h=>h.concat(h.slice(1,-1).reverse().map(([x,y])=>[100-x,y]));
+const poly=p=>'M'+p.map(q=>q.join(' ')).join('L')+'Z';
+const veins=(c,ys,base,tip,w)=>`<path d="M50 ${base}L50 ${tip}${ys.map(([y,dx])=>`M50 ${y}l${dx} -${w}M50 ${y}l-${dx} -${w}`).join('')}" stroke="${c}" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/>`;
+const LEAF={
+  eiche:()=>{const d=cr(mir([[50,8],[58,10],[63,18],[57,27],[69,30],[74,40],[62,47],[77,54],[77,65],[63,69],[69,79],[64,87],[55,88],[53,96],[50,98]]));
+    return `<path d="M50 96L50 116" stroke="#4f6b2a" stroke-width="3" stroke-linecap="round"/><path d="${d}" fill="#7aa83f" stroke="#4f6b2a" stroke-width="2"/>${veins('#3d5520',[[30,14],[52,20],[72,16]],96,12,10)}`;},
+  buche:()=>{const d=cr(mir([[50,6],[58,11],[65,21],[70,33],[72,46],[71,58],[67,70],[61,82],[55,91],[50,95]]));
+    return `<path d="M50 93L50 116" stroke="#3f6b33" stroke-width="3" stroke-linecap="round"/><path d="${d}" fill="#5fa04a" stroke="#3f6b33" stroke-width="2"/>${veins('#2d5224',[[28,14],[42,18],[56,19],[70,17],[82,12]],93,10,9)}`;},
+  ahorn:()=>{const d=poly(mir([[50,4],[55,17],[61,15],[59,32],[75,23],[90,19],[85,33],[94,41],[80,49],[72,54],[85,70],[72,71],[66,80],[56,78],[50,84]]));
+    return `<path d="M50 82L50 116" stroke="#3a6b2e" stroke-width="3" stroke-linecap="round"/><path d="${d}" fill="#4f9a3c" stroke="#2f5e24" stroke-width="2" stroke-linejoin="round"/><path d="M50 82L50 10M50 82L86 24M50 82L14 24M50 82L80 66M50 82L20 66" stroke="#2a5520" stroke-width="1.6" opacity=".55" fill="none"/>`;},
+  kastanie:()=>{const lf=cr(mir([[50,100],[55,88],[60,62],[61,42],[57,28],[50,22]]));
+    const g=[[-72,.62],[-36,.86],[0,1],[36,.86],[72,.62]].map(([a,s])=>`<path d="${lf}" transform="translate(50 100) rotate(${a}) scale(${s}) translate(-50 -100)" fill="#4e9640" stroke="#2f5e24" stroke-width="2"/><path d="M50 100L50 26" transform="translate(50 100) rotate(${a}) scale(${s}) translate(-50 -100)" stroke="#2a5520" stroke-width="1.6" opacity=".5"/>`).join('');
+    return `<path d="M50 100L50 118" stroke="#3a6b2e" stroke-width="3" stroke-linecap="round"/>${g}`;},
+  linde:()=>{const d=cr(mir([[50,8],[58,17],[68,29],[75,44],[77,60],[72,76],[62,86],[54,86],[50,80]]));
+    return `<path d="M50 82L50 116" stroke="#467a34" stroke-width="3" stroke-linecap="round"/><path d="${d}" fill="#6db04e" stroke="#3e6e2c" stroke-width="2"/>${veins('#2f5a22',[[66,18],[50,20],[34,16]],82,12,10)}`;}
+};
+const leafSVG=k=>`<svg viewBox="0 0 100 120" class="ill">${LEAF[k]()}</svg>`;
+const FRUIT={
+  ahorn:`<g stroke="#7f852a" stroke-width="1.5"><path d="M47 62C34 40 14 30 8 40C4 51 22 63 42 73Z" fill="#d4dc6a"/><path d="M53 62C66 40 86 30 92 40C96 51 78 63 58 73Z" fill="#d4dc6a"/><path d="M42 68Q26 52 12 42M43 72Q28 60 12 50M58 68Q74 52 88 42M57 72Q72 60 88 50" fill="none" opacity=".5"/><ellipse cx="43" cy="69" rx="8" ry="7" fill="#a9b83c"/><ellipse cx="57" cy="69" rx="8" ry="7" fill="#a9b83c"/></g><path d="M50 64Q50 48 56 34" stroke="#6d6a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  eiche:`<path d="M50 30L53 16" stroke="#6b4a22" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="50" cy="62" rx="16" ry="24" fill="#b5893f" stroke="#7a5a28" stroke-width="2"/><ellipse cx="44" cy="62" rx="4" ry="11" fill="#fff" opacity=".28"/><path d="M31 48C31 26 69 26 69 48C62 53 38 53 31 48Z" fill="#8a6a3a" stroke="#5e4520" stroke-width="2"/><path d="M38 38l4 3M46 35l4 3M54 35l4 3M62 38l3 3M36 45l4 3M44 43l4 3M52 43l4 3M60 44l4 3" stroke="#5e4520" stroke-width="1.5" stroke-linecap="round"/><circle cx="50" cy="86" r="2.2" fill="#7a5a28"/>`,
+  buche:`<path d="M50 80L50 96" stroke="#5e3c1a" stroke-width="3" stroke-linecap="round"/>${[-62,-22,22,62].map(a=>`<ellipse cx="50" cy="52" rx="9" ry="27" transform="rotate(${a} 50 80)" fill="#a06d36" stroke="#6b4423" stroke-width="3" stroke-dasharray="1.5 2.5"/>`).join('')}<path d="M39 78L45 44L51 78Z" fill="#7a4a22" stroke="#4e2c12" stroke-width="1.5" stroke-linejoin="round"/><path d="M49 78L55 44L61 78Z" fill="#8a5428" stroke="#4e2c12" stroke-width="1.5" stroke-linejoin="round"/><path d="M45 50L44 72M55 50L56 72" stroke="#fff" opacity=".3" stroke-width="2"/>`,
+  kastanie:`<g stroke="#5f8a2a" stroke-width="2" stroke-linecap="round">${Array.from({length:14},(_,i)=>{const a=i/14*Math.PI*2;return `<path d="M${f1(40+Math.cos(a)*27)} ${f1(52+Math.sin(a)*27)}L${f1(40+Math.cos(a)*35)} ${f1(52+Math.sin(a)*35)}"/>`;}).join('')}<circle cx="40" cy="52" r="27" fill="#93c24f"/></g><circle cx="40" cy="52" r="19" fill="#f1ecd4"/><circle cx="62" cy="62" r="22" fill="#7b3f1d" stroke="#4e2610" stroke-width="2"/><ellipse cx="64" cy="73" rx="12" ry="8" fill="#d9c49c"/><ellipse cx="54" cy="52" rx="6" ry="4" fill="#fff" opacity=".35"/>`,
+  linde:`<path d="M26 10C42 8 54 28 58 58C52 63 45 60 41 50C35 36 26 22 26 10Z" fill="#dfe6a8" stroke="#a9b45f" stroke-width="1.5"/><path d="M28 12Q44 30 54 56" stroke="#a9b45f" fill="none" stroke-width="1.2"/><path d="M47 42Q52 58 51 70M51 70L43 84M51 70L52 88M51 70L61 82" stroke="#8a7a4a" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="43" cy="86" r="5.5" fill="#b59a5a" stroke="#7d6a3a"/><circle cx="52" cy="90" r="5.5" fill="#b59a5a" stroke="#7d6a3a"/><circle cx="62" cy="84" r="5.5" fill="#b59a5a" stroke="#7d6a3a"/>`
+};
+const fruitSVG=k=>`<svg viewBox="0 0 100 100" class="ill">${FRUIT[k]}</svg>`;
+
+function twigSVG(k){
+  const fi=k==='fichte',y0=fi?44:84,by=x=>y0+(x-8)*.04;
+  let cones='',nd='',nd2='';
+  for(let x=14;x<=188;x+=6.5){const y=f1(by(x));
+    if(fi){for(let a=0;a<360;a+=40){const r=a*Math.PI/180;nd+=`M${f1(x)} ${y}l${f1(Math.cos(r)*6+4)} ${f1(Math.sin(r)*11)}`;}}
+    else{nd+=`M${f1(x)} ${y}l3 -14`;nd2+=`M${f1(x)} ${y}l3 14`;}}
+  [62,138].forEach(cx=>{const cy=by(cx);let sc='';
+    if(fi){for(let yy=14;yy<=60;yy+=7)sc+=`M${cx-9} ${f1(cy+yy)}Q${cx} ${f1(cy+yy+6)} ${cx+9} ${f1(cy+yy)}`;
+      cones+=`<path d="M${cx} ${f1(cy)}l0 8" stroke="#6b3f1a" stroke-width="3"/><ellipse cx="${cx}" cy="${f1(cy+37)}" rx="11" ry="29" fill="#a0672f" stroke="#6b3f1a" stroke-width="2"/><path d="${sc}" stroke="#6b3f1a" stroke-width="1.6" fill="none"/>`;}
+    else{for(let yy=12;yy<=48;yy+=7)sc+=`M${cx-8} ${f1(cy-yy)}Q${cx} ${f1(cy-yy+5)} ${cx+8} ${f1(cy-yy)}`;
+      cones+=`<ellipse cx="${cx}" cy="${f1(cy-30)}" rx="10" ry="26" fill="#86705a" stroke="#56452f" stroke-width="2"/><path d="${sc}" stroke="#56452f" stroke-width="1.6" fill="none"/>`;}});
+  const branch=`<path d="M8 ${y0}L192 ${f1(by(192))}" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/>`;
+  return fi?`<svg viewBox="0 0 200 140" class="ill">${cones}${branch}<path d="${nd}" stroke="#2e6b3c" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>`
+           :`<svg viewBox="0 0 200 140" class="ill">${branch}<path d="${nd}" stroke="#2e6b3c" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="${nd2}" stroke="#8fb79a" stroke-width="3.4" stroke-linecap="round" fill="none"/>${cones}</svg>`;
+}
+const needleSVG=k=>k==='fichte'
+  ?`<svg viewBox="0 0 200 40" class="ill"><path d="M12 15L150 17L194 20L150 23L12 25Z" fill="#2e6b3c"/></svg>`
+  :`<svg viewBox="0 0 200 40" class="ill"><rect x="10" y="9" width="180" height="22" rx="11" fill="#2e6b3c"/><rect x="22" y="14" width="156" height="4" rx="2" fill="#fff"/><rect x="22" y="22" width="156" height="4" rx="2" fill="#fff"/></svg>`;
+
+function treeSVG(lab){
+  const L=(x,y,t,x2,y2)=>`<path d="M${x} ${y}L${x2} ${y2}" stroke="#26332b" stroke-width="1.5"/><text x="${x}" y="${y-4}" text-anchor="${x<100?'start':'end'}" class="lab">${t}</text>`;
+  return `<svg viewBox="0 0 200 230" class="ill"><style>.lab{font:800 15px 'Baloo 2',sans-serif;fill:#26332b;paint-order:stroke;stroke:#fff;stroke-width:4px}</style>
+  <rect x="0" y="0" width="200" height="150" fill="#eaf6ff"/><rect x="0" y="150" width="200" height="80" fill="#c9a77c"/><path d="M0 150H200" stroke="#7a5a3a" stroke-width="2"/>
+  <path d="M100 150C90 170 72 180 48 200M100 150C104 176 98 196 101 222M100 150C114 170 134 180 158 204M78 175C66 178 56 176 40 172M126 176C140 182 150 180 168 176M100 190C88 200 84 210 76 222" stroke="#6b4423" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M87 151L92 92H108L113 151Z" fill="#8b5a2b"/><path d="M100 100L72 70M100 95L130 62M100 92L100 44" stroke="#7a4e25" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#4caf50"><circle cx="100" cy="58" r="44"/><circle cx="62" cy="80" r="30"/><circle cx="138" cy="80" r="30"/><circle cx="76" cy="42" r="28"/><circle cx="124" cy="42" r="28"/></g>
+  <g fill="#3f9a45" opacity=".6"><circle cx="86" cy="70" r="14"/><circle cx="122" cy="88" r="12"/><circle cx="108" cy="34" r="12"/></g>
+  ${lab?L(6,24,'Krone',44,52)+L(194,128,'Stamm',112,128)+L(194,214,'Wurzeln',150,198):''}
+  <ellipse class="hitr" data-k="krone" cx="100" cy="64" rx="84" ry="58"/><rect class="hitr" data-k="stamm" x="82" y="108" width="36" height="42"/><rect class="hitr" data-k="wurzeln" x="20" y="152" width="160" height="76"/></svg>`;
+}
+
+const LAYERS=[
+ {k:'wurzel',n:'Wurzelschicht',alt:[],y:[268,320],h:'Ganz unten in der Erde, bei den Wurzeln.'},
+ {k:'moos',n:'Moosschicht',alt:['Bodenschicht'],y:[235,268],h:'Direkt auf dem Waldboden, wo Moos und Pilze wachsen.'},
+ {k:'kraut',n:'Krautschicht',alt:[],y:[185,235],h:'Hier wachsen Gräser, Farne und Blumen.'},
+ {k:'strauch',n:'Strauchschicht',alt:[],y:[115,185],h:'Hier wachsen Büsche und junge Bäume.'},
+ {k:'baum',n:'Baumschicht',alt:['Kronenschicht'],y:[0,115],h:'Ganz oben, bei den Baumkronen.'}];
+function layerSVG(lab){
+  let grass='';for(let x=6;x<300;x+=9){grass+=`M${x} 236Q${x-3} 214 ${x-6+(x%4)} ${200+(x*7)%16}`;}
+  let roots='';[48,158,258].forEach(x=>{roots+=`M${x} 266C${x-6} 284 ${x-22} 294 ${x-34} 312M${x} 266C${x+2} 290 ${x-2} 300 ${x+4} 318M${x} 266C${x+8} 282 ${x+22} 292 ${x+34} 306`;});
+  const lb=lab?LAYERS.map(l=>`<text x="296" y="${(l.y[0]+l.y[1])/2+5}" text-anchor="end" class="lab">${l.n}</text>`).join(''):'';
+  return `<svg viewBox="0 0 300 320" class="ill"><style>.lab{font:800 15px 'Baloo 2',sans-serif;fill:#26332b;paint-order:stroke;stroke:#fff;stroke-width:4px}</style>
+  <rect width="300" height="268" fill="#eaf6ff"/>
+  <g fill="#7b5130"><rect x="40" y="70" width="16" height="200"/><rect x="150" y="60" width="17" height="210"/><rect x="250" y="70" width="16" height="200"/></g>
+  <g fill="#3f8f46"><circle cx="48" cy="58" r="44"/><circle cx="160" cy="50" r="48"/><circle cx="258" cy="58" r="44"/></g><g fill="#4ea354"><circle cx="104" cy="44" r="36"/><circle cx="212" cy="40" r="34"/><circle cx="20" cy="30" r="26"/><circle cx="290" cy="28" r="24"/></g>
+  <path d="M96 34q6-6 12 0q6-6 12 0M182 68q5-5 10 0q5-5 10 0M30 76q5-5 10 0q5-5 10 0" stroke="#26332b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <g fill="#6aa84f"><circle cx="18" cy="166" r="26"/><circle cx="96" cy="160" r="28"/><circle cx="214" cy="164" r="27"/><circle cx="292" cy="166" r="24"/></g><rect x="122" y="150" width="6" height="40" fill="#7b5130"/><circle cx="125" cy="140" r="18" fill="#7cb85a"/>
+  <g fill="#c0392b"><circle cx="90" cy="150" r="3"/><circle cx="104" cy="164" r="3"/><circle cx="208" cy="158" r="3"/></g>
+  <path d="${grass}" stroke="#5aa03c" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M120 236Q116 210 132 196M126 222l-8-3M124 214l-7-5M128 206l-5-6M126 222l7-6M124 214l8-4" stroke="#3d8a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <g><circle cx="70" cy="206" r="5" fill="#fff" stroke="#e0b400" stroke-width="2"/><circle cx="196" cy="210" r="5" fill="#ffd23f"/><circle cx="244" cy="204" r="5" fill="#fff" stroke="#e0b400" stroke-width="2"/></g>
+  <rect y="235" width="300" height="33" fill="#5d7f2e"/>
+  <g fill="#7aa33a">${[10,34,92,118,176,232,278].map(x=>`<ellipse cx="${x}" cy="240" rx="16" ry="7"/>`).join('')}</g>
+  <g fill="#a0672f">${[60,140,210,250].map((x,i)=>`<ellipse cx="${x}" cy="${252+i%2*6}" rx="7" ry="3.5" transform="rotate(${i*30} ${x} 254)"/>`).join('')}</g>
+  <g><rect x="83" y="246" width="7" height="14" fill="#f3e6d0"/><path d="M76 248a10 9 0 0 1 21 0Z" fill="#d63a2f"/><circle cx="83" cy="243" r="1.8" fill="#fff"/><circle cx="90" cy="244" r="1.8" fill="#fff"/>
+  <rect x="193" y="248" width="6" height="12" fill="#f3e6d0"/><path d="M187 250a9 8 0 0 1 18 0Z" fill="#b5651d"/></g>
+  <rect y="268" width="300" height="52" fill="#8d6e4f"/>
+  <path d="${roots}" stroke="#5b3d22" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M200 296q6-6 12 0t12 0t12 0" stroke="#e8909a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="110" cy="300" rx="9" ry="6" fill="#a39a90"/><ellipse cx="280" cy="292" rx="7" ry="5" fill="#a39a90"/>
+  <path d="M0 115H300M0 185H300M0 235H300M0 268H300" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5" opacity=".9"/>
+  ${lb}${LAYERS.map(l=>`<rect class="hitr" data-k="${l.k}" x="0" y="${l.y[0]}" width="300" height="${l.y[1]-l.y[0]}"/>`).join('')}</svg>`;
+}
+
+/* ---------- Aufgaben-Bausteine ---------- */
+const T={
+  choice:(q,opts,a,o={})=>({type:'choice',q,opts,a,...o}),
+  type:(q,line,ans,o={})=>({type:'type',q,line,ans,...o}),
+  sort:(q,cats,items,o={})=>({type:'sort',q,cats,items,...o}),
+  multi:(q,opts,o={})=>({type:'multi',q,opts,...o}),          // opts: [[text,richtig?],...]
+  order:(q,words,o={})=>({type:'order',q,words,sep:' ',...o}),
+  pick:(q,svg,a,o={})=>({type:'pick',q,svg,a,...o})
+};
+const sig=t=>(t.label||strip(t.q)+(t.line||''))+(t.items?t.items.map(i=>i[0]).join():'');
+function mk(pool,n){const out=[],seen=new Set();for(let r=0;r<4&&out.length<n;r++)for(const f of shuffle(pool)){if(out.length>=n)break;const t=f(),s=sig(t);if(!seen.has(s)){seen.add(s);out.push(t);}}return out;}
+const sentence=(s,o={})=>T.order('Baue einen ganzen Satz.',s.split(' '),{sub:'Tippe die Wörter in der richtigen Reihenfolge an.',label:'Satz: '+s,...o});
+
+/* Welt 1: Laub, Nadel, Misch */
+const LAUB=['Eiche','Buche','Ahorn','Birke','Linde','Kastanie'],NADEL=['Fichte','Tanne','Kiefer','Lärche'];
+const P1=[
+ ()=>T.type('Fülle die Lücke aus.','Bäume mit Blättern nennen wir:',['Laubbäume','Laubbaum'],{hint:'Im Herbst fällt bei diesen Bäumen das Laub herunter.',label:'Begriff: Laubbäume'}),
+ ()=>T.type('Fülle die Lücke aus.','Bäume mit Nadeln und Zapfen nennen wir:',['Nadelbäume','Nadelbaum'],{hint:'Denk an die Nadeln!',label:'Begriff: Nadelbäume'}),
+ ()=>T.type('Fülle die Lücke aus.','Wälder mit beiden Baumarten heißen:',['Mischwälder','Mischwald'],{hint:'Die Bäume sind gemischt.',label:'Begriff: Mischwald'}),
+ ()=>T.type('Fülle die Lücke aus.','Ein Wald nur mit Nadelbäumen heißt:',['Nadelwald','Nadelwälder'],{hint:'Nadel… + Wald',label:'Begriff: Nadelwald'}),
+ ()=>T.type('Fülle die Lücke aus.','Ein Wald nur mit Laubbäumen heißt:',['Laubwald','Laubwälder'],{hint:'Laub… + Wald',label:'Begriff: Laubwald'}),
+ ()=>{const it=shuffle([...pickN(LAUB,3).map(x=>[x,0]),...pickN(NADEL,3).map(x=>[x,1])]);
+   return T.sort('Laubbaum oder Nadelbaum?',['Laub','Nadel'],it,{hint:'Hat der Baum Blätter oder Nadeln?',label:'Laub- oder Nadelbaum sortieren'});},
+ ()=>T.choice('Im Wald wachsen Buchen, Eichen und Fichten. Was für ein Wald ist das?',['Mischwald','Laubwald','Nadelwald'],0,{hint:'Die Fichte ist ein Nadelbaum, Buche und Eiche sind Laubbäume.',expl:'Laub- und Nadelbäume zusammen = Mischwald.'}),
+ ()=>T.choice('Im Wald wachsen nur Fichten und Kiefern. Was für ein Wald ist das?',['Nadelwald','Laubwald','Mischwald'],0,{hint:'Fichten und Kiefern haben Nadeln.'}),
+ ()=>T.choice('Im Wald wachsen nur Buchen und Ahorn. Was für ein Wald ist das?',['Laubwald','Nadelwald','Mischwald'],0,{hint:'Buche und Ahorn haben Blätter.'}),
+ ()=>T.choice('Welcher Nadelbaum wirft im Herbst seine Nadeln ab?',['Lärche','Fichte','Tanne','Kiefer'],0,{hint:'Sein Name fängt mit L an.',expl:'Die Lärche ist im Winter kahl – wie ein Laubbaum.'}),
+ ()=>T.choice('Woran erkennst du einen Nadelbaum?',['Er hat Nadeln und Zapfen.','Er hat breite Blätter.','Er hat keine Wurzeln.'],0,{hint:'Der Name verrät es schon.'}),
+ ()=>T.choice('Was machen die meisten Laubbäume im Herbst?',['Sie verlieren ihre Blätter.','Sie bekommen Zapfen.','Sie bekommen Nadeln.'],0,{hint:'Denk an bunte Blätter auf dem Boden.'}),
+ ()=>T.multi('Welche Bäume sind Nadelbäume? Wähle alle 3 aus.',shuffle([...pickN(NADEL,3).map(x=>[x,1]),...pickN(LAUB,3).map(x=>[x,0])]),{hint:'Nadelbäume: Fichte, Tanne, Kiefer, Lärche.',label:'Nadelbäume erkennen'})
+];
+const gen1=()=>mk(P1,8);
+
+/* Welt 2: Der Baum */
+const RF=[
+ ['Die Blätter stellen mit Sonnenlicht Nahrung für den Baum her.',0],['Die Rinde der Birke ist weiß.',0],['Die Rinde der Linde ist weiß.',1],
+ ['Die Zapfen der Fichte hängen nach unten.',0],['Die Zapfen der Tanne hängen nach unten.',1],['Die Lärche verliert im Herbst ihre Nadeln.',0],
+ ['Die Fichte verliert im Herbst alle Nadeln.',1],['Eicheln sind die Früchte der Buche.',1],['Bucheckern sind die Früchte der Buche.',0],
+ ['Die Wurzeln nehmen Wasser aus dem Boden auf.',0],['Ein Mischwald hat nur Nadelbäume.',1],['Die Krone besteht aus Ästen, Zweigen und Blättern.',0],
+ ['Kiefernzapfen schließen sich bei Regen.',0],['Kastanien wachsen am Ahorn.',1],['Nur Laubbäume haben Wurzeln.',1],['Die Rinde schützt den Baum.',0]];
+const rfTask=()=>T.sort('Richtig oder falsch?',['richtig','falsch'],pickN(RF,4),{hint:'Lies jeden Satz ganz genau.',label:'Richtig oder falsch'});
+const PARTS={krone:['die Krone','Ganz oben: Äste, Zweige und Blätter.'],stamm:['den Stamm','Der dicke Teil in der Mitte.'],wurzeln:['die Wurzeln','Unter der Erde.']};
+const P2=[
+ ()=>T.multi('Welche drei Teile haben alle Bäume?',shuffle([['Wurzeln',1],['Stamm',1],['Krone',1],['Zapfen',0],['Nadeln',0],['Eicheln',0]]),{hint:'Denk an einen Baum von unten nach oben.',label:'3 Teile, die alle Bäume haben',expl:'Wurzeln, Stamm und Krone hat jeder Baum – ob Laub- oder Nadelbaum.'}),
+ ()=>{const k=pick(Object.keys(PARTS));return T.pick(`Tippe auf ${PARTS[k][0]}.`,treeSVG(false),k,{hint:PARTS[k][1],label:'Baumteil finden: '+PARTS[k][0]});},
+ ()=>{const k=pick(Object.keys(PARTS));return T.pick(`Tippe auf ${PARTS[k][0]}.`,treeSVG(false),k,{hint:PARTS[k][1],label:'Baumteil finden: '+PARTS[k][0]});},
+ rfTask,rfTask,
+ ()=>T.choice('Welcher Teil hält den Baum im Boden fest und nimmt Wasser auf?',['die Wurzeln','die Krone','die Rinde'],0,{hint:'Dieser Teil ist unter der Erde.'}),
+ ()=>T.choice('Was gehört alles zur Krone?',['Äste, Zweige und Blätter','Wurzeln und Erde','nur der Stamm'],0,{hint:'Die Krone ist ganz oben.'}),
+ ()=>T.choice('Was schützt den Stamm wie eine Haut?',['die Rinde','die Wurzel','der Zapfen'],0,{hint:'Man kann sie außen am Stamm anfassen.'}),
+ ()=>T.choice('Was trägt die Krone und leitet das Wasser nach oben?',['der Stamm','die Blätter','die Früchte'],0,{hint:'Er ist zwischen Wurzeln und Krone.'}),
+ ()=>T.type('Fülle die Lücke aus.','Die weiße Rinde mit schwarzen Flecken hat die',['Birke'],{hint:'Ein Laubbaum mit B …',label:'Birke: weiße Rinde'}),
+ ()=>T.type('Fülle die Lücke aus.','Alle Bäume haben Wurzeln, Stamm und',['Krone'],{hint:'Ganz oben am Baum.',label:'Teile: Krone'}),
+ ()=>T.choice('Wozu braucht der Baum seine Blätter?',['Sie stellen mit Sonnenlicht Nahrung her.','Sie halten den Baum im Boden fest.','Sie schützen den Stamm.'],0,{hint:'Blätter brauchen Sonne.'})
+];
+const gen2=()=>mk(P2,8);
+
+/* Welt 3: Blatt & Frucht */
+const TR3=['ahorn','eiche','buche','kastanie','linde'];
+const TN={ahorn:'Ahorn',eiche:'Eiche',buche:'Buche',kastanie:'Kastanie',linde:'Linde'};
+const TV={ahorn:['Ahorn','Ahornbaum','Spitzahorn','Bergahorn'],eiche:['Eiche','Eichenbaum'],buche:['Buche','Buchenbaum','Rotbuche'],kastanie:['Kastanie','Kastanienbaum','Rosskastanie'],linde:['Linde','Lindenbaum']};
+const FN={ahorn:'Flügelfrüchte („Nasenzwicker“)',eiche:'Eicheln',buche:'Bucheckern',kastanie:'Kastanien',linde:'kleine Nüsschen mit Flügelblatt'};
+const others=(k,n,pool=TR3)=>[k,...pickN(pool.filter(x=>x!==k),n)];
+function gen3(){
+  const s=shuffle(TR3);
+  const fr2leaf=k=>T.choice('Welches Blatt gehört zu dieser Frucht?',others(k,2).map(leafSVG),0,{img:fruitSVG(k),grid:1,hint:'Schau dir die Frucht genau an. Welcher Baum hat solche Früchte?',expl:`Das ist die ${TN[k]}. Ihre Früchte: ${FN[k]}.`,label:'Frucht → Blatt: '+TN[k]});
+  const leafName=k=>T.type('Wie heißt dieser Laubbaum?','Das Blatt gehört zum Baum:',TV[k],{img:leafSVG(k),hint:'Tipp: Der Name beginnt mit „'+TN[k][0]+'“.',label:'Blatt benennen: '+TN[k]});
+  const leaf2fr=k=>T.choice('Welche Frucht gehört zu diesem Blatt?',others(k,2).map(fruitSVG),0,{img:leafSVG(k),grid:1,hint:'Welcher Baum hat so ein Blatt?',expl:`Das ist die ${TN[k]}.`,label:'Blatt → Frucht: '+TN[k]});
+  const frName=k=>T.choice('Von welchem Baum ist diese Frucht?',others(k,2).map(x=>TN[x]),0,{img:fruitSVG(k),hint:'Erinnerst du dich an die Lernkarte?',expl:`Die ${TN[k]} hat ${FN[k]}.`,label:'Frucht benennen: '+TN[k]});
+  return shuffle([fr2leaf(s[0]),fr2leaf(s[1]),leafName(s[2]),leafName(s[3]),leaf2fr(s[4]),frName(pick(TR3)),
+    pick([()=>T.type('Fülle die Lücke aus.','Die Früchte der Eiche heißen:',['Eicheln','Eichel'],{hint:'Eiche → Eich…',label:'Eicheln'}),
+          ()=>T.choice('Die Früchte der Buche heißen …',['Bucheckern','Eicheln','Kastanien'],0,{hint:'Buche → Buch…'}),
+          ()=>T.type('Fülle die Lücke aus.','Die Früchte der Buche heißen:',['Bucheckern','Buchecker'],{hint:'Buch… + Ecker',label:'Bucheckern'})])(),
+    T.choice('Welche Frucht fliegt wie ein kleiner Propeller durch die Luft?',others('ahorn',2,['ahorn','eiche','buche','kastanie']).map(fruitSVG),0,{grid:1,hint:'Diese Frucht hat Flügel.',expl:'Die Ahornfrüchte drehen sich wie ein Propeller.',label:'Ahorn-Propeller'})]);
+}
+
+/* Welt 4: Fichte oder Tanne */
+const FT=[['Die Nadeln sind spitz und stechen.',0],['Die Nadeln sind weich und vorne rund.',1],['Die Zapfen hängen nach unten.',0],['Die Zapfen stehen aufrecht wie Kerzen.',1],
+ ['Unter den Nadeln sind zwei weiße Streifen.',1],['Die Nadeln wachsen rund um den Zweig.',0],['Die Nadeln stehen links und rechts wie bei einem Kamm.',1],
+ ['Ganze Zapfen fallen auf den Boden.',0],['Die Zapfen zerfallen oben am Baum.',1],['Die Rinde ist rotbraun.',0],['Die Rinde ist grau.',1]];
+const SENT=['Die Zapfen der Fichte hängen nach unten.','Die Zapfen der Tanne stehen aufrecht.','Die Nadeln der Fichte sind spitz.','Die Nadeln der Tanne sind weich.','Die Tanne hat zwei weiße Streifen unter den Nadeln.','Die Fichte hat rotbraune Rinde.'];
+const ftSort=()=>T.sort('Fichte oder Tanne?',['Fichte','Tanne'],pickN(FT,5),{hint:'Merkspruch: Die Fichte sticht, die Tanne nicht.',label:'Merkmale Fichte/Tanne'});
+const P4=[
+ ftSort,ftSort,
+ ()=>{const k=pick(['fichte','tanne']);return T.choice('Welcher Baum ist das? Schau dir die Zapfen an!',['Fichte','Tanne'],k==='fichte'?0:1,{img:twigSVG(k),keep:1,hint:'Hängen die Zapfen nach unten oder stehen sie nach oben?',expl:k==='fichte'?'Die Zapfen der Fichte hängen nach unten.':'Die Zapfen der Tanne stehen aufrecht.',label:'Zweig erkennen'});},
+ ()=>{const k=pick(['fichte','tanne']);return T.choice('Von welchem Baum ist diese Nadel?',['Fichte','Tanne'],k==='fichte'?0:1,{img:needleSVG(k),keep:1,hint:'Ist die Nadel spitz oder rund? Hat sie weiße Streifen?',expl:k==='fichte'?'Fichtennadeln sind spitz und stechen.':'Tannennadeln sind vorne rund und haben unten zwei weiße Streifen.',label:'Nadel erkennen'});},
+ ()=>T.type('Ergänze den Merkspruch.','Die Fichte sticht, die Tanne',['nicht'],{hint:'Die Tannennadeln stechen …',label:'Merkspruch'}),
+ ()=>sentence(SENT[0]),()=>sentence(pick(SENT.slice(1))),
+ ()=>T.choice('Dein Freund findet am Waldboden einen ganzen Zapfen. Von welchem Baum ist er?',['Fichte','Tanne'],0,{keep:1,hint:'Tannenzapfen zerfallen schon oben am Baum.',expl:'Ganze Zapfen am Boden sind fast immer Fichtenzapfen. Tannenzapfen zerfallen oben am Baum.'}),
+ ()=>T.choice('Welche Antwort ist ein ganzer Satz?',['Die Zapfen der Fichte hängen nach unten.','hängen nach unten','Fichte: Zapfen unten'],0,{hint:'Ein ganzer Satz beginnt groß und endet mit einem Punkt.',expl:'Ein ganzer Satz beginnt groß, hat ein Verb (hängen) und endet mit einem Punkt.'}),
+ ()=>T.choice('Du fasst einen Zweig an und es piekst. Welcher Baum ist es wohl?',['Fichte','Tanne'],0,{keep:1,hint:'Die Fichte sticht, die Tanne …'}),
+ ()=>T.type('Fülle die Lücke aus.','Die Zapfen der Fichte hängen nach',['unten'],{hint:'Oben oder unten?',label:'Fichtenzapfen hängen nach unten'}),
+ ()=>T.choice('Wie unterscheiden sich die Zapfen?',['Fichtenzapfen hängen, Tannenzapfen stehen.','Tannenzapfen hängen, Fichtenzapfen stehen.','Es gibt keinen Unterschied.'],0,{hint:'Tannenzapfen stehen wie Kerzen.'})
+];
+const gen4=()=>mk(P4,8);
+
+/* Welt 5: Stockwerke */
+const LK=Object.fromEntries(LAYERS.map(l=>[l.k,l]));
+const lType=(line,k)=>T.type('Wer bin ich? Schreib die Schicht auf.',line,[LK[k].n,...LK[k].alt],{hint:LK[k].h,label:line});
+const P5=[
+ ()=>lType('Ich bin die unterste Schicht des Waldes:','wurzel'),
+ ()=>lType('In meiner Schicht wird Humus hergestellt:','moos'),
+ ()=>lType('In meiner Schicht leben die meisten Vögel:','baum'),
+ ()=>lType('In meiner Schicht wachsen Gräser und Kräuter:','kraut'),
+ ()=>lType('In meiner Schicht wachsen Sträucher und junge Bäume:','strauch'),
+ ()=>{const l=pick(LAYERS);return T.pick(`Tippe auf die ${l.n}.`,layerSVG(false),l.k,{hint:l.h,label:'Schicht finden: '+l.n});},
+ ()=>{const l=pick(LAYERS);return T.pick(`Tippe auf die ${l.n}.`,layerSVG(false),l.k,{hint:l.h,label:'Schicht finden: '+l.n});},
+ ()=>T.order('Ordne die Stockwerke von unten nach oben.',LAYERS.map(l=>l.n),{sep:' → ',hint:'Fang ganz unten in der Erde an: Wurzelschicht.',label:'Stockwerke ordnen'}),
+ ()=>{const q=pick([['Wo baut das Eichhörnchen sein Nest?','baum'],['Wo wachsen Haselnuss und Holunder?','strauch'],['Wo wachsen Pilze und Moose?','moos'],['Wo wachsen Farne und Waldblumen?','kraut'],['Wo gräbt der Maulwurf seine Gänge?','wurzel'],['Wo klopft der Specht?','baum']]);
+   return T.choice(q[0],others(q[1],2,LAYERS.map(l=>l.k)).map(k=>LK[k].n),0,{hint:LK[q[1]].h,label:q[0]});},
+ ()=>T.choice('Was ist Humus?',['fruchtbare Erde aus verrotteten Blättern','ein Waldtier','ein Nadelbaum'],0,{hint:'Er entsteht aus altem Laub.',expl:'Regenwürmer, Asseln und Pilze machen aus Laub Humus.'}),
+ ()=>T.choice('Wer hilft mit, aus Laub Humus zu machen?',['Regenwürmer und Asseln','Rehe und Hirsche','Vögel'],0,{hint:'Kleine Tiere im Boden.'})
+];
+const gen5=()=>mk(P5,8);
+
+/* Welt 6: Aufgaben des Waldes */
+const AUF=[
+ ['Bäume machen Sauerstoff, den wir zum Atmen brauchen.','Es gäbe weniger Sauerstoff zum Atmen.'],
+ ['Der Wald filtert Staub und Schmutz aus der Luft.','Die Luft wäre schmutziger.'],
+ ['Der Wald ist das Zuhause vieler Tiere und Pflanzen.','Viele Tiere hätten kein Zuhause mehr.'],
+ ['Der Waldboden speichert Regenwasser wie ein Schwamm.','Es gäbe mehr Hochwasser.'],
+ ['Die Wurzeln halten den Boden fest.','Der Regen würde den Boden wegspülen.'],
+ ['In den Bergen schützt der Wald vor Lawinen.','Es gäbe mehr Lawinen.'],
+ ['Der Wald liefert uns Holz.','Wir hätten kein Holz für Möbel, Häuser und Papier.'],
+ ['Im Wald können wir uns erholen und spielen.','Wir hätten weniger Orte zum Erholen und Spielen.'],
+ ['Der Wald kühlt die Luft im Sommer.','Im Sommer wäre es heißer.']];
+const SILLY=['Die Sonne würde nicht mehr scheinen.','Es gäbe keine Hausaufgaben mehr.','Die Autos würden schneller fahren.','Im Sommer würde es schneien.','Die Fische könnten fliegen.'];
+const SENT6=['Ohne Wald gäbe es weniger Sauerstoff.','Ohne Wald hätten viele Tiere kein Zuhause.','Ohne Wald gäbe es mehr Hochwasser.','Ohne Wald hätten wir kein Holz.','Ohne Wald wäre die Luft schmutziger.'];
+const a2p=()=>{const i=Math.floor(Math.random()*AUF.length),o=[i,...pickN(AUF.map((_,j)=>j).filter(j=>j!==i),2)];
+  return T.choice(`„${AUF[i][0]}“ Was wäre, wenn es keinen Wald mehr gäbe?`,o.map(j=>AUF[j][1]),0,{hint:'Was macht der Wald hier für uns? Was würde dann fehlen?',label:'Aufgabe → Problem: '+AUF[i][0]});};
+const P6=[a2p,a2p,
+ ()=>{const i=Math.floor(Math.random()*AUF.length),o=[i,...pickN(AUF.map((_,j)=>j).filter(j=>j!==i),2)];
+   return T.choice(`„${AUF[i][1]}“ Welche Aufgabe des Waldes fehlt dann?`,o.map(j=>AUF[j][0]),0,{hint:'Welche Aufgabe passt zu diesem Problem?',label:'Problem → Aufgabe: '+AUF[i][1]});},
+ ()=>T.multi('Welche Probleme gäbe es ohne Wald? Wähle alle 3 aus.',shuffle([...pickN(AUF,3).map(a=>[a[1],1]),...pickN(SILLY,3).map(s=>[s,0])]),{hint:'Denk an die Aufgaben des Waldes: Luft, Tiere, Wasser, Holz …',label:'3 Probleme ohne Wald'}),
+ ()=>sentence(pick(SENT6)),()=>sentence(pick(SENT6)),
+ ()=>T.type('Fülle die Lücke aus.','Bäume geben uns diesen Stoff zum Atmen:',['Sauerstoff'],{hint:'Sauer… + Stoff',label:'Sauerstoff'}),
+ ()=>T.type('Fülle die Lücke aus.','Der Waldboden speichert Wasser wie ein',['Schwamm'],{hint:'Damit wischt man Wasser auf.',label:'Wald speichert Wasser wie ein Schwamm'}),
+ ()=>T.type('Fülle die Lücke aus.','In den Bergen schützt der Wald vor',['Lawinen','Lawine'],{hint:'Viel Schnee rutscht den Berg hinunter …',label:'Schutz vor Lawinen'}),
+ ()=>T.choice('Warum gibt es ohne Wald mehr Hochwasser?',['Der Boden kann das Regenwasser nicht mehr speichern.','Weil es dann mehr Fische gibt.','Weil die Sonne stärker scheint.'],0,{hint:'Der Waldboden ist wie ein Schwamm.'})
+];
+const gen6=()=>mk(P6,8);
+
+/* ---------- Lernkarten ---------- */
+const LEARN={
+ arten:()=>`<div class="lc"><h3>🍃 Laubbäume</h3><p>Bäume mit <b>Blättern</b>. Die meisten verlieren im Herbst ihr Laub.</p><p class="ex">Eiche · Buche · Ahorn · Birke · Linde · Kastanie</p></div>
+  <div class="lc"><h3>🌲 Nadelbäume</h3><p>Bäume mit <b>Nadeln und Zapfen</b>. Sie bleiben im Winter grün – außer der <b>Lärche</b>: Sie wirft ihre Nadeln im Herbst ab.</p><p class="ex">Fichte · Tanne · Kiefer · Lärche</p></div>
+  <div class="lc"><h3>🌳 Welcher Wald?</h3><ul><li><b>Laubwald</b>: nur Laubbäume</li><li><b>Nadelwald</b>: nur Nadelbäume</li><li><b>Mischwald</b>: Laubbäume <u>und</u> Nadelbäume</li></ul></div>`,
+ baum:()=>`<div class="lc"><h3>🌳 Alle Bäume haben 3 Teile</h3>${treeSVG(true)}</div>
+  <div class="lc"><ul><li><b>Wurzeln</b>: halten den Baum im Boden fest und nehmen Wasser auf.</li><li><b>Stamm</b>: trägt die Krone und leitet das Wasser nach oben. Die <b>Rinde</b> schützt ihn wie eine Haut.</li><li><b>Krone</b>: Äste, Zweige und Blätter (oder Nadeln). Die Blätter machen mit Sonnenlicht Nahrung für den Baum.</li></ul></div>
+  <div class="lc"><h3>🤍 Gut zu wissen</h3><ul><li>Die <b>Birke</b> hat eine weiße Rinde mit schwarzen Stellen.</li><li>Die <b>Lärche</b> verliert im Herbst ihre Nadeln.</li><li><b>Kiefernzapfen</b> schließen sich bei Regen.</li></ul></div>`,
+ frucht:()=>`<div class="lc"><h3>🍂 Blatt und Frucht</h3><table class="ftab">${TR3.map(k=>`<tr><td class="pic">${leafSVG(k)}</td><td class="pic">${fruitSVG(k)}</td><td><b>${TN[k]}</b><br>${FN[k]}</td></tr>`).join('')}</table></div>`,
+ ft:()=>`<div class="lc"><div class="merk">Die Fichte sticht, die Tanne nicht!</div><div class="two">
+   <div><h4>Fichte</h4>${twigSVG('fichte')}${needleSVG('fichte')}<ul><li>Nadeln <b>spitz</b>, sie stechen</li><li>Nadeln rund um den Zweig</li><li>Zapfen <b>hängen nach unten</b></li><li>ganze Zapfen fallen auf den Boden</li><li>Rinde rotbraun</li></ul></div>
+   <div><h4>Tanne</h4>${twigSVG('tanne')}${needleSVG('tanne')}<ul><li>Nadeln <b>weich</b> und vorne rund</li><li>unten <b>zwei weiße Streifen</b></li><li>Nadeln links und rechts wie ein Kamm</li><li>Zapfen <b>stehen aufrecht</b> wie Kerzen</li><li>Rinde grau</li></ul></div></div></div>
+  <div class="lc"><h3>✏️ In ganzen Sätzen schreiben</h3><p>Nicht: <i>Zapfen unten</i></p><p>Sondern: <b>Die Zapfen der Fichte hängen nach unten. Die Zapfen der Tanne stehen aufrecht.</b></p></div>`,
+ stock:()=>`<div class="lc"><h3>🏠 Die Stockwerke des Waldes</h3>${layerSVG(true)}</div>
+  <div class="lc"><ul><li><b>Baumschicht</b> (ganz oben): Baumkronen – hier leben die meisten Vögel, Eichhörnchen, Specht.</li><li><b>Strauchschicht</b>: Sträucher und junge Bäume, z. B. Haselnuss, Holunder.</li><li><b>Krautschicht</b>: Gräser, Kräuter, Farne, Blumen.</li><li><b>Moosschicht</b>: Moose, Pilze, Laub. Hier wird <b>Humus</b> gemacht – Regenwürmer und Asseln fressen das Laub.</li><li><b>Wurzelschicht</b> (ganz unten): Wurzeln, Maulwurf, Regenwurm.</li></ul></div>`,
+ aufg:()=>`<div class="lc"><h3>🌍 Aufgaben des Waldes – und ohne Wald?</h3>${AUF.map(a=>`<div class="pair">${a[0]}<br>➜ <b>Ohne Wald:</b> ${a[1]}</div>`).join('')}</div>
+  <div class="lc"><h3>✏️ In ganzen Sätzen</h3><p class="ex">Ohne Wald gäbe es weniger Sauerstoff zum Atmen.</p></div>`,
+ probe:()=>`<div class="lc"><h3>🏆 Große Waldprobe</h3><p>Hier kommen Aufgaben aus allen Welten – wie in der echten Probe. Lies jede Aufgabe genau und schreibe die Wörter richtig.</p><p>Tipp: Bei den Lernkarten der einzelnen Welten kannst du alles nachlesen.</p></div>`
+};
+
+const WORLDS=[
+ {id:'arten',ic:'🌳',nm:'Laub, Nadel, Misch',ds:'Baumarten & Waldarten',gen:gen1},
+ {id:'baum',ic:'🪵',nm:'Der Baum',ds:'Teile & richtig/falsch',gen:gen2},
+ {id:'frucht',ic:'🍂',nm:'Blatt & Frucht',ds:'Welcher Baum ist das?',gen:gen3},
+ {id:'ft',ic:'🌲',nm:'Fichte oder Tanne?',ds:'Merkmale & ganze Sätze',gen:gen4},
+ {id:'stock',ic:'🏠',nm:'Stockwerke',ds:'Die Schichten des Waldes',gen:gen5},
+ {id:'aufg',ic:'🌍',nm:'Ohne Wald?',ds:'Aufgaben des Waldes',gen:gen6},
+ {id:'probe',ic:'🏆',nm:'Große Waldprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen3,gen4,gen5,gen6].flatMap(g=>g().slice(0,2)),wide:1}];
+const WM=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
+
+/* ---------- Ablauf ---------- */
+const app=$('#app');let G=null;
+const starStr=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
+function home(){
+  G=null;closeOv();
+  const tot=WORLDS.reduce((a,w)=>a+((S.w[w.id]||{}).stars||0),0);
+  const errs=Object.entries(S.err).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  app.innerHTML=`<div class="home">
+   <div class="hello"><h1>Hallo, <span class="namebtn" id="nm">${esc(S.name)}</span>!</h1><div class="total">⭐ ${tot}/${WORLDS.length*3}</div></div>
+   <div class="sub">🌲 Wald-Abenteuer · HSU 3. Klasse</div>
+   <div class="grid">${WORLDS.map(w=>`<button class="card${w.wide?' wide':''}" data-w="${w.id}"><div class="ic">${w.ic}</div><div><div class="nm">${w.nm}</div><div class="ds">${w.ds}</div><div class="st">${starStr((S.w[w.id]||{}).stars||0)}</div></div></button>`).join('')}</div>
+   <a class="toR" href="../">🔢 Zum Rechen-Abenteuer</a>
+   <details class="parents"><summary>👨‍👩‍👦 Für Eltern</summary>
+    <table class="ptab"><tr><td><b>Welt</b></td><td><b>Runden</b></td><td><b>auf Anhieb</b></td></tr>${WORLDS.map(w=>{const s=S.st[w.id];return `<tr><td>${w.ic} ${w.nm}</td><td>${s?s.r:0}</td><td>${s&&s.n?Math.round(s.f/s.n*100)+' %':'–'}</td></tr>`;}).join('')}</table>
+    ${errs.length?`<b>Hier gab es Fehler:</b><ul class="errs">${errs.map(([l,n])=>`<li>${esc(l)} (${n}×)</li>`).join('')}</ul>`:'<i>Noch keine Fehler gespeichert.</i>'}
+    <div class="foot"><button class="mini" id="snd">${S.sound?'🔊 Ton an':'🔇 Ton aus'}</button><button class="mini" id="rst">Fortschritt löschen</button></div></details></div>`;
+  app.querySelectorAll('.card').forEach(c=>c.onclick=()=>start(c.dataset.w));
+  $('#nm').onclick=editName;
+  $('#snd').onclick=()=>{S.sound=!S.sound;save();home();};
+  $('#rst').onclick=()=>{if(confirm('Alle Sterne und Statistiken löschen?')){S.w={};S.st={};S.err={};S.seen={};save();home();}};
+}
+function editName(){const sp=$('#nm');sp.outerHTML=`<input class="nmi" id="nmi" maxlength="14" value="${esc(S.name)}">`;const i=$('#nmi');i.focus();i.select();
+  const done=()=>{S.name=i.value.trim()||'Wald-Profi';save();home();};i.onblur=done;i.onkeydown=e=>{if(e.key==='Enter')i.blur();};}
+function start(id){const w=WM[id];G={w,tasks:w.gen(),idx:0,res:[]};
+  if(!S.seen[id]){S.seen[id]=1;save();openLearn(w,true);}showTask();}
+function closeOv(){const o=$('#ov');if(o)o.remove();}
+function openLearn(w,first){closeOv();const d=document.createElement('div');d.className='ov';d.id='ov';
+  d.innerHTML=`<div class="ohead"><span>📖 ${w.nm}</span><button class="back" id="ox">✕</button></div><div class="obody">${LEARN[w.id]()}</div><div class="bar"><button class="next" id="ogo">${first?'Los geht’s! 🚀':'Weiter üben ✏️'}</button></div>`;
+  document.body.appendChild(d);$('#ox').onclick=closeOv;$('#ogo').onclick=closeOv;}
+
+function showTask(){
+  const t=G.tasks[G.idx];G.t=t;G.tries=0;G.done=false;
+  app.innerHTML=`<div class="game"><div class="top"><button class="back" id="bk">✕</button><div class="dots" id="dots"></div><button class="back" id="lr" aria-label="Lernkarte">📖</button></div>
+   <div class="scroll" id="sc"><div class="task"><div class="ttl">${t.q}</div>${t.sub?`<div class="tip">${t.sub}</div>`:''}${t.img?`<div class="img">${t.img}</div>`:''}<div id="body"></div><div id="fb" class="fb"></div></div></div>
+   <div class="bar" id="bar"><button class="next" id="act">Prüfen</button></div></div>`;
+  $('#bk').onclick=home;$('#lr').onclick=()=>openLearn(G.w);
+  paintDots();TY[t.type].render(t,$('#body'));$('#sc').scrollTop=0;
+}
+function paintDots(){$('#dots').innerHTML=G.tasks.map((_,i)=>`<span class="dot ${G.res[i]||''}${i===G.idx&&!G.res[i]?' now':''}"></span>`).join('');}
+function setAct(label,fn,show=true,dis=false){const b=$('#act');b.textContent=label;b.onclick=fn;b.disabled=dis;$('#bar').style.display=show?'':'none';}
+function fb(kind,html){const f=$('#fb');f.className='fb show '+kind;f.innerHTML=html;setTimeout(()=>f.scrollIntoView({block:'nearest',behavior:'smooth'}),30);}
+const PRAISE=['Super! 🎉','Klasse gemacht! ⭐','Richtig! 💪','Spitze! 🌲','Genau so! 👍','Stark! 🌟','Bravo! 🍀'];
+function logErr(t){const l=t.label||t.line||strip(t.q);S.err[l]=(S.err[l]||0)+1;save();}
+function attempt(r){
+  const t=G.t;if(G.done)return;
+  if(r.ok){G.done=true;G.res[G.idx]=G.tries===0?'done':'half';if(G.tries)logErr(t);
+    TY[t.type].lock&&TY[t.type].lock(t);fb('ok',pick(PRAISE)+(t.expl?'<br>'+t.expl:''));beep(true);setAct('Weiter ➜',next);}
+  else{G.tries++;beep(false);
+    const maxT=(t.type==='choice'&&t.opts.length<=2)?1:2;
+    if(G.tries<maxT){fb('hint','🤔 '+(r.hint||t.hint||'Versuch es noch einmal!'));}
+    else{G.done=true;G.res[G.idx]='miss';logErr(t);TY[t.type].reveal(t);fb('sol','💡 '+TY[t.type].sol(t)+(t.expl?'<br>'+t.expl:''));setAct('Weiter ➜',next);}}
+  paintDots();
+}
+function next(){G.idx++;if(G.idx<G.tasks.length)showTask();else end();}
+function end(){
+  const n=G.res.length,first=G.res.filter(r=>r==='done').length;
+  const sc=G.res.reduce((a,r)=>a+(r==='done'?1:r==='half'?.5:0),0)/n,st=sc>=.9?3:sc>=.65?2:1,id=G.w.id;
+  S.w[id]={stars:Math.max((S.w[id]||{}).stars||0,st)};const s=S.st[id]||{r:0,n:0,f:0};s.r++;s.n+=n;s.f+=first;S.st[id]=s;save();
+  app.innerHTML=`<div class="end"><div class="bigstars">${starStr(st)}</div><h2>${['','Gut gemacht!','Super!','Wald-Profi! 🏆'][st]}</h2><p>${first} von ${n} Aufgaben auf Anhieb richtig.</p><button class="next" id="again">Nochmal spielen 🔁</button><button class="next light" id="hm">Zur Übersicht 🏠</button></div>`;
+  $('#again').onclick=()=>start(id);$('#hm').onclick=home;if(st===3)confetti();beep(true);
+}
+
+/* ---------- Aufgabentypen ---------- */
+const TY={};
+TY.choice={
+  render(t,b){const ord=t.keep?t.opts.map((_,i)=>i):shuffle(t.opts.map((_,i)=>i));
+    b.innerHTML=`<div class="${t.grid?'chgrid':'choices'}">${ord.map(i=>`<button class="ch" data-i="${i}">${t.opts[i]}</button>`).join('')}</div>`;
+    b.querySelectorAll('.ch').forEach(x=>x.onclick=()=>{if(G.done||x.classList.contains('no'))return;
+      if(+x.dataset.i===t.a){x.classList.add('ok');attempt({ok:true});}else{x.classList.add('no');attempt({ok:false});}});
+    setAct('',null,false);},
+  reveal(t){const x=$(`#body .ch[data-i="${t.a}"]`);if(x)x.classList.add('ok');},
+  sol:t=>t.grid?'Das grün markierte Bild ist richtig.':'Richtig ist: <b>'+t.opts[t.a]+'</b>'
+};
+TY.pick={
+  render(t,b){b.innerHTML=`<div class="img">${t.svg}</div>`;
+    b.querySelectorAll('.hitr').forEach(el=>el.addEventListener('click',()=>{if(G.done||el.classList.contains('no'))return;
+      if(el.dataset.k===t.a){el.classList.add('ok');attempt({ok:true});}else{el.classList.add('no');attempt({ok:false});}}));
+    setAct('',null,false);},
+  reveal(t){const el=$(`#body .hitr[data-k="${t.a}"]`);if(el)el.classList.add('ok');},
+  sol:()=>'Die richtige Stelle ist jetzt grün markiert.'
+};
+const lev=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const q=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=q;}}return m[b.length];};
+TY.type={
+  render(t,b){b.innerHTML=`<div class="tline">${t.line}</div><input class="inp" id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">`;
+    const i=$('#inp');i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();TY.type.check(t);}};i.oninput=()=>{$('#act').disabled=!i.value.trim();};
+    setAct('Prüfen',()=>TY.type.check(t),true,true);},
+  check(t){const i=$('#inp');const v=i.value.trim().replace(/\s+/g,' ').replace(/[.!]$/,'');if(!v||G.done)return;
+    const low=s=>s.toLowerCase(),fold=s=>low(s).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+    if(t.ans.includes(v))return attempt({ok:true});
+    let h=null;const a=t.ans.find(a=>low(a)===low(v));
+    if(a)h=a[0]===a[0].toUpperCase()?'Fast! Achte auf die Großschreibung: Nomen schreibt man groß.':'Fast! Dieses Wort schreibt man klein.';
+    else if(t.ans.some(a=>fold(a)===fold(v)))h='Fast! Achte auf ä, ö, ü oder ß.';
+    else if(t.ans.some(a=>a.length>=5&&lev(low(v),low(a))<=2))h='Fast! Das Wort stimmt beinahe. Achte auf die Rechtschreibung.';
+    attempt({ok:false,hint:h});if(!G.done){i.focus();i.select();}},
+  lock(){const i=$('#inp');i.classList.add('ok');i.readOnly=true;i.blur();},
+  reveal(t){const i=$('#inp');i.value=t.ans[0];i.classList.add('sol');i.readOnly=true;i.blur();},
+  sol:t=>'Richtig geschrieben: <b>'+t.ans[0]+'</b>'
+};
+TY.sort={
+  render(t,b){G.sel=t.items.map(()=>null);
+    b.innerHTML=t.items.map((it,i)=>`<div class="srow" data-i="${i}"><div class="stx">${it[0]}</div><div class="seg">${t.cats.map((c,j)=>`<button data-c="${j}">${c}</button>`).join('')}</div></div>`).join('');
+    b.querySelectorAll('.srow').forEach(r=>{const i=+r.dataset.i;r.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{if(G.done)return;G.sel[i]=+bt.dataset.c;
+      r.classList.remove('bad');r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===bt));$('#act').disabled=G.sel.includes(null);});});
+    setAct('Prüfen',()=>TY.sort.check(t),true,true);},
+  check(t){let ok=true;$('#body').querySelectorAll('.srow').forEach(r=>{const i=+r.dataset.i;const g=G.sel[i]===t.items[i][1];r.classList.toggle('good',g);r.classList.toggle('bad',!g);if(!g)ok=false;});
+    attempt(ok?{ok:true}:{ok:false,hint:'Die rot markierten Zeilen stimmen noch nicht. '+(t.hint||'')});},
+  reveal(t){$('#body').querySelectorAll('.srow').forEach(r=>{const i=+r.dataset.i;if(r.classList.contains('good'))return;r.classList.remove('bad');r.classList.add('sol');
+    r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.c===t.items[i][1]));});},
+  sol:()=>'Die blau markierten Zeilen sind jetzt richtig eingestellt.'
+};
+TY.multi={
+  render(t,b){G.sel=new Set();G.need=t.opts.filter(o=>o[1]).length;
+    b.innerHTML=`<div class="choices">${t.opts.map((o,i)=>`<button class="ch" data-i="${i}">${o[0]}</button>`).join('')}</div><div class="mcount" id="mc"></div>`;
+    b.querySelectorAll('.ch').forEach(x=>x.onclick=()=>{if(G.done||x.classList.contains('no')||x.classList.contains('ok'))return;const i=+x.dataset.i;
+      if(G.sel.has(i))G.sel.delete(i);else if(G.sel.size<G.need)G.sel.add(i);x.classList.toggle('sel',G.sel.has(i));TY.multi.count();});
+    setAct('Prüfen',()=>TY.multi.check(t),true,true);TY.multi.count();},
+  count(){const n=G.sel.size+$('#body').querySelectorAll('.ch.ok').length;$('#mc').textContent=`Ausgewählt: ${n} von ${G.need}`;$('#act').disabled=n<G.need;},
+  check(t){let ok=true;G.sel.forEach(i=>{const x=$(`#body .ch[data-i="${i}"]`);x.classList.remove('sel');if(t.opts[i][1])x.classList.add('ok');else{x.classList.add('no');ok=false;}});
+    G.sel=new Set();TY.multi.count();attempt(ok?{ok:true}:{ok:false,hint:'Die rot markierten passen nicht. Such dir neue aus! '+(t.hint||'')});},
+  reveal(t){t.opts.forEach((o,i)=>{if(o[1])$(`#body .ch[data-i="${i}"]`).classList.add('ok');});$('#mc').textContent='';},
+  sol:()=>'Die grün markierten Antworten sind richtig.'
+};
+TY.order={
+  render(t,b){G.ord=[];let ord;do{ord=shuffle(t.words.map((_,i)=>i));}while(t.words.length>2&&ord.map(i=>t.words[i]).join(t.sep)===t.words.join(t.sep));
+    b.innerHTML=`<div class="built" id="built"></div><div class="pool">${ord.map(i=>`<button class="chip" data-i="${i}">${t.words[i]}</button>`).join('')}</div>`;
+    b.querySelectorAll('.pool .chip').forEach(c=>c.onclick=()=>{if(G.done||c.classList.contains('used'))return;c.classList.add('used');G.ord.push(+c.dataset.i);TY.order.paint(t);});
+    setAct('Prüfen',()=>TY.order.check(t),true,true);TY.order.paint(t);},
+  paint(t){const bl=$('#built');bl.classList.remove('bad');
+    bl.innerHTML=G.ord.length?G.ord.map((i,p)=>`<button class="chip" data-p="${p}">${t.words[i]}</button>`).join(t.sep.trim()?`<span>${t.sep.trim()}</span>`:''):'<span class="ph">Tippe unten auf die Wörter …</span>';
+    bl.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(G.done)return;const i=G.ord.splice(+c.dataset.p,1)[0];$(`#body .pool .chip[data-i="${i}"]`).classList.remove('used');TY.order.paint(t);});
+    $('#act').disabled=G.ord.length<t.words.length;},
+  check(t){const s=G.ord.map(i=>t.words[i]).join(t.sep);
+    if(s===t.words.join(t.sep))return attempt({ok:true});
+    $('#built').classList.add('bad');attempt({ok:false,hint:t.hint||`Tipp: Der Satz beginnt mit „${t.words[0]}“. Tippe oben auf ein Wort, um es zurückzulegen.`});},
+  lock(){$('#built').classList.add('ok');},
+  reveal(t){const bl=$('#built');bl.className='built sol';bl.innerHTML=t.words.map(w=>`<span class="chip">${w}</span>`).join(t.sep.trim()?`<span>${t.sep.trim()}</span>`:'');
+    $('#body').querySelectorAll('.pool .chip').forEach(c=>c.classList.add('used'));},
+  sol:t=>t.sep===' '?'Der Satz heißt: <b>'+t.words.join(' ')+'</b>':'Richtig ist: <b>'+t.words.join(t.sep)+'</b>'
+};
+
+/* ---------- Ton & Konfetti ---------- */
+let ac=null;
+function beep(ok){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
+  o.frequency.value=ok?660:220;o.type=ok?'sine':'triangle';g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.start();o.stop(ac.currentTime+.25);
+  if(ok){const o2=ac.createOscillator(),g2=ac.createGain();o2.connect(g2);g2.connect(ac.destination);o2.frequency.value=880;g2.gain.setValueAtTime(.1,ac.currentTime+.1);g2.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.35);o2.start(ac.currentTime+.1);o2.stop(ac.currentTime+.35);}}catch(e){}}
+function confetti(){const cols=['#ff9f1c','#2f7d4a','#1fae6f','#ef476f','#2f80ed','#ffd23f'];for(let i=0;i<60;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=pick(cols);c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2200);}}
+
+home();
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
-# Rechen-Abenteuer
+# Lernspiele
 
-Mathe-Lernspiel für die 3. Klasse.
+Lernspiele für die 3. Klasse.
 
-Spielen: https://selavfx.github.io/rechen-abenteuer/
+- Rechen-Abenteuer (Mathe): https://selavfx.github.io/rechen-abenteuer/
+- Wald-Abenteuer (HSU): https://selavfx.github.io/rechen-abenteuer/wald/
