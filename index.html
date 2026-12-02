@@ -28,6 +28,9 @@ h1{font-size:28px;margin:0;line-height:1.1}
 .bar i{display:block;height:100%;background:#ffd23f;border-radius:99px}
 .st{font-size:15px;font-weight:700;margin-top:3px}
 .go{font-size:28px;flex:none}
+.gw{margin-bottom:14px}.gw .game{margin-bottom:0}
+.rs{display:block;margin:6px 6px 0 auto;border:none;background:rgba(255,255,255,.85);border-radius:999px;padding:4px 12px;font:700 14px 'Baloo 2',system-ui,sans-serif;color:#66756b;cursor:pointer}
+.rs.sure{background:#ef476f;color:#fff}
 .mathe{background:linear-gradient(120deg,#ff8c1a,#ffb347)}
 .hsu{background:linear-gradient(120deg,#2f7d4a,#5aa65f)}
 .deutsch{background:linear-gradient(120deg,#5b4fcf,#8a7ff0)}
@@ -47,13 +50,18 @@ const GAMES=[
  {cls:'mathe',ic:'🔢',fach:'Mathe',nm:'Rechen-Abenteuer',href:'rechnen/',key:'rechenabenteuer-v1',max:27,def:'Rechen-Profi',stars:s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0)},
  {cls:'deutsch',ic:'📚',fach:'Deutsch',nm:'Deutsch-Abenteuer',href:'deutsch/',key:'deutschabenteuer-v1',max:24,def:'Wort-Profi',stars:s=>Object.values(s.w||{}).reduce((a,w)=>a+(w.stars||0),0)},
  {cls:'hsu',ic:'🌲',fach:'HSU',nm:'Wald-Abenteuer',href:'wald/',key:'waldabenteuer-v1',max:21,def:'Wald-Profi',stars:s=>Object.values(s.w||{}).reduce((a,w)=>a+(w.stars||0),0)}];
-let tot=0,name='';
-document.getElementById('games').innerHTML=GAMES.map(g=>{const s=load(g.key),n=Math.min(g.stars(s),g.max);tot+=n;
+function render(){let tot=0,name='';
+document.getElementById('games').innerHTML=GAMES.map((g,gi)=>{const s=load(g.key),n=Math.min(g.stars(s),g.max);tot+=n;
   if(!name&&s.name&&s.name!==g.def)name=s.name;
-  return `<a class="game ${g.cls}" href="${g.href}"><div class="ic">${g.ic}</div><div class="txt"><div class="fach">${g.fach}</div><div class="nm">${g.nm}</div>
-   <div class="bar"><i style="width:${Math.round(n/g.max*100)}%"></i></div><div class="st">⭐ ${n} von ${g.max} Sternen</div></div><div class="go">➜</div></a>`;}).join('');
+  return `<div class="gw"><a class="game ${g.cls}" href="${g.href}"><div class="ic">${g.ic}</div><div class="txt"><div class="fach">${g.fach}</div><div class="nm">${g.nm}</div>
+   <div class="bar"><i style="width:${Math.round(n/g.max*100)}%"></i></div><div class="st">⭐ ${n} von ${g.max} Sternen</div></div><div class="go">➜</div></a>${n?`<button class="rs" data-g="${gi}">↺ Von vorne starten</button>`:''}</div>`;}).join('');
 document.getElementById('tot').textContent='⭐ '+tot;
-if(name)document.getElementById('hi').textContent='Hallo, '+name+'! 👋';
+document.getElementById('hi').textContent=name?'Hallo, '+name+'! 👋':'Hallo! 👋';
+document.querySelectorAll('.rs').forEach(b=>b.onclick=()=>{
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Alle Sterne in diesem Spiel löschen? Nochmal tippen';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='↺ Von vorne starten';}},4000);return;}
+  const g=GAMES[+b.dataset.g],s=load(g.key),keep={};['name','sound'].forEach(k=>{if(s[k]!==undefined)keep[k]=s[k];});
+  try{localStorage.setItem(g.key,JSON.stringify(keep));}catch(e){}render();});}
+render();
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 </script>
 </body>
