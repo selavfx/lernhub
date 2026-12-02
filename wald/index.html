@@ -443,7 +443,7 @@ function home(){
     <b style="display:block;margin-top:12px">Einzelne Welt von vorne starten:</b><div class="wres">${WORLDS.map(w=>`<div><span>${w.ic||w.icon} ${w.nm||w.name} <small>${'★'.repeat((S.w[w.id]||{}).stars||0)}</small></span><button data-wr="${w.id}">↺ Von vorne</button></div>`).join('')}</div><div class="foot"><button class="mini" id="snd">${S.sound?'🔊 Ton an':'🔇 Ton aus'}</button><button class="mini" id="rst">Fortschritt löschen</button></div></details></div>`;
   app.querySelectorAll('.card').forEach(c=>c.onclick=()=>start(c.dataset.w));
   $('#nm').onclick=editName;
-  app.querySelectorAll('[data-wr]').forEach(b=>b.onclick=e=>{e.preventDefault();if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sicher? Nochmal tippen';return;}const id=b.dataset.wr;delete S.w[id];delete S.st[id];save();home();const d=app.querySelector('details');if(d)d.open=true;});
+  app.querySelectorAll('[data-wr]').forEach(b=>b.onclick=e=>{e.preventDefault();if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sicher? Nochmal tippen';return;}const id=b.dataset.wr;delete S.w[id];delete S.st[id];delete S.seen[id];save();home();const d=app.querySelector('details');if(d)d.open=true;});
   $('#snd').onclick=()=>{S.sound=!S.sound;save();home();};
   $('#rst').onclick=()=>{if(confirm('Alle Sterne und Statistiken löschen?')){S.w={};S.st={};S.err={};S.seen={};save();home();}};
 }
