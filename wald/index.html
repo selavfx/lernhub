@@ -433,7 +433,7 @@ function home(){
    <div class="hello"><h1>Hallo, <span class="namebtn" id="nm">${esc(S.name)}</span>!</h1><div class="total">⭐ ${tot}/${WORLDS.length*3}</div></div>
    <div class="sub">🌲 Wald-Abenteuer · HSU 3. Klasse</div>
    <div class="grid">${WORLDS.map(w=>`<button class="card${w.wide?' wide':''}" data-w="${w.id}"><div class="ic">${w.ic}</div><div><div class="nm">${w.nm}</div><div class="ds">${w.ds}</div><div class="st">${starStr((S.w[w.id]||{}).stars||0)}</div></div></button>`).join('')}</div>
-   <a class="toR" href="../">🔢 Zum Rechen-Abenteuer</a>
+   <a class="toR" href="../">🔢 Zum Rechen-Abenteuer</a><a class="toR" href="../deutsch/">📚 Zum Deutsch-Abenteuer</a>
    <details class="parents"><summary>👨‍👩‍👦 Für Eltern</summary>
     <table class="ptab"><tr><td><b>Welt</b></td><td><b>Runden</b></td><td><b>auf Anhieb</b></td></tr>${WORLDS.map(w=>{const s=S.st[w.id];return `<tr><td>${w.ic} ${w.nm}</td><td>${s?s.r:0}</td><td>${s&&s.n?Math.round(s.f/s.n*100)+' %':'–'}</td></tr>`;}).join('')}</table>
     ${errs.length?`<b>Hier gab es Fehler:</b><ul class="errs">${errs.map(([l,n])=>`<li>${esc(l)} (${n}×)</li>`).join('')}</ul>`:'<i>Noch keine Fehler gespeichert.</i>'}
