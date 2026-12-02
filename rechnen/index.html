@@ -142,6 +142,9 @@ details.parents summary{font-weight:800;cursor:pointer}
 
 .cf{position:fixed;top:-14px;width:10px;height:14px;border-radius:2px;z-index:50;pointer-events:none;animation:fall 1.4s ease-in forwards}
 @keyframes fall{to{transform:translateY(108vh) rotate(600deg)}}
+.wres{margin:8px 0}.wres div{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #eee}.wres span{flex:1}
+.wres button{border:none;background:#fff;border-radius:10px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.wres button.sure{background:#ef476f;color:#fff}
 </style>
 </head>
 <body>
@@ -480,11 +483,13 @@ function home(){
       <p>Alle Aufgaben werden zufällig erzeugt. Nach einem Fehler gibt es einen Tipp, nach dem zweiten Fehler die Lösung.</p>
       <b>Beim 1. Versuch richtig:</b>
       <table class="ptab">${rows}</table>
+      <b style="display:block;margin-top:12px">Einzelne Welt von vorne starten:</b><div class="wres">${WORLDS.map(w=>`<div><span>${w.ic||w.icon} ${w.nm||w.name} <small>${'★'.repeat(S.stars[w.id]||0)}</small></span><button data-wr="${w.id}">↺ Von vorne</button></div>`).join('')}</div>
       <button class="mini" id="reset">Fortschritt zurücksetzen</button>
     </details>
     <div class="foot"><button class="mini" id="snd">${S.sound?'🔊 Ton an':'🔈 Ton aus'}</button></div>
   </div>`;
   app.querySelectorAll('.card').forEach(c=>c.onclick=()=>start(c.dataset.w));
+  app.querySelectorAll('[data-wr]').forEach(b=>b.onclick=e=>{e.preventDefault();if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sicher? Nochmal tippen';return;}const id=b.dataset.wr;delete S.stars[id];delete S.stats[id];save();home();const d=app.querySelector('details');if(d)d.open=true;});
   document.getElementById('snd').onclick=()=>{S.sound=!S.sound;save();home();};
   const rs=document.getElementById('reset');
   rs.onclick=()=>{if(rs.dataset.sure){S.stars={};S.stats={};save();home();}else{rs.dataset.sure=1;rs.textContent='Wirklich alles löschen? Nochmal tippen';}};

@@ -163,6 +163,9 @@ details.parents summary{font-weight:800;cursor:pointer}
 .say{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}
 .say .mini{font-size:18px;padding:10px 14px;font-weight:800}
 .peekw{font-size:28px;font-weight:800;color:var(--p)}
+.wres{margin:8px 0}.wres div{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #eee}.wres span{flex:1}
+.wres button{border:none;background:#fff;border-radius:10px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.wres button.sure{background:#ef476f;color:#fff}
 </style>
 </head>
 <body>
@@ -417,9 +420,10 @@ function home(){
    <details class="parents"><summary>👨‍👩‍👦 Für Eltern</summary>
     <table class="ptab"><tr><td><b>Welt</b></td><td><b>Runden</b></td><td><b>auf Anhieb</b></td></tr>${WORLDS.map(w=>{const s=S.st[w.id];return `<tr><td>${w.ic} ${w.nm}</td><td>${s?s.r:0}</td><td>${s&&s.n?Math.round(s.f/s.n*100)+' %':'–'}</td></tr>`;}).join('')}</table>
     ${errs.length?`<b>Hier gab es Fehler:</b><ul class="errs">${errs.map(([l,n])=>`<li>${esc(l)} (${n}×)</li>`).join('')}</ul>`:'<i>Noch keine Fehler gespeichert.</i>'}
-    <div class="foot"><button class="mini" id="snd">${S.sound?'🔊 Ton an':'🔇 Ton aus'}</button><button class="mini" id="rst">Fortschritt löschen</button></div></details></div>`;
+    <b style="display:block;margin-top:12px">Einzelne Welt von vorne starten:</b><div class="wres">${WORLDS.map(w=>`<div><span>${w.ic||w.icon} ${w.nm||w.name} <small>${'★'.repeat((S.w[w.id]||{}).stars||0)}</small></span><button data-wr="${w.id}">↺ Von vorne</button></div>`).join('')}</div><div class="foot"><button class="mini" id="snd">${S.sound?'🔊 Ton an':'🔇 Ton aus'}</button><button class="mini" id="rst">Fortschritt löschen</button></div></details></div>`;
   app.querySelectorAll('.card').forEach(c=>c.onclick=()=>start(c.dataset.w));
   $('#nm').onclick=editName;
+  app.querySelectorAll('[data-wr]').forEach(b=>b.onclick=e=>{e.preventDefault();if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sicher? Nochmal tippen';return;}const id=b.dataset.wr;delete S.w[id];delete S.st[id];save();home();const d=app.querySelector('details');if(d)d.open=true;});
   $('#snd').onclick=()=>{S.sound=!S.sound;save();home();};
   $('#rst').onclick=()=>{if(confirm('Alle Sterne und Statistiken löschen?')){S.w={};S.st={};S.err={};S.seen={};save();home();}};
 }
