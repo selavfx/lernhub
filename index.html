@@ -48,7 +48,7 @@ h1{font-size:28px;margin:0;line-height:1.1}
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{};}catch(e){return {};}};
 const GAMES=[
  {cls:'mathe',ic:'🔢',fach:'Mathe',nm:'Rechen-Abenteuer',href:'rechnen/',key:'rechenabenteuer-v1',max:27,def:'Rechen-Profi',stars:s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0)},
- {cls:'deutsch',ic:'📚',fach:'Deutsch',nm:'Deutsch-Abenteuer',href:'deutsch/',key:'deutschabenteuer-v1',max:24,def:'Wort-Profi',stars:s=>Object.values(s.w||{}).reduce((a,w)=>a+(w.stars||0),0)},
+ {cls:'deutsch',ic:'📚',fach:'Deutsch',nm:'Deutsch-Abenteuer',href:'deutsch/',key:'deutschabenteuer-v1',max:30,def:'Wort-Profi',stars:s=>Object.values(s.w||{}).reduce((a,w)=>a+(w.stars||0),0)},
  {cls:'hsu',ic:'🌲',fach:'HSU',nm:'Wald-Abenteuer',href:'wald/',key:'waldabenteuer-v1',max:21,def:'Wald-Profi',stars:s=>Object.values(s.w||{}).reduce((a,w)=>a+(w.stars||0),0)}];
 function render(){let tot=0,name='';
 document.getElementById('games').innerHTML=GAMES.map((g,gi)=>{const s=load(g.key),n=Math.min(g.stars(s),g.max);tot+=n;

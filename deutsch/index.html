@@ -227,12 +227,12 @@ const ARTIKEL=['der','die','das','ein','eine'];
 const ZWEI=[['TASTEN','die Tasten','tasten'],['ESSEN','das Essen','essen'],['FLIEGEN','die Fliegen','fliegen'],['LEBEN','das Leben','leben'],['MALEN','das Malen','malen']];
 
 /* ---------- Verben beugen ---------- */
-const IRR={essen:['esse','isst','isst','essen','esst','essen'],lesen:['lese','liest','liest','lesen','lest','lesen'],laufen:['laufe','läufst','läuft','laufen','lauft','laufen'],
+const IRR={treffen:['treffe','triffst','trifft','treffen','trefft','treffen'],raten:['rate','rätst','rät','raten','ratet','raten'],essen:['esse','isst','isst','essen','esst','essen'],lesen:['lese','liest','liest','lesen','lest','lesen'],laufen:['laufe','läufst','läuft','laufen','lauft','laufen'],
  fahren:['fahre','fährst','fährt','fahren','fahrt','fahren'],schlafen:['schlafe','schläfst','schläft','schlafen','schlaft','schlafen'],sehen:['sehe','siehst','sieht','sehen','seht','sehen'],
  haben:['habe','hast','hat','haben','habt','haben'],sammeln:['sammle','sammelst','sammelt','sammeln','sammelt','sammeln']};
 function conj(v,p){if(IRR[v])return IRR[v][p];const st=v.slice(0,-2),e=/[td]$/.test(st);
   return [st+'e',st+(/[sßzx]$/.test(st)?'t':e?'est':'st'),st+(e?'et':'t'),v,st+(e?'et':'t'),v][p];}
-const OBJ={gehen:'in die Pause',spielen:'gerne Fußball',essen:'ein leckeres Eis',schreiben:'einen Brief',malen:'ein schönes Bild',schimpfen:'mit Fritz',kaufen:'ein Brot',schwimmen:'im See',
+const OBJ={erleben:'ein Abenteuer',beobachten:'die Vögel',streiten:'mit Tom',spazieren:'im Park',drehen:'am Rad',treffen:'die Oma',raten:'die Lösung',beten:'in der Kirche',ziehen:'die Jacke an',gehen:'in die Pause',spielen:'gerne Fußball',essen:'ein leckeres Eis',schreiben:'einen Brief',malen:'ein schönes Bild',schimpfen:'mit Fritz',kaufen:'ein Brot',schwimmen:'im See',
  lachen:'über den Witz',singen:'ein Lied',springen:'über den Bach',naschen:'Süßigkeiten',tanzen:'im Wohnzimmer',baden:'in der Wanne',trinken:'Saft',kochen:'Nudeln',bauen:'eine Burg',
  lesen:'ein Buch',laufen:'in den Wald',fahren:'Fahrrad',sehen:'einen Vogel',schlafen:'im Zelt',haben:'Hunger',sammeln:'bunte Blätter'};
 const SUBJ=[['Ich',0],['Du',1],['Die Mutter',2],['Tom',2],['Wir',3],['Ihr',4],['Susi und Tom',5],['Die Kinder',5]];
@@ -261,7 +261,7 @@ const P1=[
 const gen1=()=>mk(P1,8);
 
 /* ---------- Welt 2: Groß oder klein ---------- */
-const GS=['Am Samstag habe ich Geburtstag.','Wir machen einen Spaziergang in den Wald.','Dort sammeln wir schöne Blätter.','Tom hat Durst und Hunger.','Eigentlich schwimmen wir am Strand.',
+const GS=['Heute hat Mia Geburtstag.','Dafür zieht sie sich an.','In der Zeitung liest sie über das Wetter.','Ihr Papa hat heute frei.','Damit ist ganz klar.','Keiner hat Hunger und Durst.','Wir wohnen in Deutschland.','Im Wald beobachten wir die Natur.','Am Samstag habe ich Geburtstag.','Wir machen einen Spaziergang in den Wald.','Dort sammeln wir schöne Blätter.','Tom hat Durst und Hunger.','Eigentlich schwimmen wir am Strand.',
  'Die Mutter schimpft mit Fritz.','Susi und Tom gehen in die Pause.','Der Vogel nascht süße Beeren.','Mein Hund spielt gern im Garten.','Im Herbst fallen bunte Blätter.','Wir essen ein leckeres Eis.',
  'Am Sonntag fahren wir in die Stadt.','Die Katze schläft auf dem Sofa.','Dabei habe ich viel beobachtet.','Ich male ein schönes Bild.','Heute gehen wir an den See.'];
 const capsT=s=>({type:'caps',q:'Welche Wörter schreibt man groß? Tippe sie an.',sub:'Ein Tipp auf ein Wort macht den Anfangsbuchstaben groß.',words:s.split(' '),hint:'Satzanfang und Nomen schreibt man groß. Kannst du der, die oder das davorsetzen?',label:'Groß/klein: '+s});
@@ -285,38 +285,115 @@ function splitT(s){const words=s.replace(/[.?!]$/,'').split(' ').map(CAPS),bound
   return {type:'split',q:'Trenne die Wörterschlange!',sub:'Tippe auf den letzten Buchstaben jedes Wortes. Dann kommt ein Trennstrich.',letters:words.join(''),bounds,words,full:s,hint:'Lies ganz langsam von vorne. Wo hört das erste Wort auf?',label:'Trennen: '+s};}
 function gen3(){return pickN(SNK,4).flatMap(s=>[splitT(s),{...capsT(s),q:'Jetzt groß oder klein? Tippe die Wörter an, die man groß schreibt.'}]);}
 
-/* ---------- Welt 4: Lernwörter ---------- */
-const LW=[['der Samstag','Samstag',['Samsdag','samstag','Samsstag'],'Samstag hat ein t – wie Tag.'],['der Geburtstag','Geburtstag',['Geburztag','geburtstag','Geburstag'],'Geburts + Tag.'],
- ['der Spaziergang','Spaziergang',['Spazirgang','spaziergang','Spatziergang'],'Spazier + Gang, mit ie.'],['die Stadt','Stadt',['Statt','Stat','stadt'],'Stadt mit dt – die Städte.'],
- ['der Wald','Wald',['Walt','wald','Wahld'],'Verlängere: die Wälder – also d.'],['wir','wir',['wier','wihr','Wir'],'wir ist ganz kurz: w-i-r.'],
- ['viel','viel',['fiel','vil','vfiel'],'viel mit v und ie.'],['beobachten','beobachten',['beopachten','beobachden','beobahten'],'be – ob – achten.'],
- ['der Vogel','Vogel',['Fogel','vogel','Vohgel'],'Vogel mit V.'],['essen','essen',['äsen','esen','ässen'],'essen mit e und ss.'],
- ['die Süßigkeiten','Süßigkeiten',['Süsigkeiten','Süßichkeiten','süßigkeiten'],'süß + igkeiten.'],['zusammen','zusammen',['zusamen','zusammmen','zuhsammen'],'zusammen mit mm.'],
- ['passen','passen',['pasen','paßen','basen'],'passen mit ss.'],['ängstlich','ängstlich',['engstlich','ängstlig','änstlich'],'Kommt von Angst – also ä.'],
- ['der Fußball','Fußball',['Fusball','Fußbal','fußball'],'Fuß + Ball.'],['schwimmen','schwimmen',['schwimen','schwiemen','schwimmmen'],'schwimmen mit mm.'],
- ['fleißig','fleißig',['fleisig','fleißich','fleisich'],'fleißig mit ß und g am Ende.'],['die Blätter','Blätter',['Bletter','Blätta','blätter'],'Kommt von Blatt – also ä.'],
- ['der Strand','Strand',['Strant','Schtrand','strand'],'Verlängere: die Strände – also d.'],['eigentlich','eigentlich',['eigendlich','eigentlig','aigentlich'],'eigen + t + lich.'],
- ['schön','schön',['schöhn','schöön','schoen'],'schön ohne h.'],['sammeln','sammeln',['sameln','sammel','sammlen'],'sammeln mit mm.'],['die Skizze','Skizze',['Skize','Skitze','Skizzee'],'Skizze mit zz.'],
- ['der Durst','Durst',['Dorst','durst','Durscht'],'Durst schreibt man groß.'],['der Hunger','Hunger',['Hungar','hunger','Hungrr'],'Hunger schreibt man groß.'],['schimpfen','schimpfen',['schimfen','schimpfn','shimpfen'],'schim – pfen.']];
-const LUECKE=[['Sams_ag','t',['d','t'],'Samstag kommt von Tag.'],['Sta__','dt',['dt','t','tt'],'Die Stadt schreibt man mit dt.'],['Wal_','d',['d','t'],'Verlängere: die Wälder.'],
- ['Stran_','d',['d','t'],'Verlängere: die Strände.'],['_ogel','V',['V','F'],'Vogel mit V wie Vater.'],['_iel','v',['v','f'],'Ich habe viel gesehen: v!'],['Hun_','d',['d','t'],'Verlängere: die Hunde.'],
- ['schwi__en','mm',['m','mm'],'Das i ist kurz – also mm.'],['zusa__en','mm',['m','mm'],'Das a ist kurz – also mm.'],['pa__en','ss',['s','ss','ß'],'Das a ist kurz – also ss.'],
- ['sü_','ß',['s','ss','ß'],'Das ü ist lang – also ß.'],['Fu_ball','ß',['s','ss','ß'],'Das u ist lang – also ß.'],['flei_ig','ß',['s','ss','ß'],'Nach ei kommt hier ß.'],
- ['Ski__e','zz',['z','tz','zz'],'Skizze mit zz.'],['Bl_tter','ä',['e','ä'],'Kommt von Blatt.'],['Geburts_ag','t',['d','t'],'Geburtstag kommt von Tag.'],['Spazi_rgang','e',['e','ee','h'],'Spaziergang mit ie.']];
-const dictT=([s,a,,h])=>T.type('Hör gut zu und schreib das Wort.',(s.includes(' ')?'Mit Begleiter: ':'')+'',[s],{say:s,hint:h,label:'Diktat: '+s});
+/* ---------- Welt 4: Lernwörter (echte Listen aus dem Heft) ---------- */
+// [gesprochen, geschrieben, Fehlschreibungen, Tipp, Silben]
+const LISTS=[
+ {nm:'Lernwörter 1',w:[
+  ['frei','frei',['frai','frey','Frei'],'frei mit ei.','frei'],
+  ['der Geburtstag','Geburtstag',['Geburztag','Geburstag','geburtstag'],'Geburt + s + Tag.','Ge-burts-tag'],
+  ['sie zieht','sie zieht',['sie zied','sie ziet','sie Zieht'],'ziehen → sie zieht: das h bleibt, am Ende t.','zieht'],
+  ['schief','schief',['schif','schiev','Schief'],'schief mit ie.','schief'],
+  ['der Durst','Durst',['Dorst','durst','Durßt'],'Durst ist ein Nomen – groß!','Durst'],
+  ['Deutschland','Deutschland',['Deutschlant','Deuschland','deutschland'],'Deutsch + Land. Verlängere: die Länder → d.','Deutsch-land'],
+  ['erleben','erleben',['erlewen','ärleben','erlebn'],'er + leben.','er-le-ben'],
+  ['beobachten','beobachten',['beopachten','beobachden','beobahten'],'be – ob – ach – ten.','be-ob-ach-ten'],
+  ['der Hunger','Hunger',['Hungar','hunger','Hunga'],'Hunger ist ein Nomen – groß!','Hun-ger'],
+  ['eigentlich','eigentlich',['eigendlich','eigentlig','aigentlich'],'eigen + t + lich.','ei-gent-lich'],
+  ['die Party','Party',['Parti','Partie','party'],'Party kommt aus dem Englischen: mit y.','Par-ty'],
+  ['die Zeitung','Zeitung',['Zaitung','Zeitunk','zeitung'],'Zeit + ung.','Zei-tung'],
+  ['klar','klar',['klaar','klahr','Klar'],'klar ganz kurz: k – l – a – r.','klar']]},
+ {nm:'Lernwörter 2',w:[
+  ['der Strand','Strand',['Strant','Schtrand','strand'],'Verlängere: die Strände → d.','Strand'],
+  ['streiten','streiten',['schtreiten','streiden','streitn'],'Man hört scht, man schreibt st.','strei-ten'],
+  ['der Stuhl','Stuhl',['Schtuhl','Stul','stuhl'],'Stuhl mit h.','Stuhl'],
+  ['der Spiegel','Spiegel',['Spigel','Schpiegel','Spiegl'],'Spiegel mit ie.','Spie-gel'],
+  ['die Stadt','Stadt',['Statt','Stat','stadt'],'Stadt mit dt – die Städte.','Stadt'],
+  ['der Schall','Schall',['Schal','Schalll','schall'],'Das a ist kurz – also ll.','Schall'],
+  ['spazieren','spazieren',['spatzieren','spaziren','schpazieren'],'spa – zie – ren, mit ie.','spa-zie-ren'],
+  ['der Spaziergang','Spaziergang',['Spazirgang','Spatziergang','spaziergang'],'spazieren + Gang.','Spa-zier-gang'],
+  ['sammeln','sammeln',['sameln','sammlen','sammel'],'sammeln mit mm.','sam-meln'],
+  ['schwimmen','schwimmen',['schwimen','schwiemen','schwimmmen'],'Das i ist kurz – also mm.','schwim-men'],
+  ['scharf','scharf',['scharv','schaf','Scharf'],'scharf mit f am Ende.','scharf'],
+  ['die Skizze','Skizze',['Skize','Skitze','skizze'],'Skizze mit zz.','Skiz-ze']]},
+ {nm:'Lernwörter 3',w:[
+  ['die Betten','Betten',['Beten','Bettn','betten'],'das Bett – die Betten: kurzes e, also tt.','Bet-ten'],
+  ['beten','beten',['betten','bäten','beeten'],'beten: langes e, nur ein t.','be-ten'],
+  ['drehen','drehen',['dreen','dräen','drehn'],'drehen mit h.','dre-hen'],
+  ['die Fichte','Fichte',['Fischte','Fichde','fichte'],'Fichte mit ch.','Fich-te'],
+  ['die Tanne','Tanne',['Tane','Tanee','tanne'],'Das a ist kurz – also nn.','Tan-ne'],
+  ['wichtig','wichtig',['wichtich','wischtig','Wichtig'],'Am Ende -ig. Verlängere: wichtige.','wich-tig'],
+  ['die Natur','Natur',['Natuhr','Nathur','natur'],'Na – tur.','Na-tur'],
+  ['die Geburt','Geburt',['Geburd','Gebuhrt','geburt'],'Ge – burt, mit t am Ende.','Ge-burt'],
+  ['treffen','treffen',['trefen','träffen','treffn'],'Das e ist kurz – also ff.','tref-fen'],
+  ['richtig','richtig',['richtich','rischtig','Richtig'],'Am Ende -ig. Verlängere: richtige.','rich-tig'],
+  ['geheim','geheim',['gehaim','geheimm','geheym'],'ge – heim.','ge-heim'],
+  ['die Jugend','Jugend',['Jugent','Jungend','jugend'],'Verlängere: jugendlich → d.','Ju-gend'],
+  ['raten','raten',['ratten','rahten','raaten'],'raten: langes a, nur ein t.','ra-ten']]}];
+const LW=LISTS.flatMap(l=>l.w);
+const NEW=LISTS[LISTS.length-1].w;
+const pickLW=()=>Math.random()<.4?pick(NEW):pick(LW);   // neueste Liste öfter
+const SATZ=[['Heute hat Mia ___.','Geburtstag'],['___ möchte sie etwas Besonderes erleben.','Eigentlich'],['Mia möchte Tiere ___.','beobachten'],['Dafür ___ sie sich an.','zieht'],
+ ['In der ___ liest sie über das Wetter.','Zeitung'],['Sie denkt über ihre ___ nach.','Party'],['Ihr Papa hat heute ___.','frei'],['Damit ist ganz ___.','klar'],['Keiner hat Hunger und ___.','Durst'],
+ ['Keiner hat ___ und Durst.','Hunger'],['Wir wohnen in ___.','Deutschland'],['Das Bild hängt ___ an der Wand.','schief'],['Im Urlaub möchte ich viel ___.','erleben'],['Im Sommer liegen wir am ___.','Strand'],
+ ['Die Geschwister ___ sich oft.','streiten'],['Ich sitze auf dem ___.','Stuhl'],['Im ___ sehe ich mich selbst.','Spiegel'],['Wir machen einen ___ im Park.','Spaziergang'],['Oma geht gern im Park ___.','spazieren'],
+ ['Im Herbst ___ wir bunte Blätter.','sammeln'],['Das Messer ist sehr ___.','scharf'],['Die Kinder ___ im See.','schwimmen'],['Ben zeichnet eine ___ vom Baum.','Skizze'],['Im Kinderzimmer stehen zwei ___.','Betten'],
+ ['In der Kirche ___ die Menschen.','beten'],['Das Karussell ___ sich im Kreis.','dreht'],['Die Fichte und die ___ sind Nadelbäume.','Tanne'],['Im Wald sind wir mitten in der ___.','Natur'],
+ ['Das ist ___ – sag es niemandem!','geheim'],['Du hast alles ___ gemacht!','richtig'],['Morgen ___ wir uns auf dem Spielplatz.','treffen'],['Kannst du das Rätsel ___?','raten'],['Trinken ist sehr ___.','wichtig'],
+ ['Ihr ___ hat sie in der Klinik gehabt.','Geburt'],['Die ___ trifft sich im Jugendhaus.','Jugend'],['Eine ___ hat spitze Nadeln.','Fichte']];
+const PAAR=[['Im Kinderzimmer stehen zwei ___.',['Betten','beten'],'das Bett – die Betten.'],['In der Kirche ___ die Menschen.',['beten','Betten'],'beten = mit Gott sprechen: ein t.'],
+ ['Kannst du das Rätsel ___?',['raten','ratten'],'raten: langes a, ein t.'],['Das Bild hängt ___.',['schief','schif'],'schief mit ie.']];
+const LUECKE=[['Geburt_tag','s',['s','z','ß'],'Geburt + s + Tag.'],['Part_','y',['y','i','ie'],'Party mit y.'],['sch_ef','ie',['i','ie'],'schief mit ie.'],['Spi_gel','ie',['i','ie'],'Spiegel mit ie.'],
+ ['Deutschlan_','d',['d','t'],'Verlängere: die Länder.'],['Jugen_','d',['d','t'],'Verlängere: jugendlich.'],['Stran_','d',['d','t'],'Verlängere: die Strände.'],['Sta__','dt',['dt','t','tt'],'Die Stadt schreibt man mit dt.'],
+ ['Ta__e','nn',['n','nn'],'Das a ist kurz – also nn.'],['tre__en','ff',['f','ff'],'Das e ist kurz – also ff.'],['wicht__','ig',['ig','ich'],'Verlängere: wichtige → g.'],['richt__','ig',['ig','ich'],'Verlängere: richtige → g.'],
+ ['Fi__te','ch',['ch','sch'],'Fichte mit ch.'],['Ski__e','zz',['z','tz','zz'],'Skizze mit zz.'],['Scha__','ll',['l','ll'],'Das a ist kurz – also ll.'],['sa__eln','mm',['m','mm'],'Das a ist kurz – also mm.'],
+ ['schwi__en','mm',['m','mm'],'Das i ist kurz – also mm.'],['schar_','f',['f','v'],'scharf mit f.'],['beobach_en','t',['t','d'],'be – ob – ach – ten.'],['eigen_lich','t',['t','d'],'eigen + t + lich.'],
+ ['Zei_ung','t',['t','d'],'Zeit + ung.'],['sie zie_t','h',['h','ch'],'ziehen → zieht.'],['Geb_rt','u',['u','o'],'Ge – burt.'],['Stu_l','h',['h','hh','e'],'Stuhl mit h.']];
+const dictT=([s,a,,h])=>T.type('Hör gut zu und schreib das Wort.',s.includes(' ')&&!/^(sie) /.test(s)?'Mit Begleiter: ':'',[s],{say:s,hint:h,label:'Diktat: '+s});
+const satzT=()=>{const[s,w]=pick(SATZ);return T.type('Welches Lernwort fehlt? Schreib es auf.',s.replace('___','<u>&nbsp;?&nbsp;</u>'),[w],{say:s.replace('___',w),hint:'Hör dir den Satz an. Groß oder klein?',label:'Lückensatz: '+w});};
+const lueT=()=>{const[g,a,o,h]=pick(LUECKE);return T.choice(`Welcher Buchstabe fehlt? <span class="gap">${g.replace(/_+/,'<u>&nbsp;?&nbsp;</u>')}</span>`,[a,...o.filter(x=>x!==a)],0,{hint:h,expl:'Richtig: <b>'+g.replace(/_+/,a)+'</b>',label:'Lücke: '+g.replace(/_+/,a)});};
 const P4=[
- ()=>dictT(pick(LW)),()=>dictT(pick(LW)),()=>dictT(pick(LW)),
- ()=>{const[s,w,d,h]=pick(LW);return T.choice('Welches Wort ist richtig geschrieben?',[w,...d],0,{hint:h,label:'Richtig geschrieben: '+w});},
- ()=>{const[s,w,d,h]=pick(LW);return T.choice('Welches Wort ist richtig geschrieben?',[w,...d],0,{hint:h,label:'Richtig geschrieben: '+w});},
- ()=>{const[g,a,o,h]=pick(LUECKE);return T.choice(`Welcher Buchstabe fehlt? <span class="gap">${g.replace(/_+/,'<u>&nbsp;?&nbsp;</u>')}</span>`,[a,...o.filter(x=>x!==a)],0,{hint:h,expl:'Richtig: <b>'+g.replace(/_+/,a)+'</b>',label:'Lücke: '+g.replace(/_+/,a)});},
- ()=>{const[g,a,o,h]=pick(LUECKE);return T.choice(`Welcher Buchstabe fehlt? <span class="gap">${g.replace(/_+/,'<u>&nbsp;?&nbsp;</u>')}</span>`,[a,...o.filter(x=>x!==a)],0,{hint:h,expl:'Richtig: <b>'+g.replace(/_+/,a)+'</b>',label:'Lücke: '+g.replace(/_+/,a)});},
- ()=>T.choice('Dabei habe ich ___ beobachtet.',['viel','fiel','vil'],0,{hint:'viel = eine große Menge. fiel = von „fallen“.',label:'viel oder fiel'}),
- ()=>T.choice('___ machen einen Spaziergang.',['Wir','Wier','Wihr'],0,{hint:'wir hat nur drei Buchstaben.',label:'Wir'})
+ ()=>dictT(pickLW()),()=>dictT(pickLW()),()=>dictT(pickLW()),
+ ()=>{const[s,w,d,h]=pickLW();return T.choice('Welches Wort ist richtig geschrieben?',[w,...d],0,{hint:h,label:'Richtig geschrieben: '+w});},
+ ()=>{const[s,w,d,h]=pickLW();return T.choice('Welches Wort ist richtig geschrieben?',[w,...d],0,{hint:h,label:'Richtig geschrieben: '+w});},
+ lueT,satzT,satzT,
+ ()=>{const[s,o,h]=pick(PAAR);return T.choice(s,o,0,{keep:0,hint:h,label:'Ähnliche Wörter: '+o[0]});}
 ];
 const gen4=()=>mk(P4,8);
 
+/* ---------- Welt: Silben ---------- */
+const SIL=[...LW.filter(l=>l[4].includes('-')).map(l=>l[4]),'Freun-de','Blu-men','Hüh-ner','Zei-tun-gen','Ge-burts-ta-ge','Spie-gel-bild'];
+function silT(s){const words=s.split('-'),bounds=[];let n=0;words.forEach(w=>{n+=w.length;bounds.push(n-1);});bounds.pop();
+  return {type:'split',q:'Trenne in Silben!',sub:'Tippe auf den letzten Buchstaben jeder Silbe. Klatsch das Wort dabei.',letters:words.join(''),bounds,words,full:words.join(' – '),lead:'So trennt man:',hint:'Jede Silbe hat einen Selbstlaut (a, e, i, o, u, ä, ö, ü) oder ei, au, eu, ie. Bei Doppelbuchstaben (tt, mm, ff) trennt man dazwischen.',label:'Silben: '+words.join('-')};}
+function wrongSplit(s){const w=s.replace(/-/g,'');let r;do{const p=s.split('-');const i=rnd(0,p.length-2);const d=pick([-1,1]);
+  const L=p.map(x=>x.length);L[i]+=d;L[i+1]-=d;if(L.some(x=>x<1)){r=null;continue;}let k=0;r=L.map(l=>{const t=w.slice(k,k+l);k+=l;return t;}).join('-');}while(!r||r===s);return r;}
+const P8=[
+ ()=>silT(pick(SIL)),()=>silT(pick(SIL)),()=>silT(pick(SIL)),()=>silT(pick(SIL)),
+ ()=>{const s=pick(SIL),w=s.replace(/-/g,''),n=s.split('-').length;return T.choice(`Wie viele Silben hat <b>${w}</b>?`,['1','2','3','4'],n-1,{keep:1,hint:'Klatsch das Wort langsam.',expl:'Richtig getrennt: <b>'+s.replace(/-/g,' – ')+'</b>',label:'Silben zählen: '+w});},
+ ()=>{const s=pick(SIL),a=wrongSplit(s);let b=wrongSplit(s);let k=0;while((b===a)&&k++<20)b=wrongSplit(s);const o=[...new Set([s,a,b])];
+   return T.choice(`Wie trennt man <b>${s.replace(/-/g,'')}</b> richtig?`,o.map(x=>x.replace(/-/g,' – ')),0,{hint:'Sprich das Wort langsam und klatsche bei jeder Silbe.',label:'Richtige Trennung: '+s});},
+ ()=>{const w=pick(['Natur','Geburt','geheim','Jugend','raten','beten']);const s=SIL.find(x=>x.replace(/-/g,'')===w);return silT(s);}
+];
+const gen8=()=>mk(P8,8);
+
+/* ---------- Welt: Einzahl & Mehrzahl ---------- */
+const PL=[['der Geburtstag','die Geburtstage',['die Geburtstags','die Geburtstäge']],['die Party','die Partys',['die Partis','die Partien']],['die Zeitung','die Zeitungen',['die Zeitunge','die Zeitungs']],
+ ['der Strand','die Strände',['die Strande','die Strands']],['der Stuhl','die Stühle',['die Stuhle','die Stühlen']],['der Spiegel','die Spiegel',['die Spiegeln','die Spiegels']],['die Stadt','die Städte',['die Stadte','die Städten']],
+ ['der Spaziergang','die Spaziergänge',['die Spaziergange','die Spaziergängen']],['die Skizze','die Skizzen',['die Skizzes','die Skizzens']],['das Bett','die Betten',['die Bette','die Betts']],['die Fichte','die Fichten',['die Fichtes','die Fichtens']],
+ ['die Tanne','die Tannen',['die Tannes','die Tannens']],['die Geburt','die Geburten',['die Geburte','die Geburts']],['das Haus','die Häuser',['die Hauser','die Häuse']],['der Baum','die Bäume',['die Baume','die Bäumen']],
+ ['der Freund','die Freunde',['die Freunds','die Freunden']],['die Blume','die Blumen',['die Blumes','die Blümen']],['das Huhn','die Hühner',['die Huhne','die Huhns']]];
+const NOPL=[['der Durst','Durst'],['der Hunger','Hunger'],['Deutschland','Deutschland'],['die Natur','Natur'],['die Jugend','Jugend']];
+const P9=[
+ ...[0,1,2].map(()=>()=>{const[s,p]=pick(PL);return T.type('Schreibe die Mehrzahl mit Artikel.',`${s} → `,[p],{hint:'In der Mehrzahl heißt der Artikel immer „die“. Oft kommt -e, -en oder ein Umlaut dazu.',label:'Mehrzahl: '+s});}),
+ ()=>{const[s,p,d]=pick(PL);return T.choice(`Wie heißt die Mehrzahl? <b>${s}</b> → …`,[p,...d],0,{hint:'Sprich es laut: ein Stuhl, zwei …',label:'Mehrzahl wählen: '+s});},
+ ()=>{const[s,p]=pick(PL);return T.type('Schreibe die Einzahl mit Artikel.',`${p} → `,[s],{hint:'Einzahl: der, die oder das?',label:'Einzahl: '+p});},
+ ()=>{const[s,w]=pick(NOPL);return T.choice(`Gibt es eine Mehrzahl? <b>${s}</b>`,['Nein, das gibt es nur einmal.','Ja: die '+w+'e','Ja: die '+w+'en'],0,{keep:1,hint:'Kann man „zwei '+w+'“ sagen?',expl:`${w} gibt es nur in der Einzahl – so wie Hunger, Durst, Natur und Deutschland.`,label:'Keine Mehrzahl: '+w});},
+ ()=>{const[s,p]=pick(PL);return T.choice(`Gibt es eine Mehrzahl? <b>${s}</b>`,['Ja: '+p,'Nein, das gibt es nur einmal.'],0,{keep:1,hint:'Kann man „zwei …“ sagen?',label:'Hat Mehrzahl: '+s});},
+ ()=>T.sort('Einzahl oder Mehrzahl?',['Einzahl','Mehrzahl'],shuffle([...pickN(PL,3).map(x=>[x[0],0]),...pickN(PL,3).map(x=>[x[1],1])]).filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i),{hint:'„die“ kann beides sein! Achte auf die Endung: die Tanne – die Tannen.',label:'Einzahl/Mehrzahl sortieren'})
+];
+const gen9=()=>mk(P9,8);
+
 /* ---------- Welt 5: Verben ---------- */
-const VV=['gehen','spielen','essen','schreiben','malen','schimpfen','kaufen','schwimmen','singen','naschen','tanzen','baden','trinken','kochen','bauen','lesen','laufen','fahren','sehen','schlafen','haben','sammeln'];
+const VV=['erleben','beobachten','streiten','spazieren','drehen','treffen','raten','beten','ziehen','gehen','spielen','essen','schreiben','malen','schimpfen','kaufen','schwimmen','singen','naschen','tanzen','baden','trinken','kochen','bauen','lesen','laufen','fahren','sehen','schlafen','haben','sammeln'];
 const vLine=(s,v)=>`${s} ___ ${OBJ[v]}. <small>(${v})</small>`;
 const P5=[
  ...[0,1,2,3].map(()=>()=>{const[s,p]=pick(SUBJ),v=pick(VV);return T.type('Setze das Verb in der richtigen Form ein.',vLine(s,v),[conj(v,p)],{hint:p===1?'Bei „du“ endet das Verb meistens auf -st.':p===3||p===5?'Bei „wir“ und „sie“ (mehrere) sieht das Verb aus wie die Grundform.':p===0?'Bei „ich“ endet das Verb meistens auf -e.':'Bei „er/sie“ und „ihr“ endet das Verb meistens auf -t.',label:s+' + '+v});}),
@@ -378,8 +455,10 @@ const LEARN={
  gross:()=>`<div class="lc"><h3>🔠 Groß schreibt man …</h3><ul><li>das <b>erste Wort im Satz</b></li><li>alle <b>Nomen</b> und <b>Namen</b></li></ul><div class="merk">Artikelprobe: Passt der, die oder das davor? → groß!</div><p class="ex">der Samstag · der Geburtstag · der Spaziergang · die Stadt · der Wald · der Durst · der Hunger · der Strand</p></div>
   <div class="lc"><h3>🔡 Klein schreibt man …</h3><ul><li><b>Verben</b>: schwimmen, sammeln</li><li><b>Adjektive</b>: schön, süß</li><li>Wörter wie ich, wir, dort, dabei, viel – außer sie stehen am Satzanfang</li></ul><p class="ex">Am Samstag habe ich Geburtstag.</p></div>`,
  snake:()=>`<div class="lc"><h3>✂️ So knackst du die Wörterschlange</h3><p class="ex">TOMHATDURSTUNDHUNGER</p><ol><li>Lies langsam und mach nach jedem Wort einen Strich:<br><b>TOM | HAT | DURST | UND | HUNGER</b></li><li>Dann groß oder klein? Satzanfang und Nomen groß!</li><li>Am Ende kommt ein Punkt.</li></ol><p class="ex">Tom hat Durst und Hunger.</p></div>`,
- lern:()=>`<div class="lc"><h3>📝 Lernwörter mit Trick</h3><table class="ftab">${LW.map(l=>`<tr><td><b>${l[0]}</b></td><td>${l[3]}</td></tr>`).join('')}</table></div>
-  <div class="lc"><h3>🔊 So übst du</h3><p>Hör dir das Wort an oder schau es kurz an. Dann schreib es aus dem Kopf. Achte auf groß und klein!</p></div>`,
+ lern:()=>LISTS.slice().reverse().map((l,k)=>`<div class="lc"><h3>📝 ${l.nm}${k===0?' (neu)':''}</h3><table class="ftab">${l.w.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[3]}</td></tr>`).join('')}</table></div>`).join('')+`<div class="lc"><h3>🔊 So übst du</h3><p>Hör dir das Wort an oder schau es kurz an. Dann schreib es aus dem Kopf. Achte auf groß und klein! Die neuesten Lernwörter kommen öfter dran.</p></div>`,
+ silben:()=>`<div class="lc"><h3>👏 Silben trennen</h3><ul><li>Sprich das Wort langsam und <b>klatsche</b> bei jeder Silbe.</li><li>Jede Silbe hat einen Selbstlaut: a, e, i, o, u, ä, ö, ü – oder ei, au, eu, ie.</li><li>Doppelte Buchstaben trennt man: <b>Tan – ne</b>, <b>tref – fen</b>, <b>Bet – ten</b>.</li><li><b>ch</b> und <b>sch</b> bleiben zusammen: <b>Fich – te</b>.</li></ul><p class="ex">Na – tur · Ge – burt · ge – heim · Ju – gend · ra – ten</p><div class="merk">Ein Wort mit nur einer Silbe (Stuhl, frei, klar) trennt man nicht.</div></div>`,
+ mehrzahl:()=>`<div class="lc"><h3>👥 Einzahl und Mehrzahl</h3><ul><li>Einzahl: <b>der, die, das</b> – Mehrzahl: immer <b>die</b>.</li><li>Oft kommt etwas dazu: -e, -en, -er oder ein Umlaut.</li></ul><table class="ftab">${PL.slice(0,8).map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join('')}</table></div>
+  <div class="lc"><h3>⚠️ Nur Einzahl</h3><p>Manche Wörter gibt es nur einmal. Man kann nicht „zwei Durste“ sagen:</p><p class="ex">der Durst · der Hunger · Deutschland · die Natur · die Jugend</p><p>Achtung: <b>Party</b> wird zu <b>die Partys</b>.</p></div>`,
  verb:()=>`<div class="lc"><h3>🏃 Verben beugen</h3><table class="ftab">${['ich','du','er / sie / es','wir','ihr','sie (mehrere)'].map((p,i)=>`<tr><td>${p}</td><td><b>${conj('spielen',[0,1,2,3,4,5][i])}</b></td><td>${['-e','-st','-t','-en','-t','-en'][i]}</td></tr>`).join('')}</table>
   <p class="ex">Susi und Tom <u>gehen</u> · du <u>spielst</u> · wir <u>essen</u> · die Mutter <u>schimpft</u> · ihr <u>malt</u> · ich <u>schreibe</u></p></div>
   <div class="lc"><h3>⚠️ Besondere Verben</h3><ul><li>essen: ich esse, du <b>isst</b>, er <b>isst</b>, wir <b>essen</b></li><li>lesen: du <b>liest</b> · laufen: du <b>läufst</b> · fahren: du <b>fährst</b></li></ul></div>`,
@@ -398,11 +477,13 @@ const WORLDS=[
  {id:'abc',ic:'🔤',nm:'ABC & Wörterbuch',ds:'Ordnen & nachschlagen',gen:gen1},
  {id:'gross',ic:'🔠',nm:'Groß oder klein?',ds:'Satzanfang & Nomen',gen:gen2},
  {id:'snake',ic:'🐍',nm:'Wörterschlange',ds:'Wörter trennen & richtig schreiben',gen:gen3},
- {id:'lern',ic:'📝',nm:'Lernwörter',ds:'Diktat & Rechtschreibung',gen:gen4},
+ {id:'lern',ic:'📝',nm:'Lernwörter',ds:'Deine Lernwörter 1–3',gen:gen4},
+ {id:'silben',ic:'👏',nm:'Silben',ds:'Wörter in Silben trennen',gen:gen8},
+ {id:'mehrzahl',ic:'👥',nm:'Einzahl & Mehrzahl',ds:'der Stuhl – die Stühle',gen:gen9},
  {id:'verb',ic:'🏃',nm:'Verben beugen',ds:'ich spiele, du spielst …',gen:gen5},
  {id:'wortart',ic:'🔍',nm:'Wortarten',ds:'Nomen, Verb, Adjektiv & Beweis',gen:gen6},
  {id:'symbol',ic:'🔺',nm:'Wortarten-Symbole',ds:'Symbole & Satzmuster',gen:gen7},
- {id:'probe',ic:'🏆',nm:'Große Deutschprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen4,gen5,gen6,gen7].flatMap(g=>g().slice(0,2)).concat(gen3().slice(0,2)),wide:1}];
+ {id:'probe',ic:'🏆',nm:'Große Deutschprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen4,gen8,gen9,gen5,gen6,gen7].flatMap(g=>g().slice(0,2)).concat(gen3().slice(0,2)),wide:1}];
 const WM=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
 
 /* ---------- Ablauf ---------- */
@@ -571,9 +652,9 @@ TY.split={
     if(!miss&&!extra)return attempt({ok:true});
     const p=[];if(miss)p.push(miss===1?'1 Trennstrich fehlt':miss+' Trennstriche fehlen');if(extra)p.push(extra===1?'1 Strich ist an der falschen Stelle':extra+' Striche sind an der falschen Stelle');
     attempt({ok:false,hint:p.join(' und ')+'. Lies langsam von vorne!'});},
-  lock(t){$('#snk').classList.add('ok');G.t.expl='Der Satz heißt: <b>'+esc(t.full)+'</b>';},
+  lock(t){$('#snk').classList.add('ok');G.t.expl=(t.lead||'Der Satz heißt:')+' <b>'+esc(t.full)+'</b>';},
   reveal(t){const B=new Set(t.bounds);$('#body').querySelectorAll('.lt').forEach(x=>{const i=+x.dataset.i;x.classList.toggle('cut',false);if(B.has(i))x.classList.add('sol');});},
-  sol:t=>'Die Wörter heißen: <b>'+t.words.join(' | ')+'</b>'
+  sol:t=>(t.lead||'Die Wörter heißen:')+' <b>'+t.words.join(' | ')+'</b>'
 };
 
 /* ---------- Vorlesen ---------- */
