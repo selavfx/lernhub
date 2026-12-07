@@ -119,6 +119,32 @@ details.parents summary{font-weight:800;cursor:pointer}
 .end .next{margin-bottom:12px;max-width:360px}
 
 /* Lernkarte */
+.emo{font-size:60px;text-align:center;line-height:1.2;margin:4px 0}
+.sl h3{margin:0 0 8px;font-size:24px;line-height:1.15}
+.spic{max-width:320px;margin:0 auto 8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+.tile{background:#f2f8f3;border-radius:16px;padding:10px;text-align:center}
+.tile .tp{display:flex;justify-content:center;align-items:center;min-height:60px}
+.tile .tp svg{width:100%;max-width:150px;height:auto}
+.ti{font-size:38px;line-height:1.1}
+.tt{font-size:16px;line-height:1.3;margin-top:4px}
+.pts{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.pt{display:flex;gap:10px;align-items:flex-start;background:#f6fbf7;border-radius:14px;padding:8px 10px;font-size:18px;line-height:1.3}
+.pi{font-size:24px;flex:none;width:34px;text-align:center}
+.sl{background:#fff;border-radius:22px;padding:16px;box-shadow:0 4px 0 rgba(47,125,74,.13);animation:pop .25s ease-out}
+.quiz{text-align:center;padding:30px 16px}
+.qlbl{font-weight:800;color:var(--o);font-size:18px}
+.qq{font-size:24px;font-weight:800;line-height:1.25;margin:12px 0 18px}
+.flip{font:inherit;font-size:19px;font-weight:800;padding:12px 20px;border-radius:16px;border:3px dashed var(--p);background:var(--p2);color:var(--p);cursor:pointer}
+.qa{display:none;font-size:22px;line-height:1.35;background:#e6f8f0;border-radius:16px;padding:14px;margin-top:4px}
+.qa.show{display:block;animation:pop .3s ease-out}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.wchip{font:inherit;font-size:21px;font-weight:700;padding:6px 14px;border-radius:12px;border:none;background:#fff1da;box-shadow:0 3px 0 #f0cf98;cursor:pointer;color:var(--ink)}
+.wchip small{font-size:14px}
+.sdots{display:flex;gap:6px;justify-content:center;padding:6px 0 8px;flex-wrap:wrap}
+.sdots span{width:9px;height:9px;border-radius:50%;background:#cfe3d3}.sdots span.on{background:var(--p);transform:scale(1.3)}
+.sbar{display:flex;gap:10px}.sbar #oprev{flex:0 0 76px}.sbar #ogo{flex:1}
+
 .ov{position:fixed;inset:0;background:linear-gradient(160deg,#e3f5e6,#f2f7e2 60%,#fff3e0);z-index:40;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
 .ohead{display:flex;align-items:center;gap:10px;padding:10px 12px;font-weight:800;font-size:21px}
 .ohead span{flex:1}
@@ -151,7 +177,7 @@ details.parents summary{font-weight:800;cursor:pointer}
 <div id="app"></div>
 <script>
 /* Neue Version automatisch laden (GitHub Pages speichert Seiten bis zu 10 Min. zwischen) */
-const BUILD='2026-12-07-2000';
+const BUILD='2026-12-07-2030';
 (async()=>{try{const t=await (await fetch(location.pathname,{cache:'reload'})).text();const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],'1');location.reload();}}catch(e){}})();
 /* ---------- Helfer ---------- */
@@ -234,7 +260,8 @@ const LAYERS=[
  {k:'kraut',n:'Krautschicht',alt:[],y:[185,235],h:'Hier wachsen Gräser, Farne und Blumen.'},
  {k:'strauch',n:'Strauchschicht',alt:[],y:[115,185],h:'Hier wachsen Büsche und junge Bäume.'},
  {k:'baum',n:'Baumschicht',alt:['Kronenschicht'],y:[0,115],h:'Ganz oben, bei den Baumkronen.'}];
-function layerSVG(lab){
+const LK0={};
+function layerSVG(lab,hl){if(!LK0.wurzel)LAYERS.forEach(l=>LK0[l.k]=l);
   let grass='';for(let x=6;x<300;x+=9){grass+=`M${x} 236Q${x-3} 214 ${x-6+(x%4)} ${200+(x*7)%16}`;}
   let roots='';[48,158,258].forEach(x=>{roots+=`M${x} 266C${x-6} 284 ${x-22} 294 ${x-34} 312M${x} 266C${x+2} 290 ${x-2} 300 ${x+4} 318M${x} 266C${x+8} 282 ${x+22} 292 ${x+34} 306`;});
   const lb=lab?LAYERS.map(l=>`<text x="296" y="${(l.y[0]+l.y[1])/2+5}" text-anchor="end" class="lab">${l.n}</text>`).join(''):'';
@@ -257,7 +284,7 @@ function layerSVG(lab){
   <path d="${roots}" stroke="#5b3d22" stroke-width="4" fill="none" stroke-linecap="round"/>
   <path d="M200 296q6-6 12 0t12 0t12 0" stroke="#e8909a" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="110" cy="300" rx="9" ry="6" fill="#a39a90"/><ellipse cx="280" cy="292" rx="7" ry="5" fill="#a39a90"/>
   <path d="M0 115H300M0 185H300M0 235H300M0 268H300" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 5" opacity=".9"/>
-  ${lb}${LAYERS.map(l=>`<rect class="hitr" data-k="${l.k}" x="0" y="${l.y[0]}" width="300" height="${l.y[1]-l.y[0]}"/>`).join('')}</svg>`;
+  ${hl?LAYERS.filter(l=>l.k!==hl).map(l=>`<rect x="0" y="${l.y[0]}" width="300" height="${l.y[1]-l.y[0]}" fill="#fff" opacity=".62"/>`).join('')+(()=>{const l=LK0[hl];return `<rect x="2" y="${l.y[0]+2}" width="296" height="${l.y[1]-l.y[0]-4}" fill="none" stroke="#ff9f1c" stroke-width="4" rx="6"/>`;})():''}${lb}${LAYERS.map(l=>`<rect class="hitr" data-k="${l.k}" x="0" y="${l.y[0]}" width="300" height="${l.y[1]-l.y[0]}"/>`).join('')}</svg>`;
 }
 
 /* ---------- Aufgaben-Bausteine ---------- */
@@ -510,29 +537,6 @@ function lwTask(w,mode){
 }
 const gen7=()=>pickN(LW,10).map((w,i)=>lwTask(w,['hear','type','pick','hear','type'][i%5]));
 
-/* ---------- Lernkarten ---------- */
-const LEARN={
- arten:()=>`<div class="lc"><h3>🌳 Woran erkenne ich einen Wald?</h3><ul><li><b>Sehr viele Bäume</b>, die dicht zusammenstehen</li><li><b>Keine Autos und Häuser</b> (Straßen nur ganz selten)</li><li><b>Lebensraum für viele Tiere</b>: Die Bäume bieten Schutz, die Tiere finden Futter.</li><li><b>Keine Landwirtschaft</b>: Es werden keine Pflanzen extra für die Nahrung der Menschen gepflanzt.</li></ul></div>
-  <div class="lc"><h3>🍃 Laubbäume & 🌲 Nadelbäume</h3><p><b>Laubbäume</b> haben Blätter und verlieren sie im Herbst.</p><p class="ex">Eiche · Buche · Ahorn · Birke · Linde · Kastanie</p><p><b>Nadelbäume</b> haben Nadeln und Zapfen und bleiben das ganze Jahr grün – außer der <b>Lärche</b>.</p><p class="ex">Fichte · Tanne · Kiefer · Lärche</p></div>
-  <div class="lc"><h3>Verschiedene Arten von Wäldern</h3><ul><li><b>Laubwald</b>: nur Laubbäume. Hell, im Frühling hellgrün, im Herbst bunt. Rehe, Wildschweine, Spechte und viele Insekten fühlen sich wohl.</li><li><b>Nadelwald</b>: v. a. Fichten oder Tannen. Das ganze Jahr grün, oft dunkel, weil die Bäume dicht stehen. Eichhörnchen, Eulen und Käfer fühlen sich wohl.</li><li><b>Mischwald</b>: Laub- <u>und</u> Nadelbäume. Besonders vielfältig und widerstandsfähig, in Deutschland sehr verbreitet.</li></ul></div>`,
- baum:()=>`<div class="lc"><h3>🌳 Die Teile eines Baumes</h3>${treeSVG(true)}</div>
-  <div class="lc"><ul>${BT.map(b=>`<li><b>${cap1(b[1])}</b> ${b[2]}</li>`).join('')}<li>Die <b>Blätter</b> machen mit Sonnenlicht Nahrung für den Baum.</li></ul><p>Alle Bäume haben <b>Wurzeln, Stamm und Krone</b>.</p></div>
-  <div class="lc"><h3>🤍 Gut zu wissen</h3><ul><li>Die <b>Birke</b> hat eine weiße Rinde.</li><li>Die <b>Lärche</b> verliert im Herbst ihre Nadeln.</li><li>Die Zapfen der <b>Kiefer</b> schließen sich, wenn es regnet.</li></ul></div>`,
- frucht:()=>`<div class="lc"><h3>🍂 Unsere heimischen Laubbäume</h3><table class="ftab">${TR3.map(k=>`<tr><td class="pic">${leafSVG(k)}</td><td class="pic">${fruitSVG(k)}</td><td><b>${TN[k]}</b><br>Blatt: ${BF[k]}<br>Frucht: ${FN[k]}</td></tr>`).join('')}</table></div>`,
- ft:()=>`<div class="lc"><p>Die meisten Nadelbäume verlieren ihre Nadeln im Winter nicht und bleiben das ganze Jahr über grün.</p><div class="merk">Die Fichte sticht, die Tanne nicht!</div><div class="two">
-   <div><h4>Fichte</h4>${twigSVG('fichte')}${needleSVG('fichte')}<ul><li>Nadeln <b>spitz</b>, sie pieksen</li><li>Zapfen wachsen <b>nach unten</b></li><li>Zapfen fallen mit der Zeit zu Boden</li></ul></div>
-   <div><h4>Tanne</h4>${twigSVG('tanne')}${needleSVG('tanne')}<ul><li>Nadeln <b>weich</b>, pieksen nicht</li><li>unten <b>zwei weiße Linien</b></li><li>Zapfen wachsen <b>nach oben</b> und fallen nicht als Ganzes ab</li></ul></div>
-   <div><h4>Kiefer</h4>${twig2('kiefer')}${nNeedle('kiefer')}<ul><li>Nadeln <b>lang</b>, wachsen <b>zu zweit</b></li><li>Zapfen klein, oval wie ein <b>Ei</b></li><li>Wenn es regnet, schließen sich die Zapfen.</li></ul></div>
-   <div><h4>Lärche</h4>${twig2('laerche')}${nNeedle('laerche')}<ul><li>Nadeln <b>weich</b></li><li>Zapfen klein, kugelig, wachsen nach oben</li><li>wirft als <b>einziger</b> Nadelbaum im Herbst die Nadeln ab</li></ul></div></div></div>
-  <div class="lc"><h3>✏️ In ganzen Sätzen schreiben</h3><p>Nicht: <i>Zapfen unten</i></p><p>Sondern: <b>Die Zapfen der Fichte wachsen nach unten. Die Zapfen der Tanne wachsen nach oben.</b></p></div>`,
- stock:()=>`<div class="lc"><h3>🏠 Die Stockwerke des Waldes</h3>${layerSVG(true)}</div>
-  <div class="lc"><h3>Wozu dienen die Stockwerke?</h3><ul><li><b>Baumschicht</b> (20–30 m): Die Stämme bringen Nahrung in die Baumkrone. Sonnenlicht wandelt Stoffe in Nahrung für die Bäume um. Eichhörnchen, Eulen, Specht, Borkenkäfer – hier leben die meisten Vögel.</li><li><b>Strauchschicht</b> (2–6 m): Beeren, junge Bäume, Haselbusch, Holunder. Rehe, Amsel und andere Vögel.</li><li><b>Krautschicht</b> (ca. 1 m): Frühblüher, Gräser, Kräuter, Maiglöckchen. Käfer, Schmetterlinge, Bienen, Hase, Fuchs.</li><li><b>Moosschicht</b> (10–20 cm): abgestorbene Pflanzen und Tiere. Insekten und Pilze machen daraus fruchtbare Erde (<b>Humus</b>). Moos, Pilze, Spinnen, Schnecken.</li><li><b>Wurzelschicht</b> (ganz unten): Wurzeln halten die Pflanzen im Boden fest und speichern Wasser und Nährstoffe. Regenwurm, Maulwurf, Maus.</li></ul></div>`,
- aufg:()=>`<div class="lc"><h3>🌍 Wie nützt uns der Wald?</h3><p>Ohne den Wald könnten wir nicht überleben. Er erfüllt viele Aufgaben:</p>${AUF.map((a,i)=>`<div class="pair"><b>${i+1}) ${cap1(a[0])}</b><br>${a[1]}<br>➜ Ohne Wald: ${a[2]}</div>`).join('')}</div>
-  <div class="lc"><h3>✏️ In ganzen Sätzen</h3><p class="ex">Ohne Wald gäbe es weniger Sauerstoff zum Atmen.</p></div>`,
- woerter:()=>`<div class="lc"><h3>✏️ HSU-Lernwörter</h3><p>Diese Wörter solltest du richtig schreiben können:</p><p class="ex">${LW.map(w=>w[0]).join(' · ')}</p><p>${hasTTS()?'Bei manchen Aufgaben liest dir das Handy das Wort vor – tippe auf 🔊, um es nochmal zu hören.':''}</p><p>Tipp: Nomen schreibt man groß!</p></div>`,
- probe:()=>`<div class="lc"><h3>🏆 Große Waldprobe</h3><p>Hier kommen Aufgaben aus allen Welten – wie in der echten Probe. Lies jede Aufgabe genau und schreibe die Wörter richtig.</p><p>Tipp: Bei den Lernkarten der einzelnen Welten kannst du alles nachlesen.</p></div>`
-};
-
 const WORLDS=[
  {id:'arten',ic:'🌳',nm:'Wald & Waldarten',ds:'Merkmale, Laub-, Nadel-, Mischwald',gen:gen1},
  {id:'baum',ic:'🪵',nm:'Der Baum',ds:'Teile & richtig/falsch',gen:gen2},
@@ -571,9 +575,82 @@ function editName(){const sp=$('#nm');sp.outerHTML=`<input class="nmi" id="nmi" 
 function start(id){const w=WM[id];G={w,tasks:w.gen(),idx:0,res:[]};
   showTask();openLearn(w,true);}
 function closeOv(){const o=$('#ov');if(o)o.remove();}
-function openLearn(w,first){closeOv();const d=document.createElement('div');d.className='ov';d.id='ov';
-  d.innerHTML=`<div class="ohead"><span>📖 ${w.nm}</span><button class="back" id="ox">✕</button></div><div class="obody">${LEARN[w.id]()}</div><div class="bar"><button class="next" id="ogo">${first?'Los geht’s! 🚀':'Weiter üben ✏️'}</button></div>`;
-  document.body.appendChild(d);$('#ox').onclick=closeOv;$('#ogo').onclick=()=>{closeOv();if(G&&G.t&&G.t.say&&!G.done)speak(G.t.say);};}
+/* ---------- Lernkarten (Folien zum Durchblättern) ---------- */
+// Folie: {t:Titel, pic:HTML, pts:[[Icon,Text],...], merk:Merksatz, tiles:[[Icon/Bild,Text],...]}  Quizkarte: {q,a}
+const SLIDES={
+ arten:()=>[
+  {t:'Was ist ein Wald?',tiles:[['🌳🌳🌳','<b>Viele Bäume</b>, dicht zusammen'],['🚗🏠','<b>Keine</b> Autos und Häuser'],['🦊🐿️','<b>Lebensraum</b> für viele Tiere'],['🌽','<b>Keine</b> Landwirtschaft']]},
+  {t:'Laubbaum oder Nadelbaum?',tiles:[[leafSVG('eiche'),'<b>Laubbäume</b><br>haben Blätter'],[twigSVG('fichte'),'<b>Nadelbäume</b><br>haben Nadeln und Zapfen']],merk:'Nadelbäume bleiben im Winter grün – außer der Lärche.'},
+  {t:'Laubwald',pic:'<div class="emo">🍂🌳🦌</div>',pts:[['🌳','nur <b>Laubbäume</b>'],['☀️','<b>hell</b>, viele kleine Pflanzen'],['🍁','im Herbst <b>bunt</b>, die Blätter fallen'],['🦌','Rehe, Wildschweine, Spechte']]},
+  {t:'Nadelwald',pic:'<div class="emo">🌲🌲🌲</div>',pts:[['🌲','vor allem <b>Fichten</b> und Tannen'],['🌑','oft <b>dunkel</b> – die Bäume stehen dicht'],['💚','das ganze Jahr <b>grün</b>'],['🐿️','Eichhörnchen, Eulen, Käfer']]},
+  {t:'Mischwald',pic:'<div class="emo">🌳🌲🌳</div>',pts:[['🌳🌲','Laubbäume <b>und</b> Nadelbäume'],['💪','besonders <b>stabil</b> gegen Sturm und Trockenheit'],['🌈','sehr vielfältig, im Herbst grün und orange'],['🇩🇪','in Deutschland <b>sehr verbreitet</b>']]},
+  {q:'Welcher Wald ist oft dunkel?',a:'Der <b>Nadelwald</b> – die Bäume stehen dicht.'},
+  {q:'Wie heißt ein Wald mit Laub- und Nadelbäumen?',a:'<b>Mischwald</b>'}],
+ baum:()=>[
+  {t:'Die Teile eines Baumes',pic:treeSVG(true),merk:'Alle Bäume haben Wurzeln, Stamm und Krone.'},
+  {t:'Unten und in der Mitte',pts:[['🪢','Die <b>Wurzeln</b> geben Halt in der Erde und nehmen <b>Wasser</b> auf.'],['🪵','Der <b>Stamm</b> leitet das Wasser in die Baumkrone.'],['🛡️','Die <b>Rinde</b> schützt vor Kälte und Insekten.']]},
+  {t:'Oben: die Baumkrone',pts:[['🌳','Die <b>Baumkrone</b> besteht aus vielen Blättern und Ästen.'],['💪','Die <b>Äste</b> tragen die Zweige und geben dem Baum seine Form.'],['🌿','Die <b>Zweige</b> sind dünner als die Äste und halten die Blätter.'],['☀️','Die <b>Blätter</b> machen mit Sonnenlicht Nahrung.']]},
+  {q:'Was ist dünner: Ast oder Zweig?',a:'Der <b>Zweig</b>.'},
+  {q:'Was schützt den Baum vor Kälte und Insekten?',a:'Die <b>Rinde</b>.'},
+  {q:'Welche drei Teile haben alle Bäume?',a:'<b>Wurzeln, Stamm, Krone</b>'}],
+ frucht:()=>[
+  ...TR3.map(k=>({t:TN[k],tiles:[[leafSVG(k),`Blatt: <b>${BF[k]}</b>`],[fruitSVG(k),`Frucht: <b>${FN[k]}</b>`]]})),
+  {q:'Welcher Baum hat ein herzförmiges Blatt?',a:'Die <b>Linde</b>.'},
+  {q:'Wie heißen die Früchte der Buche?',a:'<b>Bucheckern</b>'},
+  {q:'Welche Bäume haben gelappte Blätter?',a:'<b>Eiche</b> und <b>Ahorn</b>'}],
+ ft:()=>[
+  {t:'Nadelbäume',pic:'<div class="emo">🌲</div>',pts:[['🌲','haben <b>Nadeln</b> und <b>Zapfen</b>'],['💚','bleiben das ganze Jahr <b>grün</b>'],['🍂','Ausnahme: die <b>Lärche</b>']]},
+  ...NB.map(k=>({t:NN[k],tiles:[[nTwig(k),'Zweig mit Zapfen'],[nNeedle(k),'Nadel']],pts:{
+    fichte:[['📍','Nadeln <b>spitz</b> – sie pieksen'],['⬇️','Zapfen wachsen <b>nach unten</b>'],['🌰','Zapfen fallen zu Boden']],
+    tanne:[['🪶','Nadeln <b>weich</b>, pieksen nicht'],['〰️','unten <b>zwei weiße Linien</b>'],['⬆️','Zapfen wachsen <b>nach oben</b>, fallen nicht ab']],
+    kiefer:[['✌️','lange Nadeln, <b>zu zweit</b>'],['🥚','Zapfen oval wie ein <b>Ei</b>'],['🌧️','bei Regen schließen sich die Zapfen']],
+    laerche:[['🪶','Nadeln <b>weich</b>'],['🍂','wirft im Herbst die Nadeln ab – als <b>einziger</b> Nadelbaum'],['⬆️','Zapfen klein, kugelig, nach oben']]}[k],merk:k==='fichte'||k==='tanne'?'Die Fichte sticht, die Tanne nicht!':''})),
+  {t:'Ganze Sätze schreiben',pts:[['❌','Zapfen unten'],['✅','<b>Die Zapfen der Fichte wachsen nach unten.</b>']],merk:'Groß anfangen, Punkt am Ende!'},
+  {q:'Die Fichte sticht, die Tanne …',a:'<b>nicht!</b>'},
+  {q:'Welcher Nadelbaum hat Nadeln zu zweit?',a:'Die <b>Kiefer</b>.'},
+  {q:'Welcher Nadelbaum ist im Winter kahl?',a:'Die <b>Lärche</b>.'}],
+ stock:()=>[
+  {t:'Die Stockwerke des Waldes',pic:layerSVG(true),merk:'Von oben nach unten: Baum – Strauch – Kraut – Moos – Wurzel'},
+  ...[...LAYERS].reverse().map(l=>({t:l.n,pic:layerSVG(false,l.k),pts:{
+    baum:[['📏','ca. 20–30 Meter hoch'],['☀️','Sonnenlicht macht Nahrung für die Bäume'],['🐿️','Eichhörnchen, Specht, Eulen – die <b>meisten Vögel</b>']],
+    strauch:[['📏','2–6 Meter'],['🫐','Beeren, Haselnuss, Holunder, junge Bäume'],['🦌','Rehe, Amsel']],
+    kraut:[['📏','ca. 1 Meter'],['🌼','Frühblüher, Gräser, Kräuter'],['🦋','Käfer, Schmetterlinge, Bienen, Hase, Fuchs']],
+    moos:[['📏','10–20 Zentimeter'],['🍄','Moos, Pilze, Spinnen, Schnecken'],['🌱','Insekten und Pilze machen <b>Humus</b> (fruchtbare Erde)']],
+    wurzel:[['⬇️','die <b>unterste</b> Schicht'],['🪢','Wurzeln halten die Pflanzen fest und speichern <b>Wasser und Nährstoffe</b>'],['🪱','Regenwurm, Maulwurf, Maus']]}[l.k]})),
+  {q:'Wo wird Humus gemacht?',a:'In der <b>Moosschicht</b>.'},
+  {q:'Wo leben die meisten Vögel?',a:'In der <b>Baumschicht</b>.'},
+  {q:'Welches Stockwerk ist ganz unten?',a:'Die <b>Wurzelschicht</b>.'}],
+ aufg:()=>[
+  {t:'Wie nützt uns der Wald?',tiles:[['🪵','Holz'],['🍃','saubere Luft'],['💧','Wasserspeicher'],['⛰️','Schutz vor Erosion'],['🚶','Erholung'],['🦔','Lebensraum']],merk:'Ohne den Wald könnten wir nicht überleben.'},
+  ...AUF.map((a,i)=>({t:cap1(a[0]),pic:`<div class="emo">${['🪵','🍃','💧','⛰️','🚶','🦔'][i]}</div>`,pts:[['✅',a[1]],['❌','<b>Ohne Wald:</b> '+a[2]]]})),
+  {q:'Was bedeutet Erosion?',a:'Der Regen spült den Boden weg. Die <b>Wurzeln</b> schützen davor.'},
+  {q:'Was macht der Waldboden mit dem Regen?',a:'Er <b>speichert</b> ihn wie ein Schwamm und reinigt ihn.'}],
+ woerter:()=>{const g=[['Baum',['Baum','Baumkrone','Stamm','Rinde','Ast','Zweig','Wurzeln','Blätter','Früchte','Nadeln','Zapfen','Nährstoffe','Holz']],['Stockwerke',['Baumschicht','Strauchschicht','Krautschicht','Moosschicht','Wurzelschicht','Humus']],['Wald',['Laubwald','Nadelwald','Mischwald','Erosion']],['Laubbäume',['Eiche','Buche','Ahorn','Birke','Linde','Kastanie']],['Nadelbäume',['Fichte','Tanne','Kiefer','Lärche']]];
+  return g.map(([t,ws])=>({t:'Lernwörter: '+t,words:ws})).concat([{t:'So übst du',pts:[['👀','Wort genau anschauen'],['🔊','antippen und anhören'],['🙈','zudecken und aus dem Kopf schreiben'],['🔠','Nomen schreibt man <b>groß</b>!']]}]);},
+ probe:()=>[{t:'Große Waldprobe',pic:'<div class="emo">🏆</div>',pts:[['🔀','Aufgaben aus allen Welten – wie in der echten Probe'],['👀','Lies jede Aufgabe genau'],['✏️','Schreib die Wörter richtig'],['📖','Bei den anderen Welten kannst du alles nachlesen']]}]
+};
+const tileHTML=([p,txt])=>`<div class="tile"><div class="tp">${p.startsWith('<')?p:`<span class="ti">${p}</span>`}</div><div class="tt">${txt}</div></div>`;
+function slideHTML(s){
+  if(s.q)return `<div class="sl quiz"><div class="qlbl">🤔 Weißt du es?</div><div class="qq">${s.q}</div><button class="flip">Antwort aufdecken 👆</button><div class="qa">${s.a}</div></div>`;
+  return `<div class="sl"><h3>${s.t}</h3>${s.pic?`<div class="spic">${s.pic}</div>`:''}${s.tiles?`<div class="tiles t${s.tiles.length}">${s.tiles.map(tileHTML).join('')}</div>`:''}${s.pts&&s.pts.length?`<div class="pts">${s.pts.map(([i,x])=>`<div class="pt"><span class="pi">${i}</span><span>${x}</span></div>`).join('')}</div>`:''}${s.words?`<div class="words">${s.words.map(w=>`<button class="wchip" data-w="${w}">${w}${hasTTS()?' <small>🔊</small>':''}</button>`).join('')}</div>`:''}${s.merk?`<div class="merk">${s.merk}</div>`:''}</div>`;
+}
+function openLearn(w,first){closeOv();const sl=SLIDES[w.id]();let i=0;const d=document.createElement('div');d.className='ov';d.id='ov';
+  d.innerHTML=`<div class="ohead"><span>📖 ${w.nm}</span><button class="back" id="ox">✕</button></div><div class="obody" id="ob"></div><div class="sdots" id="sd"></div><div class="bar sbar"><button class="next light" id="oprev">←</button><button class="next" id="ogo"></button></div>`;
+  document.body.appendChild(d);
+  const go=()=>{closeOv();if(G&&G.t&&G.t.say&&!G.done)speak(G.t.say);};
+  const paint=()=>{const ob=$('#ob');ob.innerHTML=slideHTML(sl[i]);ob.scrollTop=0;
+    $('#sd').innerHTML=sl.map((_,j)=>`<span class="${j===i?'on':''}"></span>`).join('');
+    $('#oprev').style.visibility=i?'visible':'hidden';const last=i===sl.length-1;
+    $('#ogo').textContent=last?(first?'Los geht’s! 🚀':'Weiter üben ✏️'):'Weiter →';
+    const f=ob.querySelector('.flip');if(f)f.onclick=()=>{ob.querySelector('.qa').classList.add('show');f.remove();beep(true);};
+    ob.querySelectorAll('.wchip').forEach(b=>b.onclick=()=>speak(b.dataset.w));};
+  $('#ogo').onclick=()=>{if(i<sl.length-1){i++;paint();}else go();};
+  $('#oprev').onclick=()=>{if(i>0){i--;paint();}};
+  $('#ox').onclick=go;
+  let sx=null;const ob=$('#ob');ob.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+  ob.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(dx<-60&&i<sl.length-1){i++;paint();}else if(dx>60&&i>0){i--;paint();}},{passive:true});
+  paint();}
+
 
 function showTask(){
   const t=G.tasks[G.idx];G.t=t;G.tries=0;G.done=false;
