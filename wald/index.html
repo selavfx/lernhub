@@ -565,7 +565,7 @@ function home(){
 function editName(){const sp=$('#nm');sp.outerHTML=`<input class="nmi" id="nmi" maxlength="14" value="${esc(S.name)}">`;const i=$('#nmi');i.focus();i.select();
   const done=()=>{S.name=i.value.trim()||'Wald-Profi';save();home();};i.onblur=done;i.onkeydown=e=>{if(e.key==='Enter')i.blur();};}
 function start(id){const w=WM[id];G={w,tasks:w.gen(),idx:0,res:[]};
-  if(!S.seen[id]){S.seen[id]=1;save();openLearn(w,true);}showTask();}
+  showTask();openLearn(w,true);}
 function closeOv(){const o=$('#ov');if(o)o.remove();}
 function openLearn(w,first){closeOv();const d=document.createElement('div');d.className='ov';d.id='ov';
   d.innerHTML=`<div class="ohead"><span>📖 ${w.nm}</span><button class="back" id="ox">✕</button></div><div class="obody">${LEARN[w.id]()}</div><div class="bar"><button class="next" id="ogo">${first?'Los geht’s! 🚀':'Weiter üben ✏️'}</button></div>`;
