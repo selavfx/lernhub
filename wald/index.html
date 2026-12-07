@@ -76,6 +76,9 @@ details.parents summary{font-weight:800;cursor:pointer}
 .inp.sol{border:3px solid var(--b);background:#e8f1ff;color:var(--b)}
 .srow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #edf3ee}
 .srow:last-child{border-bottom:none}
+.srow.wrap{flex-wrap:wrap}.srow.wrap .stx{flex-basis:100%}.srow.wrap .seg{flex:1}.srow.wrap .seg button{flex:1;min-width:0}
+.say{display:block;margin:12px auto 4px;font-size:22px;font-weight:800;padding:12px 22px;border-radius:16px;border:none;background:#fff1da;box-shadow:0 3px 0 #f0cf98;cursor:pointer;color:var(--ink)}
+.card.wide.alt{background:linear-gradient(120deg,#b5651d,#e0a050)}.card.wide.alt .ds{color:#fff1da}.card.wide.alt .st i{color:#f3c98f}
 .stx{flex:1;font-size:17px;line-height:1.25}
 .seg{display:flex;gap:4px;flex:none}
 .seg button{font-size:15px;font-weight:800;padding:8px 9px;border-radius:12px;border:3px solid #dcebdf;background:#fff;cursor:pointer;color:var(--ink);min-width:66px}
@@ -266,8 +269,33 @@ const sig=t=>(t.label||strip(t.q)+(t.line||''))+(t.items?t.items.map(i=>i[0]).jo
 function mk(pool,n){const out=[],seen=new Set();for(let r=0;r<4&&out.length<n;r++)for(const f of shuffle(pool)){if(out.length>=n)break;const t=f(),s=sig(t);if(!seen.has(s)){seen.add(s);out.push(t);}}return out;}
 const sentence=(s,o={})=>T.order('Baue einen ganzen Satz.',s.split(' '),{sub:'Tippe die Wörter in der richtigen Reihenfolge an.',label:'Satz: '+s,...o});
 
-/* Welt 1: Laub, Nadel, Misch */
+/* ---------- Zusätzliche Zeichnungen: Birke, Kiefer, Lärche ---------- */
+LEAF.birke=()=>{const h=[[50,6],[61,24],[72,44],[79,62],[70,78],[56,86],[50,86]];const p=[h[0]];
+  for(let i=0;i<h.length-1;i++){const [a,b]=[h[i],h[i+1]];if(i<4){for(let k=1;k<=3;k++){const t=k/3,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;p.push([f1(x+(k%2?3:0)),f1(y-(k%2?2:0))]);}}else p.push(b);}
+  const d=poly(mir(p));
+  return `<path d="M50 86L50 116" stroke="#4d7a2f" stroke-width="3" stroke-linecap="round"/><path d="${d}" fill="#8cc152" stroke="#4d7a2f" stroke-width="2" stroke-linejoin="round"/>${veins('#3f6a24',[[30,10],[48,15],[64,17]],86,12,9)}`;};
+FRUIT.birke=`<path d="M46 10Q50 16 50 22" stroke="#6b5a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M44 22C40 40 40 62 46 86C50 92 58 90 58 84C60 62 60 40 56 22C53 18 47 18 44 22Z" fill="#a07b4a" stroke="#6b5232" stroke-width="2"/>${[30,40,50,60,70,80].map(y=>`<path d="M45 ${y}Q51 ${y+4} 58 ${y}" stroke="#6b5232" stroke-width="1.4" fill="none"/>`).join('')}<g fill="#c9a66b" stroke="#8a6a3a" stroke-width="1"><ellipse cx="78" cy="40" rx="9" ry="5"/><ellipse cx="80" cy="64" rx="9" ry="5"/></g><g fill="#7a5a2a"><circle cx="78" cy="40" r="2.2"/><circle cx="80" cy="64" r="2.2"/></g>`;
+function twig2(k){
+  const y0=k==='kiefer'?70:76,by=x=>y0+(x-8)*.04;let nd='',cones='';
+  if(k==='kiefer'){for(let x=14,j=0;x<=184;x+=11,j++){const y=f1(by(x)),s=j%2?1:-1;nd+=`M${x} ${y}l9 ${s*26}M${x} ${y}l16 ${s*21}`;}
+    [70,140].forEach(cx=>{const cy=by(cx);cones+=`<g transform="rotate(20 ${cx} ${f1(cy)})"><ellipse cx="${cx}" cy="${f1(cy+16)}" rx="10" ry="14" fill="#8d6536" stroke="#5e4220" stroke-width="2"/><path d="M${cx-8} ${f1(cy+12)}l8 6l8 -6M${cx-9} ${f1(cy+20)}l9 6l9 -6" stroke="#5e4220" stroke-width="1.4" fill="none"/></g>`;});
+    return `<svg viewBox="0 0 200 140" class="ill"><path d="M8 ${y0}L192 ${f1(by(192))}" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/><path d="${nd}" stroke="#2f6b3c" stroke-width="2" stroke-linecap="round" fill="none"/>${cones}</svg>`;}
+  for(let x=20;x<=180;x+=20){const y=by(x);for(let a=-150;a<=-30;a+=15){const r=a*Math.PI/180;nd+=`M${x} ${f1(y-2)}l${f1(Math.cos(r)*11)} ${f1(Math.sin(r)*11)}`;}nd+=`M${x-3} ${f1(y-2)}h6`;}
+  [60,140].forEach(cx=>{const cy=by(cx+10);cones+=`<ellipse cx="${cx+10}" cy="${f1(cy-14)}" rx="8" ry="10" fill="#9a6a4a" stroke="#62402a" stroke-width="2"/><path d="M${cx+3} ${f1(cy-16)}q7 5 14 0M${cx+3} ${f1(cy-10)}q7 5 14 0" stroke="#62402a" stroke-width="1.3" fill="none"/>`;});
+  return `<svg viewBox="0 0 200 140" class="ill"><path d="M8 ${y0}L192 ${f1(by(192))}" stroke="#7a5230" stroke-width="5" stroke-linecap="round"/><path d="${nd}" stroke="#7cbf5a" stroke-width="2.2" stroke-linecap="round" fill="none"/>${cones}</svg>`;
+}
+const nTwig=k=>(k==='fichte'||k==='tanne')?twigSVG(k):twig2(k);
+const nNeedle=k=>k==='kiefer'?`<svg viewBox="0 0 200 60" class="ill"><path d="M20 52L188 10M20 52L188 22" stroke="#2f6b3c" stroke-width="5" stroke-linecap="round"/><rect x="10" y="46" width="16" height="10" rx="3" fill="#8a6a3a"/></svg>`
+  :k==='laerche'?`<svg viewBox="0 0 200 60" class="ill"><g stroke="#7cbf5a" stroke-width="3.5" stroke-linecap="round">${[-60,-40,-20,0,20,40,60].map(a=>`<path d="M100 56l${f1(Math.sin(a*Math.PI/180)*46)} ${f1(-Math.cos(a*Math.PI/180)*46)}"/>`).join('')}</g><circle cx="100" cy="56" r="5" fill="#8a6a3a"/></svg>`
+  :needleSVG(k);
+
+/* Welt 1: Wald & Waldarten */
 const LAUB=['Eiche','Buche','Ahorn','Birke','Linde','Kastanie'],NADEL=['Fichte','Tanne','Kiefer','Lärche'];
+const MERK=[['Es wachsen viele Bäume dicht zusammen.',1],['Es gibt keine Autos und Häuser.',1],['Viele Tiere finden hier Schutz und Futter.',1],['Es gibt keine Landwirtschaft.',1],
+  ['Es gibt viele Straßen.',0],['Auf Feldern wächst Mais für die Menschen.',0],['Es steht nur ein einzelner Baum.',0],['Es gibt viele Häuser.',0]];
+const WARTEN=[['Hier ist es eher dunkel.',1],['Hier ist es kalt.',1],['Hier bleibt es das ganze Jahr grün.',1],['Eichhörnchen, Eulen und Käfer fühlen sich hier wohl.',1],
+  ['Hier ist es hell.',0],['Hier wachsen viele kleine Pflanzen.',0],['Im Herbst färben sich alle Blätter und fallen ab.',0],['Rehe, Wildschweine und Spechte fühlen sich hier wohl.',0],
+  ['Er ist besonders stabil.',2],['Er schützt sich gut vor Trockenheit und Sturm.',2],['Im Herbst ist er grün und orange.',2],['Er ist in Deutschland sehr verbreitet.',2]];
 const P1=[
  ()=>T.type('Fülle die Lücke aus.','Bäume mit Blättern nennen wir:',['Laubbäume','Laubbaum'],{hint:'Im Herbst fällt bei diesen Bäumen das Laub herunter.',label:'Begriff: Laubbäume'}),
  ()=>T.type('Fülle die Lücke aus.','Bäume mit Nadeln und Zapfen nennen wir:',['Nadelbäume','Nadelbaum'],{hint:'Denk an die Nadeln!',label:'Begriff: Nadelbäume'}),
@@ -276,82 +304,119 @@ const P1=[
  ()=>T.type('Fülle die Lücke aus.','Ein Wald nur mit Laubbäumen heißt:',['Laubwald','Laubwälder'],{hint:'Laub… + Wald',label:'Begriff: Laubwald'}),
  ()=>{const it=shuffle([...pickN(LAUB,3).map(x=>[x,0]),...pickN(NADEL,3).map(x=>[x,1])]);
    return T.sort('Laubbaum oder Nadelbaum?',['Laub','Nadel'],it,{hint:'Hat der Baum Blätter oder Nadeln?',label:'Laub- oder Nadelbaum sortieren'});},
+ ()=>T.sort('Welche Waldart ist das?',['Laub','Nadel','Misch'],shuffle([...pickN(WARTEN.filter(w=>w[1]===0),2),...pickN(WARTEN.filter(w=>w[1]===1),2),...pickN(WARTEN.filter(w=>w[1]===2),1)]),{wrap:1,hint:'Nadelwald: dunkel und immer grün. Laubwald: hell, bunt im Herbst. Mischwald: gemischt und stabil.',label:'Waldarten zuordnen'}),
  ()=>T.choice('Im Wald wachsen Buchen, Eichen und Fichten. Was für ein Wald ist das?',['Mischwald','Laubwald','Nadelwald'],0,{hint:'Die Fichte ist ein Nadelbaum, Buche und Eiche sind Laubbäume.',expl:'Laub- und Nadelbäume zusammen = Mischwald.'}),
- ()=>T.choice('Im Wald wachsen nur Fichten und Kiefern. Was für ein Wald ist das?',['Nadelwald','Laubwald','Mischwald'],0,{hint:'Fichten und Kiefern haben Nadeln.'}),
- ()=>T.choice('Im Wald wachsen nur Buchen und Ahorn. Was für ein Wald ist das?',['Laubwald','Nadelwald','Mischwald'],0,{hint:'Buche und Ahorn haben Blätter.'}),
- ()=>T.choice('Welcher Nadelbaum wirft im Herbst seine Nadeln ab?',['Lärche','Fichte','Tanne','Kiefer'],0,{hint:'Sein Name fängt mit L an.',expl:'Die Lärche ist im Winter kahl – wie ein Laubbaum.'}),
- ()=>T.choice('Woran erkennst du einen Nadelbaum?',['Er hat Nadeln und Zapfen.','Er hat breite Blätter.','Er hat keine Wurzeln.'],0,{hint:'Der Name verrät es schon.'}),
- ()=>T.choice('Was machen die meisten Laubbäume im Herbst?',['Sie verlieren ihre Blätter.','Sie bekommen Zapfen.','Sie bekommen Nadeln.'],0,{hint:'Denk an bunte Blätter auf dem Boden.'}),
+ ()=>T.choice('Im Wald wachsen nur Fichten und Tannen. Was für ein Wald ist das?',['Nadelwald','Laubwald','Mischwald'],0,{hint:'Fichten und Tannen haben Nadeln.'}),
+ ()=>T.choice('Welcher Wald ist besonders stabil und schützt sich gut vor Sturm und Trockenheit?',['Mischwald','Nadelwald','Laubwald'],0,{hint:'Er hat beide Baumarten.',expl:'Der Mischwald ist besonders vielfältig und widerstandsfähig.'}),
+ ()=>T.choice('Warum ist es im Nadelwald oft dunkel?',['Die Bäume stehen dicht beieinander.','Dort scheint nie die Sonne.','Die Nadeln sind schwarz.'],0,{hint:'Denk daran, wie eng die Bäume stehen.'}),
+ ()=>T.multi('Woran erkennst du einen Wald? Wähle alle 3 richtigen aus.',shuffle([...pickN(MERK.filter(m=>m[1]),3),...pickN(MERK.filter(m=>!m[1]),3)]),{hint:'Merkmale des Waldes: viele Bäume, keine Autos und Häuser, Lebensraum für Tiere, keine Landwirtschaft.',label:'Merkmale des Waldes'}),
+ ()=>T.choice('Auf einem Feld wächst Mais für die Menschen. Ist das ein Wald?',['Nein, im Wald gibt es keine Landwirtschaft.','Ja, dort wachsen ja Pflanzen.'],0,{keep:1,hint:'Denk an die Merkmale des Waldes.'}),
+ ()=>T.choice('Welcher Nadelbaum wirft im Herbst seine Nadeln ab?',['Lärche','Fichte','Tanne','Kiefer'],0,{hint:'Sein Name fängt mit L an.',expl:'Die Lärche ist der einzige Nadelbaum, der im Herbst seine Nadeln abwirft.'}),
  ()=>T.multi('Welche Bäume sind Nadelbäume? Wähle alle 3 aus.',shuffle([...pickN(NADEL,3).map(x=>[x,1]),...pickN(LAUB,3).map(x=>[x,0])]),{hint:'Nadelbäume: Fichte, Tanne, Kiefer, Lärche.',label:'Nadelbäume erkennen'})
 ];
-const gen1=()=>mk(P1,8);
+const gen1=()=>mk(P1,9);
 
 /* Welt 2: Der Baum */
+const BT=[ // Teil, Artikel+Teil, Aufgabe
+ ['Wurzeln','die Wurzeln','geben dem Baum Halt in der Erde und nehmen Wasser auf.'],
+ ['Stamm','der Stamm','leitet das Wasser in die Baumkrone.'],
+ ['Rinde','die Rinde','schützt den Baum vor Kälte und Insekten.'],
+ ['Baumkrone','die Baumkrone','besteht aus vielen Blättern und Ästen.'],
+ ['Äste','die Äste','tragen die Zweige und geben dem Baum seine Form.'],
+ ['Zweige','die Zweige','sind dünner als die Äste und halten die Blätter.']];
 const RF=[
- ['Die Blätter stellen mit Sonnenlicht Nahrung für den Baum her.',0],['Die Rinde der Birke ist weiß.',0],['Die Rinde der Linde ist weiß.',1],
- ['Die Zapfen der Fichte hängen nach unten.',0],['Die Zapfen der Tanne hängen nach unten.',1],['Die Lärche verliert im Herbst ihre Nadeln.',0],
+ ['Die Blätter versorgen den Baum mit Nahrung.',0],['Die Rinde der Birke ist weiß.',0],['Die Rinde der Linde ist weiß.',1],
+ ['Die Zapfen der Fichte wachsen nach unten.',0],['Die Zapfen der Tanne wachsen nach unten.',1],['Die Lärche verliert im Herbst ihre Nadeln.',0],
  ['Die Fichte verliert im Herbst alle Nadeln.',1],['Eicheln sind die Früchte der Buche.',1],['Bucheckern sind die Früchte der Buche.',0],
- ['Die Wurzeln nehmen Wasser aus dem Boden auf.',0],['Ein Mischwald hat nur Nadelbäume.',1],['Die Krone besteht aus Ästen, Zweigen und Blättern.',0],
- ['Kiefernzapfen schließen sich bei Regen.',0],['Kastanien wachsen am Ahorn.',1],['Nur Laubbäume haben Wurzeln.',1],['Die Rinde schützt den Baum.',0]];
+ ['Die Wurzeln speichern Wasser und Nährstoffe.',0],['Ein Mischwald hat nur Nadelbäume.',1],['Die Zweige sind dicker als die Äste.',1],
+ ['Die Zapfen der Kiefer schließen sich, wenn es regnet.',0],['Kastanien wachsen am Ahorn.',1],['Nur Laubbäume haben Wurzeln.',1],
+ ['Die Rinde schützt den Baum vor Kälte und Insekten.',0],['Die Linde hat herzförmige Blätter.',0],['Der Stamm leitet das Wasser in die Baumkrone.',0]];
 const rfTask=()=>T.sort('Richtig oder falsch?',['richtig','falsch'],pickN(RF,4),{hint:'Lies jeden Satz ganz genau.',label:'Richtig oder falsch'});
-const PARTS={krone:['die Krone','Ganz oben: Äste, Zweige und Blätter.'],stamm:['den Stamm','Der dicke Teil in der Mitte.'],wurzeln:['die Wurzeln','Unter der Erde.']};
+const PARTS={krone:['die Baumkrone','Ganz oben: Äste, Zweige und Blätter.'],stamm:['den Stamm','Der dicke Teil in der Mitte.'],wurzeln:['die Wurzeln','Unter der Erde.']};
+const partPick=()=>{const k=pick(Object.keys(PARTS));return T.pick(`Tippe auf ${PARTS[k][0]}.`,treeSVG(false),k,{hint:PARTS[k][1],label:'Baumteil finden: '+PARTS[k][0]});};
 const P2=[
- ()=>T.multi('Welche drei Teile haben alle Bäume?',shuffle([['Wurzeln',1],['Stamm',1],['Krone',1],['Zapfen',0],['Nadeln',0],['Eicheln',0]]),{hint:'Denk an einen Baum von unten nach oben.',label:'3 Teile, die alle Bäume haben',expl:'Wurzeln, Stamm und Krone hat jeder Baum – ob Laub- oder Nadelbaum.'}),
- ()=>{const k=pick(Object.keys(PARTS));return T.pick(`Tippe auf ${PARTS[k][0]}.`,treeSVG(false),k,{hint:PARTS[k][1],label:'Baumteil finden: '+PARTS[k][0]});},
- ()=>{const k=pick(Object.keys(PARTS));return T.pick(`Tippe auf ${PARTS[k][0]}.`,treeSVG(false),k,{hint:PARTS[k][1],label:'Baumteil finden: '+PARTS[k][0]});},
- rfTask,rfTask,
- ()=>T.choice('Welcher Teil hält den Baum im Boden fest und nimmt Wasser auf?',['die Wurzeln','die Krone','die Rinde'],0,{hint:'Dieser Teil ist unter der Erde.'}),
- ()=>T.choice('Was gehört alles zur Krone?',['Äste, Zweige und Blätter','Wurzeln und Erde','nur der Stamm'],0,{hint:'Die Krone ist ganz oben.'}),
- ()=>T.choice('Was schützt den Stamm wie eine Haut?',['die Rinde','die Wurzel','der Zapfen'],0,{hint:'Man kann sie außen am Stamm anfassen.'}),
- ()=>T.choice('Was trägt die Krone und leitet das Wasser nach oben?',['der Stamm','die Blätter','die Früchte'],0,{hint:'Er ist zwischen Wurzeln und Krone.'}),
+ ()=>T.multi('Welche drei Bestandteile haben alle Bäume?',shuffle([['Wurzeln',1],['Stamm',1],['Krone',1],['Zapfen',0],['Nadeln',0],['Eicheln',0]]),{hint:'Denk an einen Baum von unten nach oben.',label:'3 Teile, die alle Bäume haben',expl:'Wurzeln, Stamm und Krone hat jeder Baum – ob Laub- oder Nadelbaum.'}),
+ partPick,partPick,rfTask,rfTask,
+ ()=>{const i=Math.floor(Math.random()*BT.length);return T.choice(`Welcher Teil des Baumes ist gemeint? „… ${BT[i][2]}“`,others(i,3,BT.map((_,j)=>j)).map(j=>cap1(BT[j][1])),0,{hint:'Erinnerst du dich an den Hefteintrag „Die Teile eines Baumes“?',label:'Baumteil: '+BT[i][0]});},
+ ()=>{const i=Math.floor(Math.random()*BT.length);return T.choice(`Ergänze: „${cap1(BT[i][1])} …“`,others(i,2,BT.map((_,j)=>j)).map(j=>'… '+BT[j][2]),0,{hint:'Was ist die Aufgabe von diesem Teil?',label:'Aufgabe: '+BT[i][0]});},
+ ()=>T.type('Fülle die Lücke aus.','Der Teil des Baumes, der dünner ist als ein Ast und die Blätter hält:',['Zweig','Zweige','der Zweig'],{hint:'Z…',label:'Lernwort Zweig'}),
  ()=>T.type('Fülle die Lücke aus.','Die weiße Rinde mit schwarzen Flecken hat die',['Birke'],{hint:'Ein Laubbaum mit B …',label:'Birke: weiße Rinde'}),
- ()=>T.type('Fülle die Lücke aus.','Alle Bäume haben Wurzeln, Stamm und',['Krone'],{hint:'Ganz oben am Baum.',label:'Teile: Krone'}),
- ()=>T.choice('Wozu braucht der Baum seine Blätter?',['Sie stellen mit Sonnenlicht Nahrung her.','Sie halten den Baum im Boden fest.','Sie schützen den Stamm.'],0,{hint:'Blätter brauchen Sonne.'})
+ ()=>T.type('Fülle die Lücke aus.','Alle Bäume haben Wurzeln, Stamm und',['Krone','Baumkrone'],{hint:'Ganz oben am Baum.',label:'Teile: Krone'}),
+ ()=>T.choice('Wozu braucht der Baum seine Blätter?',['Sie machen mit Sonnenlicht Nahrung für den Baum.','Sie halten den Baum im Boden fest.','Sie schützen den Stamm.'],0,{hint:'Blätter brauchen Sonne.'})
 ];
-const gen2=()=>mk(P2,8);
+const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const gen2=()=>mk(P2,9);
 
-/* Welt 3: Blatt & Frucht */
-const TR3=['ahorn','eiche','buche','kastanie','linde'];
-const TN={ahorn:'Ahorn',eiche:'Eiche',buche:'Buche',kastanie:'Kastanie',linde:'Linde'};
-const TV={ahorn:['Ahorn','Ahornbaum','Spitzahorn','Bergahorn'],eiche:['Eiche','Eichenbaum'],buche:['Buche','Buchenbaum','Rotbuche'],kastanie:['Kastanie','Kastanienbaum','Rosskastanie'],linde:['Linde','Lindenbaum']};
-const FN={ahorn:'Flügelfrüchte („Nasenzwicker“)',eiche:'Eicheln',buche:'Bucheckern',kastanie:'Kastanien',linde:'kleine Nüsschen mit Flügelblatt'};
+/* Welt 3: Laubbäume */
+const TR3=['ahorn','eiche','buche','kastanie','linde','birke'];
+const TN={ahorn:'Ahorn',eiche:'Eiche',buche:'Buche',kastanie:'Kastanie',linde:'Linde',birke:'Birke'};
+const TV={ahorn:['Ahorn','Ahornbaum','Spitzahorn','Bergahorn'],eiche:['Eiche','Eichenbaum'],buche:['Buche','Buchenbaum','Rotbuche'],kastanie:['Kastanie','Kastanienbaum','Rosskastanie'],linde:['Linde','Lindenbaum'],birke:['Birke','Birkenbaum']};
+const FN={ahorn:'Flugsamen („Nasenzwicker“)',eiche:'Eicheln',buche:'Bucheckern',kastanie:'Kastanien',linde:'kleine Nüsschen an einem Tragblatt',birke:'geflügelte Nüsschen'};
+const BF={kastanie:'gefingert',eiche:'gelappt',ahorn:'gelappt',buche:'eiförmig',birke:'dreieckig',linde:'herzförmig'};
 const others=(k,n,pool=TR3)=>[k,...pickN(pool.filter(x=>x!==k),n)];
 function gen3(){
   const s=shuffle(TR3);
-  const fr2leaf=k=>T.choice('Welches Blatt gehört zu dieser Frucht?',others(k,2).map(leafSVG),0,{img:fruitSVG(k),grid:1,hint:'Schau dir die Frucht genau an. Welcher Baum hat solche Früchte?',expl:`Das ist die ${TN[k]}. Ihre Früchte: ${FN[k]}.`,label:'Frucht → Blatt: '+TN[k]});
+  const fr2leaf=k=>T.choice('Welches Blatt gehört zu dieser Frucht?',others(k,2).map(leafSVG),0,{img:fruitSVG(k),grid:1,hint:'Schau dir die Frucht genau an. Welcher Baum hat solche Früchte?',expl:`Das ist die ${TN[k]==='Ahorn'?'Frucht vom Ahorn':TN[k]}. Ihre Früchte: ${FN[k]}.`,label:'Frucht → Blatt: '+TN[k]});
   const leafName=k=>T.type('Wie heißt dieser Laubbaum?','Das Blatt gehört zum Baum:',TV[k],{img:leafSVG(k),hint:'Tipp: Der Name beginnt mit „'+TN[k][0]+'“.',label:'Blatt benennen: '+TN[k]});
-  const leaf2fr=k=>T.choice('Welche Frucht gehört zu diesem Blatt?',others(k,2).map(fruitSVG),0,{img:leafSVG(k),grid:1,hint:'Welcher Baum hat so ein Blatt?',expl:`Das ist die ${TN[k]}.`,label:'Blatt → Frucht: '+TN[k]});
-  const frName=k=>T.choice('Von welchem Baum ist diese Frucht?',others(k,2).map(x=>TN[x]),0,{img:fruitSVG(k),hint:'Erinnerst du dich an die Lernkarte?',expl:`Die ${TN[k]} hat ${FN[k]}.`,label:'Frucht benennen: '+TN[k]});
-  return shuffle([fr2leaf(s[0]),fr2leaf(s[1]),leafName(s[2]),leafName(s[3]),leaf2fr(s[4]),frName(pick(TR3)),
+  const leaf2fr=k=>T.choice('Welche Frucht gehört zu diesem Blatt?',others(k,2).map(fruitSVG),0,{img:leafSVG(k),grid:1,hint:'Welcher Baum hat so ein Blatt?',expl:`Das Blatt und die Frucht gehören zu: ${TN[k]}.`,label:'Blatt → Frucht: '+TN[k]});
+  const frName=k=>T.choice('Von welchem Baum ist diese Frucht?',others(k,2).map(x=>TN[x]),0,{img:fruitSVG(k),hint:'Erinnerst du dich an den Hefteintrag?',expl:`${TN[k]}: ${FN[k]}.`,label:'Frucht benennen: '+TN[k]});
+  const form=k=>{const fs=[...new Set(Object.values(BF))];return T.choice(`Wie ist das Blatt ${k==='ahorn'?'vom Ahorn':'der '+TN[k]}?`,[BF[k],...pickN(fs.filter(f=>f!==BF[k]),3)],0,{img:leafSVG(k),hint:'Gefingert, gelappt, eiförmig, dreieckig oder herzförmig?',label:'Blattform: '+TN[k]});};
+  const formRev=()=>{const k=pick(['kastanie','buche','birke','linde']);return T.choice(`Welcher Baum hat ein ${BF[k]}es Blatt?`,others(k,3).map(x=>TN[x]),0,{hint:'Denk an die Tabelle im Hefteintrag.',label:'Blattform → Baum: '+TN[k]});};
+  return shuffle([fr2leaf(s[0]),fr2leaf(s[1]),leafName(s[2]),leafName(s[3]),leaf2fr(s[4]),frName(s[5]),form(pick(TR3)),formRev(),
     pick([()=>T.type('Fülle die Lücke aus.','Die Früchte der Eiche heißen:',['Eicheln','Eichel'],{hint:'Eiche → Eich…',label:'Eicheln'}),
-          ()=>T.choice('Die Früchte der Buche heißen …',['Bucheckern','Eicheln','Kastanien'],0,{hint:'Buche → Buch…'}),
-          ()=>T.type('Fülle die Lücke aus.','Die Früchte der Buche heißen:',['Bucheckern','Buchecker'],{hint:'Buch… + Ecker',label:'Bucheckern'})])(),
-    T.choice('Welche Frucht fliegt wie ein kleiner Propeller durch die Luft?',others('ahorn',2,['ahorn','eiche','buche','kastanie']).map(fruitSVG),0,{grid:1,hint:'Diese Frucht hat Flügel.',expl:'Die Ahornfrüchte drehen sich wie ein Propeller.',label:'Ahorn-Propeller'})]);
+          ()=>T.type('Fülle die Lücke aus.','Die Früchte der Buche heißen:',['Bucheckern','Buchecker'],{hint:'Buch… + Ecker',label:'Bucheckern'}),
+          ()=>T.type('Fülle die Lücke aus.','Die Flugsamen vom Ahorn nennt man auch:',['Nasenzwicker','Nasenzwick'],{hint:'Man kann sie sich auf die Nase klemmen!',label:'Nasenzwicker'})])(),
+    T.choice('Welche Frucht fliegt wie ein kleiner Propeller durch die Luft?',others('ahorn',2,['ahorn','eiche','buche','kastanie']).map(fruitSVG),0,{grid:1,hint:'Diese Frucht hat Flügel.',expl:'Die Flugsamen vom Ahorn drehen sich wie ein Propeller.',label:'Ahorn-Propeller'})]);
 }
 
-/* Welt 4: Fichte oder Tanne */
-const FT=[['Die Nadeln sind spitz und stechen.',0],['Die Nadeln sind weich und vorne rund.',1],['Die Zapfen hängen nach unten.',0],['Die Zapfen stehen aufrecht wie Kerzen.',1],
- ['Unter den Nadeln sind zwei weiße Streifen.',1],['Die Nadeln wachsen rund um den Zweig.',0],['Die Nadeln stehen links und rechts wie bei einem Kamm.',1],
- ['Ganze Zapfen fallen auf den Boden.',0],['Die Zapfen zerfallen oben am Baum.',1],['Die Rinde ist rotbraun.',0],['Die Rinde ist grau.',1]];
-const SENT=['Die Zapfen der Fichte hängen nach unten.','Die Zapfen der Tanne stehen aufrecht.','Die Nadeln der Fichte sind spitz.','Die Nadeln der Tanne sind weich.','Die Tanne hat zwei weiße Streifen unter den Nadeln.','Die Fichte hat rotbraune Rinde.'];
-const ftSort=()=>T.sort('Fichte oder Tanne?',['Fichte','Tanne'],pickN(FT,5),{hint:'Merkspruch: Die Fichte sticht, die Tanne nicht.',label:'Merkmale Fichte/Tanne'});
+/* Welt 4: Nadelbäume */
+const NB=['fichte','tanne','kiefer','laerche'],NN={fichte:'Fichte',tanne:'Tanne',kiefer:'Kiefer',laerche:'Lärche'};
+const NF=[ // eindeutige Merkmale
+ ['Die Nadeln sind spitz und pieksen.','fichte'],['Die Zapfen wachsen nach unten.','fichte'],['Die Zapfen fallen mit der Zeit zu Boden.','fichte'],
+ ['Unter den Nadeln sind zwei weiße Linien.','tanne'],['Die Nadeln sind weich und pieksen nicht.','tanne'],['Die Zapfen wachsen nach oben und fallen nicht ab.','tanne'],
+ ['Die Nadeln sind lang und wachsen zu zweit.','kiefer'],['Die Zapfen sind oval und erinnern an ein Ei.','kiefer'],['Wenn es regnet, schließen sich die Zapfen.','kiefer'],
+ ['Sie wirft im Herbst ihre Nadeln ab.','laerche'],['Sie ist im Winter kahl.','laerche']];
+const FT2=NF.filter(f=>f[1]==='fichte'||f[1]==='tanne').map(f=>[f[0],f[1]==='fichte'?0:1]);
+const SENT=['Die Zapfen der Fichte wachsen nach unten.','Die Zapfen der Tanne wachsen nach oben.','Die Nadeln der Fichte sind spitz.','Die Nadeln der Tanne sind weich.','Die Tanne hat zwei weiße Linien unter den Nadeln.','Die Nadeln der Kiefer wachsen zu zweit.','Die Lärche wirft im Herbst ihre Nadeln ab.'];
+const LUECKE=[
+ ['Nadelbäume besitzen Zapfen und',['Nadeln'],'Was haben Nadelbäume statt Blättern?'],
+ ['Nadelbäume bleiben das ganze Jahr über',['grün'],'Welche Farbe haben sie auch im Winter?'],
+ ['Die Nadeln der Tanne sind',['weich'],'Sie pieksen nicht.'],
+ ['Die Zapfen der Tanne wachsen nach',['oben'],'Wie Kerzen auf dem Zweig.'],
+ ['Die Nadeln der Fichte sind',['spitz'],'Die Fichte sticht!'],
+ ['Die Zapfen der Fichte wachsen nach',['unten'],'Sie hängen.'],
+ ['Die Zapfen der Kiefer erinnern an ein',['Ei'],'Sie sind oval.'],
+ ['Der einzige Nadelbaum, der im Herbst seine Nadeln abwirft, ist die',['Lärche'],'L…'],
+ ['Die Tanne hat unter den Nadeln zwei Linien. Sie sind',['weiß','weiße'],'Welche Farbe?']];
 const P4=[
- ftSort,ftSort,
- ()=>{const k=pick(['fichte','tanne']);return T.choice('Welcher Baum ist das? Schau dir die Zapfen an!',['Fichte','Tanne'],k==='fichte'?0:1,{img:twigSVG(k),keep:1,hint:'Hängen die Zapfen nach unten oder stehen sie nach oben?',expl:k==='fichte'?'Die Zapfen der Fichte hängen nach unten.':'Die Zapfen der Tanne stehen aufrecht.',label:'Zweig erkennen'});},
- ()=>{const k=pick(['fichte','tanne']);return T.choice('Von welchem Baum ist diese Nadel?',['Fichte','Tanne'],k==='fichte'?0:1,{img:needleSVG(k),keep:1,hint:'Ist die Nadel spitz oder rund? Hat sie weiße Streifen?',expl:k==='fichte'?'Fichtennadeln sind spitz und stechen.':'Tannennadeln sind vorne rund und haben unten zwei weiße Streifen.',label:'Nadel erkennen'});},
+ ()=>T.sort('Fichte oder Tanne?',['Fichte','Tanne'],pickN(FT2,5),{hint:'Merkspruch: Die Fichte sticht, die Tanne nicht.',label:'Merkmale Fichte/Tanne'}),
+ ()=>{const f=pick(NF);return T.choice(`Welcher Nadelbaum ist das? „${f[0]}“`,['fichte','tanne','kiefer','laerche'].map(k=>NN[k]),NB.indexOf(f[1]),{keep:1,hint:'Fichte, Tanne, Kiefer oder Lärche?',label:'Merkmal: '+f[0]});},
+ ()=>{const f=pick(NF);return T.choice(`Welcher Nadelbaum ist das? „${f[0]}“`,['fichte','tanne','kiefer','laerche'].map(k=>NN[k]),NB.indexOf(f[1]),{keep:1,hint:'Fichte, Tanne, Kiefer oder Lärche?',label:'Merkmal: '+f[0]});},
+ ()=>{const k=pick(NB);return T.choice('Welcher Nadelbaum ist das? Schau dir Zweig und Zapfen an!',NB.map(x=>NN[x]),NB.indexOf(k),{img:nTwig(k),keep:1,hint:'Wie sehen die Nadeln aus? Hängen die Zapfen oder stehen sie?',expl:{fichte:'Fichte: Die Zapfen hängen nach unten.',tanne:'Tanne: Die Zapfen wachsen nach oben.',kiefer:'Kiefer: lange Nadeln zu zweit, Zapfen wie ein Ei.',laerche:'Lärche: weiche Nadeln in Büscheln, kleine runde Zapfen.'}[k],label:'Zweig erkennen: '+NN[k]});},
+ ()=>{const k=pick(NB);return T.choice('Von welchem Nadelbaum sind diese Nadeln?',NB.map(x=>NN[x]),NB.indexOf(k),{img:nNeedle(k),keep:1,hint:'Spitz? Rund mit weißen Linien? Zu zweit? Viele weiche zusammen?',label:'Nadel erkennen: '+NN[k]});},
+ ()=>{const l=pick(LUECKE);return T.type('Fülle die Lücke aus.',l[0],l[1],{hint:l[2],label:'Lücke: '+l[0]});},
+ ()=>{const l=pick(LUECKE);return T.type('Fülle die Lücke aus.',l[0],l[1],{hint:l[2],label:'Lücke: '+l[0]});},
  ()=>T.type('Ergänze den Merkspruch.','Die Fichte sticht, die Tanne',['nicht'],{hint:'Die Tannennadeln stechen …',label:'Merkspruch'}),
  ()=>sentence(SENT[0]),()=>sentence(pick(SENT.slice(1))),
- ()=>T.choice('Dein Freund findet am Waldboden einen ganzen Zapfen. Von welchem Baum ist er?',['Fichte','Tanne'],0,{keep:1,hint:'Tannenzapfen zerfallen schon oben am Baum.',expl:'Ganze Zapfen am Boden sind fast immer Fichtenzapfen. Tannenzapfen zerfallen oben am Baum.'}),
- ()=>T.choice('Welche Antwort ist ein ganzer Satz?',['Die Zapfen der Fichte hängen nach unten.','hängen nach unten','Fichte: Zapfen unten'],0,{hint:'Ein ganzer Satz beginnt groß und endet mit einem Punkt.',expl:'Ein ganzer Satz beginnt groß, hat ein Verb (hängen) und endet mit einem Punkt.'}),
- ()=>T.choice('Du fasst einen Zweig an und es piekst. Welcher Baum ist es wohl?',['Fichte','Tanne'],0,{keep:1,hint:'Die Fichte sticht, die Tanne …'}),
- ()=>T.type('Fülle die Lücke aus.','Die Zapfen der Fichte hängen nach',['unten'],{hint:'Oben oder unten?',label:'Fichtenzapfen hängen nach unten'}),
- ()=>T.choice('Wie unterscheiden sich die Zapfen?',['Fichtenzapfen hängen, Tannenzapfen stehen.','Tannenzapfen hängen, Fichtenzapfen stehen.','Es gibt keinen Unterschied.'],0,{hint:'Tannenzapfen stehen wie Kerzen.'})
+ ()=>T.choice('Dein Freund findet am Waldboden einen ganzen Zapfen. Von welchem Baum ist er?',['Fichte','Tanne'],0,{keep:1,hint:'Tannenzapfen fallen nicht ab.',expl:'Die Zapfen der Fichte fallen mit der Zeit zu Boden. Tannenzapfen zerfallen oben am Baum.'}),
+ ()=>T.choice('Welche Antwort ist ein ganzer Satz?',['Die Zapfen der Fichte wachsen nach unten.','wachsen nach unten','Fichte: Zapfen unten'],0,{hint:'Ein ganzer Satz beginnt groß und endet mit einem Punkt.',expl:'Ein ganzer Satz beginnt groß, hat ein Verb (wachsen) und endet mit einem Punkt.'})
 ];
-const gen4=()=>mk(P4,8);
+const gen4=()=>mk(P4,9);
 
 /* Welt 5: Stockwerke */
 const LK=Object.fromEntries(LAYERS.map(l=>[l.k,l]));
 const lType=(line,k)=>T.type('Wer bin ich? Schreib die Schicht auf.',line,[LK[k].n,...LK[k].alt],{hint:LK[k].h,label:line});
+const WO=[['Eichhörnchen','baum'],['Fledermäuse','baum'],['Eulen','baum'],['Specht','baum'],['Borkenkäfer','baum'],
+ ['Reh','strauch'],['Amsel','strauch'],['junge Bäume','strauch'],['Haselbusch','strauch'],['Holunderstrauch','strauch'],['Beeren','strauch'],
+ ['Hase','kraut'],['Biene','kraut'],['Schmetterling','kraut'],['Maiglöckchen','kraut'],['Frühblüher','kraut'],['Fuchs','kraut'],
+ ['Pilze','moos'],['Moos','moos'],['Spinnen','moos'],['Schnecken','moos'],
+ ['Regenwurm','wurzel'],['Maulwurf','wurzel'],['Maus mit ihrem Unterschlupf','wurzel']];
+const WOZU=[['Hier halten Wurzeln die Pflanzen im Boden fest.','wurzel'],['Hier werden Wasser und Nährstoffe gespeichert.','wurzel'],
+ ['Hier machen Insekten und Pilze aus abgestorbenen Pflanzen und Tieren fruchtbare Erde (Humus).','moos'],
+ ['Hier blühen im Frühling die Frühblüher.','kraut'],['Hier wachsen Beeren und junge Bäume.','strauch'],
+ ['Hier wandelt das Sonnenlicht Stoffe in Nahrung für die Bäume um.','baum'],['Hier schützen die Baumkronen vor zu starken Sonnenstrahlen.','baum']];
+const HOCH=[['ca. 20–30 Meter','baum'],['2–6 Meter','strauch'],['ca. 1 Meter','kraut'],['10–20 Zentimeter','moos']];
+const lOpts=k=>others(k,3,LAYERS.map(l=>l.k)).map(x=>LK[x].n);
 const P5=[
  ()=>lType('Ich bin die unterste Schicht des Waldes:','wurzel'),
  ()=>lType('In meiner Schicht wird Humus hergestellt:','moos'),
@@ -360,69 +425,119 @@ const P5=[
  ()=>lType('In meiner Schicht wachsen Sträucher und junge Bäume:','strauch'),
  ()=>{const l=pick(LAYERS);return T.pick(`Tippe auf die ${l.n}.`,layerSVG(false),l.k,{hint:l.h,label:'Schicht finden: '+l.n});},
  ()=>{const l=pick(LAYERS);return T.pick(`Tippe auf die ${l.n}.`,layerSVG(false),l.k,{hint:l.h,label:'Schicht finden: '+l.n});},
- ()=>T.order('Ordne die Stockwerke von unten nach oben.',LAYERS.map(l=>l.n),{sep:' → ',hint:'Fang ganz unten in der Erde an: Wurzelschicht.',label:'Stockwerke ordnen'}),
- ()=>{const q=pick([['Wo baut das Eichhörnchen sein Nest?','baum'],['Wo wachsen Haselnuss und Holunder?','strauch'],['Wo wachsen Pilze und Moose?','moos'],['Wo wachsen Farne und Waldblumen?','kraut'],['Wo gräbt der Maulwurf seine Gänge?','wurzel'],['Wo klopft der Specht?','baum']]);
-   return T.choice(q[0],others(q[1],2,LAYERS.map(l=>l.k)).map(k=>LK[k].n),0,{hint:LK[q[1]].h,label:q[0]});},
- ()=>T.choice('Was ist Humus?',['fruchtbare Erde aus verrotteten Blättern','ein Waldtier','ein Nadelbaum'],0,{hint:'Er entsteht aus altem Laub.',expl:'Regenwürmer, Asseln und Pilze machen aus Laub Humus.'}),
- ()=>T.choice('Wer hilft mit, aus Laub Humus zu machen?',['Regenwürmer und Asseln','Rehe und Hirsche','Vögel'],0,{hint:'Kleine Tiere im Boden.'})
+ ()=>T.order('Ordne die Stockwerke von oben nach unten.',[...LAYERS].reverse().map(l=>l.n),{sep:' → ',hint:'Fang ganz oben bei den Baumkronen an: Baumschicht.',label:'Stockwerke ordnen'}),
+ ()=>{const w=pick(WO);return T.choice(`In welches Stockwerk gehört: ${w[0]}?`,lOpts(w[1]),0,{hint:LK[w[1]].h,label:'Stockwerk: '+w[0]});},
+ ()=>{const w=pick(WO);return T.choice(`In welches Stockwerk gehört: ${w[0]}?`,lOpts(w[1]),0,{hint:LK[w[1]].h,label:'Stockwerk: '+w[0]});},
+ ()=>{const w=pick(WOZU);return T.choice('Wozu dient dieses Stockwerk? „'+w[0]+'“',lOpts(w[1]),0,{hint:LK[w[1]].h,label:'Wozu: '+w[0]});},
+ ()=>{const w=pick(WOZU);return T.choice('Wozu dient dieses Stockwerk? „'+w[0]+'“',lOpts(w[1]),0,{hint:LK[w[1]].h,label:'Wozu: '+w[0]});},
+ ()=>{const h=pick(HOCH);return T.choice(`Welches Stockwerk ist ungefähr ${h[0]} hoch?`,lOpts(h[1]),0,{hint:'Von oben nach unten wird es immer niedriger.',label:'Höhe: '+LK[h[1]].n});},
+ ()=>T.choice('Was ist Humus?',['fruchtbare Erde aus abgestorbenen Pflanzen und Tieren','ein Waldtier','ein Nadelbaum'],0,{hint:'Er entsteht in der Moosschicht.',expl:'Insekten und Pilze stellen aus Abfall fruchtbare Erde (Humus) her.'}),
+ ()=>T.choice('Wer stellt in der Moosschicht Humus her?',['Insekten und Pilze','Rehe und Hirsche','Eulen und Spechte'],0,{hint:'Kleine Tiere und …'})
 ];
-const gen5=()=>mk(P5,8);
+const gen5=()=>mk(P5,9);
 
-/* Welt 6: Aufgaben des Waldes */
-const AUF=[
- ['Bäume machen Sauerstoff, den wir zum Atmen brauchen.','Es gäbe weniger Sauerstoff zum Atmen.'],
- ['Der Wald filtert Staub und Schmutz aus der Luft.','Die Luft wäre schmutziger.'],
- ['Der Wald ist das Zuhause vieler Tiere und Pflanzen.','Viele Tiere hätten kein Zuhause mehr.'],
- ['Der Waldboden speichert Regenwasser wie ein Schwamm.','Es gäbe mehr Hochwasser.'],
- ['Die Wurzeln halten den Boden fest.','Der Regen würde den Boden wegspülen.'],
- ['In den Bergen schützt der Wald vor Lawinen.','Es gäbe mehr Lawinen.'],
- ['Der Wald liefert uns Holz.','Wir hätten kein Holz für Möbel, Häuser und Papier.'],
- ['Im Wald können wir uns erholen und spielen.','Wir hätten weniger Orte zum Erholen und Spielen.'],
- ['Der Wald kühlt die Luft im Sommer.','Im Sommer wäre es heißer.']];
+/* Welt 6: Wie nützt uns der Wald? */
+const AUF=[ // Begriff, Erklärung, Problem ohne Wald
+ ['Rohstoff Holz','Aus Holz macht man Möbel, Brennholz und Papier.','Wir hätten kein Holz für Möbel und Papier.'],
+ ['saubere Luft','Die Blätter nehmen die schmutzige Luft auf und machen daraus frische Luft zum Atmen.','Die Luft wäre schmutzig und es gäbe weniger Sauerstoff.'],
+ ['Wasserspeicher','Der Waldboden ist wie ein Schwamm: Er speichert das Regenwasser und reinigt es.','Es gäbe mehr Hochwasser.'],
+ ['Schutz vor Erosion','Die Wurzeln halten den Boden fest und verhindern Rutschungen an Hängen.','Der Regen würde den Boden wegspülen.'],
+ ['Erholung','Im Wald kann man spazieren gehen, joggen und die Ruhe genießen.','Wir hätten weniger Orte zum Erholen.'],
+ ['Lebensraum','Viele Tiere und Pflanzen finden im Wald Nahrung und Sicherheit.','Viele Tiere hätten kein Zuhause mehr.']];
 const SILLY=['Die Sonne würde nicht mehr scheinen.','Es gäbe keine Hausaufgaben mehr.','Die Autos würden schneller fahren.','Im Sommer würde es schneien.','Die Fische könnten fliegen.'];
 const SENT6=['Ohne Wald gäbe es weniger Sauerstoff.','Ohne Wald hätten viele Tiere kein Zuhause.','Ohne Wald gäbe es mehr Hochwasser.','Ohne Wald hätten wir kein Holz.','Ohne Wald wäre die Luft schmutziger.'];
-const a2p=()=>{const i=Math.floor(Math.random()*AUF.length),o=[i,...pickN(AUF.map((_,j)=>j).filter(j=>j!==i),2)];
-  return T.choice(`„${AUF[i][0]}“ Was wäre, wenn es keinen Wald mehr gäbe?`,o.map(j=>AUF[j][1]),0,{hint:'Was macht der Wald hier für uns? Was würde dann fehlen?',label:'Aufgabe → Problem: '+AUF[i][0]});};
-const P6=[a2p,a2p,
- ()=>{const i=Math.floor(Math.random()*AUF.length),o=[i,...pickN(AUF.map((_,j)=>j).filter(j=>j!==i),2)];
-   return T.choice(`„${AUF[i][1]}“ Welche Aufgabe des Waldes fehlt dann?`,o.map(j=>AUF[j][0]),0,{hint:'Welche Aufgabe passt zu diesem Problem?',label:'Problem → Aufgabe: '+AUF[i][1]});},
- ()=>T.multi('Welche Probleme gäbe es ohne Wald? Wähle alle 3 aus.',shuffle([...pickN(AUF,3).map(a=>[a[1],1]),...pickN(SILLY,3).map(s=>[s,0])]),{hint:'Denk an die Aufgaben des Waldes: Luft, Tiere, Wasser, Holz …',label:'3 Probleme ohne Wald'}),
+const aIdx=()=>Math.floor(Math.random()*AUF.length),aOth=i=>[i,...pickN(AUF.map((_,j)=>j).filter(j=>j!==i),2)];
+const P6=[
+ ()=>{const i=aIdx();return T.choice(`Welche Aufgabe des Waldes ist das? „${AUF[i][1]}“`,aOth(i).map(j=>AUF[j][0]),0,{hint:'Lies die Erklärung genau.',label:'Aufgabe erkennen: '+AUF[i][0]});},
+ ()=>{const i=aIdx();return T.choice(`Was bedeutet „${AUF[i][0]}“?`,aOth(i).map(j=>AUF[j][1]),0,{hint:'Welche Erklärung passt zum Begriff?',label:'Begriff erklären: '+AUF[i][0]});},
+ ()=>{const i=aIdx();return T.choice(`„${AUF[i][1]}“ Was wäre, wenn es keinen Wald mehr gäbe?`,aOth(i).map(j=>AUF[j][2]),0,{hint:'Was würde dann fehlen?',label:'Ohne Wald: '+AUF[i][0]});},
+ ()=>T.multi('Welche Probleme gäbe es ohne Wald? Wähle alle 3 aus.',shuffle([...pickN(AUF,3).map(a=>[a[2],1]),...pickN(SILLY,3).map(s=>[s,0])]),{hint:'Denk an die Aufgaben des Waldes: Holz, Luft, Wasser, Boden, Erholung, Lebensraum.',label:'3 Probleme ohne Wald'}),
  ()=>sentence(pick(SENT6)),()=>sentence(pick(SENT6)),
- ()=>T.type('Fülle die Lücke aus.','Bäume geben uns diesen Stoff zum Atmen:',['Sauerstoff'],{hint:'Sauer… + Stoff',label:'Sauerstoff'}),
+ ()=>T.type('Fülle die Lücke aus.','Möbel, Brennholz und Papier macht man aus',['Holz'],{hint:'Ein Rohstoff aus dem Wald.',label:'Lernwort Holz'}),
+ ()=>T.type('Fülle die Lücke aus.','Wenn der Regen den Boden wegspült, nennt man das',['Erosion'],{hint:'E…, die Wurzeln schützen davor.',label:'Lernwort Erosion'}),
  ()=>T.type('Fülle die Lücke aus.','Der Waldboden speichert Wasser wie ein',['Schwamm'],{hint:'Damit wischt man Wasser auf.',label:'Wald speichert Wasser wie ein Schwamm'}),
- ()=>T.type('Fülle die Lücke aus.','In den Bergen schützt der Wald vor',['Lawinen','Lawine'],{hint:'Viel Schnee rutscht den Berg hinunter …',label:'Schutz vor Lawinen'}),
+ ()=>T.type('Fülle die Lücke aus.','Tiere und Pflanzen finden im Wald Nahrung und Sicherheit. Der Wald ist ihr',['Lebensraum'],{hint:'Leben + Raum',label:'Lernwort Lebensraum'}),
+ ()=>T.choice('Was schützt den Boden vor Erosion?',['die Wurzeln','die Blätter','die Zapfen'],0,{hint:'Sie halten den Boden fest.'}),
  ()=>T.choice('Warum gibt es ohne Wald mehr Hochwasser?',['Der Boden kann das Regenwasser nicht mehr speichern.','Weil es dann mehr Fische gibt.','Weil die Sonne stärker scheint.'],0,{hint:'Der Waldboden ist wie ein Schwamm.'})
 ];
-const gen6=()=>mk(P6,8);
+const gen6=()=>mk(P6,9);
+
+/* Welt 7: Lernwörter (vom Wiederholungsblatt) */
+const LW=[ // Wort, Erklärsatz (Wort fehlt), weitere richtige Schreibweisen, Fehlschreibungen
+ ['Humus','Fruchtbare Erde aus abgestorbenen Pflanzen heißt',[],['Humuss','Humos','Hummus']],
+ ['Wurzeln','Sie geben dem Baum Halt in der Erde:',[],['Wurtzeln','Wurzlen','Wurseln']],
+ ['Rinde','Sie schützt den Baum vor Kälte und Insekten:',[],['Rinte','Rihnde','Rinnde']],
+ ['Ast','Er trägt die Zweige (Einzahl):',[],['Asst','Ahst','Ascht']],
+ ['Baum','Einzahl von „die Bäume“: der',[],['Baumm','Bowm','Paum']],
+ ['Baumkrone','Sie besteht aus vielen Blättern und Ästen:',[],['Baumkrohne','Baumkone','Baumgrone']],
+ ['Nährstoffe','Die Wurzeln speichern Wasser und',[],['Nehrstoffe','Närstoffe','Nährstofe']],
+ ['Holz','Möbel und Papier macht man aus',[],['Holtz','Hols','Holß']],
+ ['Erosion','Wenn Regen den Boden wegspült, heißt das',[],['Errosion','Erosjon','Erozion']],
+ ['Zweig','Er ist dünner als ein Ast und hält die Blätter:',[],['Zweik','Zwaig','Zweieg']],
+ ['Stamm','Er leitet das Wasser in die Baumkrone:',[],['Stam','Schtamm','Stahm']],
+ ['Nadeln','Nadelbäume haben keine Blätter, sondern',[],['Nadlen','Nahdeln','Nadel']],
+ ['Zapfen','An Nadelbäumen wachsen',[],['Zabfen','Zapfn','Tsapfen']],
+ ['Blätter','Laubbäume haben im Sommer viele grüne',[],['Bletter','Blätta','Blähter']],
+ ['Früchte','Eicheln, Kastanien und Bucheckern sind',[],['Früchten','Frühchte','Fruchte']],
+ ['Baumschicht','Das oberste Stockwerk des Waldes heißt',['Kronenschicht'],['Baumschischt','Baumschict','Baumshicht']],
+ ['Strauchschicht','Hier wachsen Beeren und junge Bäume:',[],['Strauchschicht','Strauschicht','Strauchschischt']],
+ ['Krautschicht','Hier blühen Frühblüher, Gräser und Kräuter:',[],['Krautschischt','Krautschict','Grautschicht']],
+ ['Moosschicht','Hier wachsen Moose und Pilze und es entsteht Humus:',['Bodenschicht'],['Mosschicht','Moßschicht','Moosschischt']],
+ ['Wurzelschicht','Das unterste Stockwerk des Waldes heißt',[],['Wurzlschicht','Wurtzelschicht','Wurzelschischt']],
+ ['Laubwald','Ein Wald nur mit Laubbäumen heißt',[],['Laupwald','Laubwalt','Lauwald']],
+ ['Nadelwald','Ein Wald nur mit Nadelbäumen heißt',[],['Nadelwalt','Nadlwald','Nahdelwald']],
+ ['Mischwald','Ein Wald mit Laub- und Nadelbäumen heißt',[],['Mischwalt','Mishwald','Mischwahld']],
+ ['Eiche','Dieser Laubbaum hat Eicheln:',[],['Eische','Aiche','Eihe']],
+ ['Buche','Dieser Laubbaum hat Bucheckern:',[],['Buhche','Busche','Puche']],
+ ['Ahorn','Dieser Laubbaum hat Flugsamen (Nasenzwicker):',[],['Ahron','Ahoren','Aorn']],
+ ['Birke','Dieser Laubbaum hat eine weiße Rinde:',[],['Bircke','Bierke','Pirke']],
+ ['Linde','Dieser Laubbaum hat herzförmige Blätter:',[],['Linte','Lihnde','Lindde']],
+ ['Kastanie','Dieser Laubbaum hat gefingerte Blätter:',[],['Kastanje','Kastahnie','Kasstanie']],
+ ['Fichte','Dieser Nadelbaum sticht:',[],['Fischte','Fiechte','Fichde']],
+ ['Tanne','Dieser Nadelbaum hat weiche Nadeln mit zwei weißen Linien:',[],['Tane','Tannne','Thanne']],
+ ['Kiefer','Bei diesem Nadelbaum wachsen die Nadeln zu zweit:',[],['Kifer','Kiefa','Kiever']],
+ ['Lärche','Dieser Nadelbaum wirft im Herbst seine Nadeln ab:',[],['Lerche','Lärsche','Lärchee']]
+].map(w=>[w[0],w[1],w[2],w[3].filter(x=>x!==w[0])]);
+const hasTTS=()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';}catch(e){return false;}};
+function lwTask(w,mode){
+  if(mode==='hear'&&hasTTS())return T.type('Hör genau zu und schreib das Wort.','',[w[0],...w[2]],{say:w[0],hint:'Tipp: '+w[1]+' …',label:'Lernwort: '+w[0]});
+  if(mode==='pick'&&w[3].length>=2)return T.choice('Welches Wort ist richtig geschrieben?',[w[0],...pickN(w[3],2)],0,{sub:w[1]+' …',hint:'Sprich das Wort langsam in Silben.',label:'Lernwort: '+w[0]});
+  return T.type('Schreib das Lernwort.',w[1],[w[0],...w[2]],{hint:'Es beginnt mit „'+w[0].slice(0,2)+'“.',label:'Lernwort: '+w[0]});
+}
+const gen7=()=>pickN(LW,10).map((w,i)=>lwTask(w,['hear','type','pick','hear','type'][i%5]));
 
 /* ---------- Lernkarten ---------- */
 const LEARN={
- arten:()=>`<div class="lc"><h3>🍃 Laubbäume</h3><p>Bäume mit <b>Blättern</b>. Die meisten verlieren im Herbst ihr Laub.</p><p class="ex">Eiche · Buche · Ahorn · Birke · Linde · Kastanie</p></div>
-  <div class="lc"><h3>🌲 Nadelbäume</h3><p>Bäume mit <b>Nadeln und Zapfen</b>. Sie bleiben im Winter grün – außer der <b>Lärche</b>: Sie wirft ihre Nadeln im Herbst ab.</p><p class="ex">Fichte · Tanne · Kiefer · Lärche</p></div>
-  <div class="lc"><h3>🌳 Welcher Wald?</h3><ul><li><b>Laubwald</b>: nur Laubbäume</li><li><b>Nadelwald</b>: nur Nadelbäume</li><li><b>Mischwald</b>: Laubbäume <u>und</u> Nadelbäume</li></ul></div>`,
- baum:()=>`<div class="lc"><h3>🌳 Alle Bäume haben 3 Teile</h3>${treeSVG(true)}</div>
-  <div class="lc"><ul><li><b>Wurzeln</b>: halten den Baum im Boden fest und nehmen Wasser auf.</li><li><b>Stamm</b>: trägt die Krone und leitet das Wasser nach oben. Die <b>Rinde</b> schützt ihn wie eine Haut.</li><li><b>Krone</b>: Äste, Zweige und Blätter (oder Nadeln). Die Blätter machen mit Sonnenlicht Nahrung für den Baum.</li></ul></div>
-  <div class="lc"><h3>🤍 Gut zu wissen</h3><ul><li>Die <b>Birke</b> hat eine weiße Rinde mit schwarzen Stellen.</li><li>Die <b>Lärche</b> verliert im Herbst ihre Nadeln.</li><li><b>Kiefernzapfen</b> schließen sich bei Regen.</li></ul></div>`,
- frucht:()=>`<div class="lc"><h3>🍂 Blatt und Frucht</h3><table class="ftab">${TR3.map(k=>`<tr><td class="pic">${leafSVG(k)}</td><td class="pic">${fruitSVG(k)}</td><td><b>${TN[k]}</b><br>${FN[k]}</td></tr>`).join('')}</table></div>`,
- ft:()=>`<div class="lc"><div class="merk">Die Fichte sticht, die Tanne nicht!</div><div class="two">
-   <div><h4>Fichte</h4>${twigSVG('fichte')}${needleSVG('fichte')}<ul><li>Nadeln <b>spitz</b>, sie stechen</li><li>Nadeln rund um den Zweig</li><li>Zapfen <b>hängen nach unten</b></li><li>ganze Zapfen fallen auf den Boden</li><li>Rinde rotbraun</li></ul></div>
-   <div><h4>Tanne</h4>${twigSVG('tanne')}${needleSVG('tanne')}<ul><li>Nadeln <b>weich</b> und vorne rund</li><li>unten <b>zwei weiße Streifen</b></li><li>Nadeln links und rechts wie ein Kamm</li><li>Zapfen <b>stehen aufrecht</b> wie Kerzen</li><li>Rinde grau</li></ul></div></div></div>
-  <div class="lc"><h3>✏️ In ganzen Sätzen schreiben</h3><p>Nicht: <i>Zapfen unten</i></p><p>Sondern: <b>Die Zapfen der Fichte hängen nach unten. Die Zapfen der Tanne stehen aufrecht.</b></p></div>`,
+ arten:()=>`<div class="lc"><h3>🌳 Woran erkenne ich einen Wald?</h3><ul><li><b>Sehr viele Bäume</b>, die dicht zusammenstehen</li><li><b>Keine Autos und Häuser</b> (Straßen nur ganz selten)</li><li><b>Lebensraum für viele Tiere</b>: Die Bäume bieten Schutz, die Tiere finden Futter.</li><li><b>Keine Landwirtschaft</b>: Es werden keine Pflanzen extra für die Nahrung der Menschen gepflanzt.</li></ul></div>
+  <div class="lc"><h3>🍃 Laubbäume & 🌲 Nadelbäume</h3><p><b>Laubbäume</b> haben Blätter und verlieren sie im Herbst.</p><p class="ex">Eiche · Buche · Ahorn · Birke · Linde · Kastanie</p><p><b>Nadelbäume</b> haben Nadeln und Zapfen und bleiben das ganze Jahr grün – außer der <b>Lärche</b>.</p><p class="ex">Fichte · Tanne · Kiefer · Lärche</p></div>
+  <div class="lc"><h3>Verschiedene Arten von Wäldern</h3><ul><li><b>Laubwald</b>: nur Laubbäume. Hell, im Frühling hellgrün, im Herbst bunt. Rehe, Wildschweine, Spechte und viele Insekten fühlen sich wohl.</li><li><b>Nadelwald</b>: v. a. Fichten oder Tannen. Das ganze Jahr grün, oft dunkel, weil die Bäume dicht stehen. Eichhörnchen, Eulen und Käfer fühlen sich wohl.</li><li><b>Mischwald</b>: Laub- <u>und</u> Nadelbäume. Besonders vielfältig und widerstandsfähig, in Deutschland sehr verbreitet.</li></ul></div>`,
+ baum:()=>`<div class="lc"><h3>🌳 Die Teile eines Baumes</h3>${treeSVG(true)}</div>
+  <div class="lc"><ul>${BT.map(b=>`<li><b>${cap1(b[1])}</b> ${b[2]}</li>`).join('')}<li>Die <b>Blätter</b> machen mit Sonnenlicht Nahrung für den Baum.</li></ul><p>Alle Bäume haben <b>Wurzeln, Stamm und Krone</b>.</p></div>
+  <div class="lc"><h3>🤍 Gut zu wissen</h3><ul><li>Die <b>Birke</b> hat eine weiße Rinde.</li><li>Die <b>Lärche</b> verliert im Herbst ihre Nadeln.</li><li>Die Zapfen der <b>Kiefer</b> schließen sich, wenn es regnet.</li></ul></div>`,
+ frucht:()=>`<div class="lc"><h3>🍂 Unsere heimischen Laubbäume</h3><table class="ftab">${TR3.map(k=>`<tr><td class="pic">${leafSVG(k)}</td><td class="pic">${fruitSVG(k)}</td><td><b>${TN[k]}</b><br>Blatt: ${BF[k]}<br>Frucht: ${FN[k]}</td></tr>`).join('')}</table></div>`,
+ ft:()=>`<div class="lc"><p>Die meisten Nadelbäume verlieren ihre Nadeln im Winter nicht und bleiben das ganze Jahr über grün.</p><div class="merk">Die Fichte sticht, die Tanne nicht!</div><div class="two">
+   <div><h4>Fichte</h4>${twigSVG('fichte')}${needleSVG('fichte')}<ul><li>Nadeln <b>spitz</b>, sie pieksen</li><li>Zapfen wachsen <b>nach unten</b></li><li>Zapfen fallen mit der Zeit zu Boden</li></ul></div>
+   <div><h4>Tanne</h4>${twigSVG('tanne')}${needleSVG('tanne')}<ul><li>Nadeln <b>weich</b>, pieksen nicht</li><li>unten <b>zwei weiße Linien</b></li><li>Zapfen wachsen <b>nach oben</b> und fallen nicht als Ganzes ab</li></ul></div>
+   <div><h4>Kiefer</h4>${twig2('kiefer')}${nNeedle('kiefer')}<ul><li>Nadeln <b>lang</b>, wachsen <b>zu zweit</b></li><li>Zapfen klein, oval wie ein <b>Ei</b></li><li>Wenn es regnet, schließen sich die Zapfen.</li></ul></div>
+   <div><h4>Lärche</h4>${twig2('laerche')}${nNeedle('laerche')}<ul><li>Nadeln <b>weich</b></li><li>Zapfen klein, kugelig, wachsen nach oben</li><li>wirft als <b>einziger</b> Nadelbaum im Herbst die Nadeln ab</li></ul></div></div></div>
+  <div class="lc"><h3>✏️ In ganzen Sätzen schreiben</h3><p>Nicht: <i>Zapfen unten</i></p><p>Sondern: <b>Die Zapfen der Fichte wachsen nach unten. Die Zapfen der Tanne wachsen nach oben.</b></p></div>`,
  stock:()=>`<div class="lc"><h3>🏠 Die Stockwerke des Waldes</h3>${layerSVG(true)}</div>
-  <div class="lc"><ul><li><b>Baumschicht</b> (ganz oben): Baumkronen – hier leben die meisten Vögel, Eichhörnchen, Specht.</li><li><b>Strauchschicht</b>: Sträucher und junge Bäume, z. B. Haselnuss, Holunder.</li><li><b>Krautschicht</b>: Gräser, Kräuter, Farne, Blumen.</li><li><b>Moosschicht</b>: Moose, Pilze, Laub. Hier wird <b>Humus</b> gemacht – Regenwürmer und Asseln fressen das Laub.</li><li><b>Wurzelschicht</b> (ganz unten): Wurzeln, Maulwurf, Regenwurm.</li></ul></div>`,
- aufg:()=>`<div class="lc"><h3>🌍 Aufgaben des Waldes – und ohne Wald?</h3>${AUF.map(a=>`<div class="pair">${a[0]}<br>➜ <b>Ohne Wald:</b> ${a[1]}</div>`).join('')}</div>
+  <div class="lc"><h3>Wozu dienen die Stockwerke?</h3><ul><li><b>Baumschicht</b> (20–30 m): Die Stämme bringen Nahrung in die Baumkrone. Sonnenlicht wandelt Stoffe in Nahrung für die Bäume um. Eichhörnchen, Eulen, Specht, Borkenkäfer – hier leben die meisten Vögel.</li><li><b>Strauchschicht</b> (2–6 m): Beeren, junge Bäume, Haselbusch, Holunder. Rehe, Amsel und andere Vögel.</li><li><b>Krautschicht</b> (ca. 1 m): Frühblüher, Gräser, Kräuter, Maiglöckchen. Käfer, Schmetterlinge, Bienen, Hase, Fuchs.</li><li><b>Moosschicht</b> (10–20 cm): abgestorbene Pflanzen und Tiere. Insekten und Pilze machen daraus fruchtbare Erde (<b>Humus</b>). Moos, Pilze, Spinnen, Schnecken.</li><li><b>Wurzelschicht</b> (ganz unten): Wurzeln halten die Pflanzen im Boden fest und speichern Wasser und Nährstoffe. Regenwurm, Maulwurf, Maus.</li></ul></div>`,
+ aufg:()=>`<div class="lc"><h3>🌍 Wie nützt uns der Wald?</h3><p>Ohne den Wald könnten wir nicht überleben. Er erfüllt viele Aufgaben:</p>${AUF.map((a,i)=>`<div class="pair"><b>${i+1}) ${cap1(a[0])}</b><br>${a[1]}<br>➜ Ohne Wald: ${a[2]}</div>`).join('')}</div>
   <div class="lc"><h3>✏️ In ganzen Sätzen</h3><p class="ex">Ohne Wald gäbe es weniger Sauerstoff zum Atmen.</p></div>`,
+ woerter:()=>`<div class="lc"><h3>✏️ HSU-Lernwörter</h3><p>Diese Wörter solltest du richtig schreiben können:</p><p class="ex">${LW.map(w=>w[0]).join(' · ')}</p><p>${hasTTS()?'Bei manchen Aufgaben liest dir das Handy das Wort vor – tippe auf 🔊, um es nochmal zu hören.':''}</p><p>Tipp: Nomen schreibt man groß!</p></div>`,
  probe:()=>`<div class="lc"><h3>🏆 Große Waldprobe</h3><p>Hier kommen Aufgaben aus allen Welten – wie in der echten Probe. Lies jede Aufgabe genau und schreibe die Wörter richtig.</p><p>Tipp: Bei den Lernkarten der einzelnen Welten kannst du alles nachlesen.</p></div>`
 };
 
 const WORLDS=[
- {id:'arten',ic:'🌳',nm:'Laub, Nadel, Misch',ds:'Baumarten & Waldarten',gen:gen1},
+ {id:'arten',ic:'🌳',nm:'Wald & Waldarten',ds:'Merkmale, Laub-, Nadel-, Mischwald',gen:gen1},
  {id:'baum',ic:'🪵',nm:'Der Baum',ds:'Teile & richtig/falsch',gen:gen2},
- {id:'frucht',ic:'🍂',nm:'Blatt & Frucht',ds:'Welcher Baum ist das?',gen:gen3},
- {id:'ft',ic:'🌲',nm:'Fichte oder Tanne?',ds:'Merkmale & ganze Sätze',gen:gen4},
- {id:'stock',ic:'🏠',nm:'Stockwerke',ds:'Die Schichten des Waldes',gen:gen5},
- {id:'aufg',ic:'🌍',nm:'Ohne Wald?',ds:'Aufgaben des Waldes',gen:gen6},
- {id:'probe',ic:'🏆',nm:'Große Waldprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen3,gen4,gen5,gen6].flatMap(g=>g().slice(0,2)),wide:1}];
+ {id:'frucht',ic:'🍂',nm:'Laubbäume',ds:'Blätter & Früchte',gen:gen3},
+ {id:'ft',ic:'🌲',nm:'Nadelbäume',ds:'Fichte, Tanne, Kiefer, Lärche',gen:gen4},
+ {id:'stock',ic:'🏠',nm:'Stockwerke',ds:'Schichten & wozu sie dienen',gen:gen5},
+ {id:'aufg',ic:'🌍',nm:'Wie nützt uns der Wald?',ds:'Aufgaben des Waldes',gen:gen6},
+ {id:'woerter',ic:'✏️',nm:'Lernwörter',ds:'Die HSU-Lernwörter richtig schreiben',gen:gen7,wide:1,alt:1},
+ {id:'probe',ic:'🏆',nm:'Große Waldprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen3,gen4,gen5,gen6,gen7].flatMap(g=>g().slice(0,2)),wide:1}];
 const WM=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
 
 /* ---------- Ablauf ---------- */
@@ -435,7 +550,7 @@ function home(){
   app.innerHTML=`<div class="home">
    <div class="hello"><h1>Hallo, <span class="namebtn" id="nm">${esc(S.name)}</span>!</h1><div class="total">⭐ ${tot}/${WORLDS.length*3}</div></div>
    <div class="sub">🌲 Wald-Abenteuer · HSU 3. Klasse</div>
-   <div class="grid">${WORLDS.map(w=>`<button class="card${w.wide?' wide':''}" data-w="${w.id}"><div class="ic">${w.ic}</div><div><div class="nm">${w.nm}</div><div class="ds">${w.ds}</div><div class="st">${starStr((S.w[w.id]||{}).stars||0)}</div></div></button>`).join('')}</div>
+   <div class="grid">${WORLDS.map(w=>`<button class="card${w.wide?' wide':''}${w.alt?' alt':''}" data-w="${w.id}"><div class="ic">${w.ic}</div><div><div class="nm">${w.nm}</div><div class="ds">${w.ds}</div><div class="st">${starStr((S.w[w.id]||{}).stars||0)}</div></div></button>`).join('')}</div>
    <a class="toR" href="../">🏠 Zum Lernhub</a>
    <details class="parents"><summary>👨‍👩‍👦 Für Eltern</summary>
     <table class="ptab"><tr><td><b>Welt</b></td><td><b>Runden</b></td><td><b>auf Anhieb</b></td></tr>${WORLDS.map(w=>{const s=S.st[w.id];return `<tr><td>${w.ic} ${w.nm}</td><td>${s?s.r:0}</td><td>${s&&s.n?Math.round(s.f/s.n*100)+' %':'–'}</td></tr>`;}).join('')}</table>
@@ -509,9 +624,10 @@ TY.pick={
 };
 const lev=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const q=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=q;}}return m[b.length];};
 TY.type={
-  render(t,b){b.innerHTML=`<div class="tline">${t.line}</div><input class="inp" id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">`;
+  render(t,b){b.innerHTML=`${t.say?'<button class="say" id="say">🔊 Nochmal anhören</button>':''}${t.line?`<div class="tline">${t.line}</div>`:''}<input class="inp" id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">`;
     const i=$('#inp');i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();TY.type.check(t);}};i.oninput=()=>{$('#act').disabled=!i.value.trim();};
-    setAct('Prüfen',()=>TY.type.check(t),true,true);},
+    setAct('Prüfen',()=>TY.type.check(t),true,true);
+    if(t.say){const sb=$('#say');sb.onclick=()=>speak(t.say);speak(t.say);}},
   check(t){const i=$('#inp');const v=i.value.trim().replace(/\s+/g,' ').replace(/[.!]$/,'');if(!v||G.done)return;
     const low=s=>s.toLowerCase(),fold=s=>low(s).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
     if(t.ans.includes(v))return attempt({ok:true});
@@ -526,7 +642,7 @@ TY.type={
 };
 TY.sort={
   render(t,b){G.sel=t.items.map(()=>null);
-    b.innerHTML=t.items.map((it,i)=>`<div class="srow" data-i="${i}"><div class="stx">${it[0]}</div><div class="seg">${t.cats.map((c,j)=>`<button data-c="${j}">${c}</button>`).join('')}</div></div>`).join('');
+    b.innerHTML=t.items.map((it,i)=>`<div class="srow${t.wrap||t.cats.length>2?' wrap':''}" data-i="${i}"><div class="stx">${it[0]}</div><div class="seg">${t.cats.map((c,j)=>`<button data-c="${j}">${c}</button>`).join('')}</div></div>`).join('');
     b.querySelectorAll('.srow').forEach(r=>{const i=+r.dataset.i;r.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{if(G.done)return;G.sel[i]=+bt.dataset.c;
       r.classList.remove('bad');r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===bt));$('#act').disabled=G.sel.includes(null);});});
     setAct('Prüfen',()=>TY.sort.check(t),true,true);},
@@ -565,6 +681,11 @@ TY.order={
     $('#body').querySelectorAll('.pool .chip').forEach(c=>c.classList.add('used'));},
   sol:t=>t.sep===' '?'Der Satz heißt: <b>'+t.words.join(' ')+'</b>':'Richtig ist: <b>'+t.words.join(t.sep)+'</b>'
 };
+
+/* ---------- Vorlesen ---------- */
+function speak(txt){try{const ss=window.speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='de-DE';u.rate=.8;
+  const v=ss.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;ss.speak(u);}catch(e){}}
+try{window.speechSynthesis&&window.speechSynthesis.getVoices();}catch(e){}
 
 /* ---------- Ton & Konfetti ---------- */
 let ac=null;
