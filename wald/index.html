@@ -569,7 +569,7 @@ function start(id){const w=WM[id];G={w,tasks:w.gen(),idx:0,res:[]};
 function closeOv(){const o=$('#ov');if(o)o.remove();}
 function openLearn(w,first){closeOv();const d=document.createElement('div');d.className='ov';d.id='ov';
   d.innerHTML=`<div class="ohead"><span>📖 ${w.nm}</span><button class="back" id="ox">✕</button></div><div class="obody">${LEARN[w.id]()}</div><div class="bar"><button class="next" id="ogo">${first?'Los geht’s! 🚀':'Weiter üben ✏️'}</button></div>`;
-  document.body.appendChild(d);$('#ox').onclick=closeOv;$('#ogo').onclick=closeOv;}
+  document.body.appendChild(d);$('#ox').onclick=closeOv;$('#ogo').onclick=()=>{closeOv();if(G&&G.t&&G.t.say&&!G.done)speak(G.t.say);};}
 
 function showTask(){
   const t=G.tasks[G.idx];G.t=t;G.tries=0;G.done=false;
@@ -627,7 +627,7 @@ TY.type={
   render(t,b){b.innerHTML=`${t.say?'<button class="say" id="say">🔊 Nochmal anhören</button>':''}${t.line?`<div class="tline">${t.line}</div>`:''}<input class="inp" id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">`;
     const i=$('#inp');i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();TY.type.check(t);}};i.oninput=()=>{$('#act').disabled=!i.value.trim();};
     setAct('Prüfen',()=>TY.type.check(t),true,true);
-    if(t.say){const sb=$('#say');sb.onclick=()=>speak(t.say);speak(t.say);}},
+    if(t.say){const sb=$('#say');sb.onclick=()=>speak(t.say);if(!$('#ov'))speak(t.say);}},
   check(t){const i=$('#inp');const v=i.value.trim().replace(/\s+/g,' ').replace(/[.!]$/,'');if(!v||G.done)return;
     const low=s=>s.toLowerCase(),fold=s=>low(s).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
     if(t.ans.includes(v))return attempt({ok:true});
