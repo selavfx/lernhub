@@ -150,6 +150,10 @@ details.parents summary{font-weight:800;cursor:pointer}
 <body>
 <div id="app"></div>
 <script>
+/* Neue Version automatisch laden (GitHub Pages speichert Seiten bis zu 10 Min. zwischen) */
+const BUILD='2026-12-07-2000';
+(async()=>{try{const t=await (await fetch(location.pathname,{cache:'reload'})).text();const m=t.match(/const BUILD='([^']+)'/);
+  if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],'1');location.reload();}}catch(e){}})();
 /* ---------- Helfer ---------- */
 const $=s=>document.querySelector(s);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
