@@ -119,6 +119,10 @@ details.parents summary{font-weight:800;cursor:pointer}
 .end .next{margin-bottom:12px;max-width:360px}
 
 /* Lernkarte */
+.vidbtn{display:block;width:100%;margin:14px 0 0;font:inherit;font-size:20px;font-weight:800;padding:14px;border:none;border-radius:18px;background:#fff;color:#c4302b;box-shadow:0 4px 0 rgba(196,48,43,.18);cursor:pointer}
+.vid{display:flex;gap:10px;align-items:center;padding:10px 12px;margin:6px 0;border-radius:14px;background:#f6fbf7;color:var(--ink);text-decoration:none;font-size:18px;font-weight:700}
+.vid:active{background:var(--p2)}
+
 .emo{font-size:60px;text-align:center;line-height:1.2;margin:4px 0}
 .sl h3{margin:0 0 8px;font-size:24px;line-height:1.15}
 .spic{max-width:320px;margin:0 auto 8px}
@@ -177,7 +181,7 @@ details.parents summary{font-weight:800;cursor:pointer}
 <div id="app"></div>
 <script>
 /* Neue Version automatisch laden (GitHub Pages speichert Seiten bis zu 10 Min. zwischen) */
-const BUILD='2026-12-07-2030';
+const BUILD='2026-12-09-1300';
 (async()=>{try{const t=await (await fetch(location.pathname,{cache:'reload'})).text();const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],'1');location.reload();}}catch(e){}})();
 /* ---------- Helfer ---------- */
@@ -548,6 +552,20 @@ const WORLDS=[
  {id:'probe',ic:'🏆',nm:'Große Waldprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen3,gen4,gen5,gen6,gen7].flatMap(g=>g().slice(0,2)),wide:1}];
 const WM=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
 
+
+/* ---------- Lernvideos aus dem Lernbüro ---------- */
+const VIDS=[
+ ['🌳 Wie ist der Wald aufgebaut?',[['Was ist ein Wald?','ZAH4QIe_mS0']]],
+ ['🪵 Wie ist ein Baum aufgebaut?',[['Wozu braucht der Baum seine Teile?','mcGYZQkdO3E']]],
+ ['🍂 Laubbäume',[['Ahorn','gdN0dJ_C2rU'],['Birke','4me7cL27Vlc'],['Buche','wSxKsQN3rWg'],['Eiche','dR0su_lMziY'],['Linde','dk2JkbpvkBY'],['Kastanie','Cipgf4yTDBI']]],
+ ['🌲 Nadelbäume',[['Tanne oder Fichte?','xQPOEq81ElY']]],
+ ['🌍 Wie nützt uns der Wald?',[['Wozu brauchen wir den Wald? (Video 1)','aDc2Vs5_QBE'],['Warum ist der Wald so wichtig? (Video 2)','ZKX6xiKKfH0'],['Gefahren für den Wald','mQCeIWh0iOE']]],
+ ['🍁 Extra',[['Warum verlieren Bäume im Herbst ihre Blätter?','FQlaKv7nKTk']]]];
+function openVideos(){closeOv();const d=document.createElement('div');d.className='ov';d.id='ov';
+  d.innerHTML=`<div class="ohead"><span>🎬 Lernvideos</span><button class="back" id="ox">✕</button></div><div class="obody">
+   <div class="tip" style="margin:0 4px 10px">Die Videos aus dem Lernbüro deiner Klasse. Sie öffnen sich bei YouTube.</div>
+   ${VIDS.map(([g,vs])=>`<div class="lc"><h3>${g}</h3>${vs.map(([t,id])=>`<a class="vid" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">▶️ <span>${t}</span></a>`).join('')}</div>`).join('')}</div>`;
+  document.body.appendChild(d);$('#ox').onclick=closeOv;}
 /* ---------- Ablauf ---------- */
 const app=$('#app');let G=null;
 const starStr=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
@@ -559,12 +577,13 @@ function home(){
    <div class="hello"><h1>Hallo, <span class="namebtn" id="nm">${esc(S.name)}</span>!</h1><div class="total">⭐ ${tot}/${WORLDS.length*3}</div></div>
    <div class="sub">🌲 Wald-Abenteuer · HSU 3. Klasse</div>
    <div class="grid">${WORLDS.map(w=>`<button class="card${w.wide?' wide':''}${w.alt?' alt':''}" data-w="${w.id}"><div class="ic">${w.ic}</div><div><div class="nm">${w.nm}</div><div class="ds">${w.ds}</div><div class="st">${starStr((S.w[w.id]||{}).stars||0)}</div></div></button>`).join('')}</div>
+   <button class="vidbtn" id="vids">🎬 Lernvideos ansehen</button>
    <a class="toR" href="../">🏠 Zum Lernhub</a>
    <details class="parents"><summary>👨‍👩‍👦 Für Eltern</summary>
     <table class="ptab"><tr><td><b>Welt</b></td><td><b>Runden</b></td><td><b>auf Anhieb</b></td></tr>${WORLDS.map(w=>{const s=S.st[w.id];return `<tr><td>${w.ic} ${w.nm}</td><td>${s?s.r:0}</td><td>${s&&s.n?Math.round(s.f/s.n*100)+' %':'–'}</td></tr>`;}).join('')}</table>
     ${errs.length?`<b>Hier gab es Fehler:</b><ul class="errs">${errs.map(([l,n])=>`<li>${esc(l)} (${n}×)</li>`).join('')}</ul>`:'<i>Noch keine Fehler gespeichert.</i>'}
     <b style="display:block;margin-top:12px">Einzelne Welt von vorne starten:</b><div class="wres">${WORLDS.map(w=>`<div><span>${w.ic||w.icon} ${w.nm||w.name} <small>${'★'.repeat((S.w[w.id]||{}).stars||0)}</small></span><button data-wr="${w.id}">↺ Von vorne</button></div>`).join('')}</div><div class="foot"><button class="mini" id="snd">${S.sound?'🔊 Ton an':'🔇 Ton aus'}</button><button class="mini" id="rst">Fortschritt löschen</button></div></details></div>`;
-  app.querySelectorAll('.card').forEach(c=>c.onclick=()=>start(c.dataset.w));
+  app.querySelectorAll('.card').forEach(c=>c.onclick=()=>start(c.dataset.w));$('#vids').onclick=openVideos;
   $('#nm').onclick=editName;
   app.querySelectorAll('[data-wr]').forEach(b=>b.onclick=e=>{e.preventDefault();if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sicher? Nochmal tippen';return;}const id=b.dataset.wr;delete S.w[id];delete S.st[id];delete S.seen[id];save();home();const d=app.querySelector('details');if(d)d.open=true;});
   $('#snd').onclick=()=>{S.sound=!S.sound;save();home();};
