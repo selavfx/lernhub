@@ -391,6 +391,46 @@ const P9=[
  ()=>T.sort('Einzahl oder Mehrzahl?',['Einzahl','Mehrzahl'],shuffle([...pickN(PL,3).map(x=>[x[0],0]),...pickN(PL,3).map(x=>[x[1],1])]).filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i),{hint:'„die“ kann beides sein! Achte auf die Endung: die Tanne – die Tannen.',label:'Einzahl/Mehrzahl sortieren'})
 ];
 const gen9=()=>mk(P9,8);
+/* ---------- Welt: Kärtchen-Wörter ---------- */
+const KW=[['kann',['kan','kannn','gann'],'Ich ___ gut schwimmen.'],['will',['wil','wiel','wihl'],'Ich ___ unbedingt ein Eis!'],['soll',['sol','sohl','sool'],'Papa sagt, ich ___ den Tisch decken.'],
+ ['muss',['mus','muß','mues'],'Ich ___ jetzt los, sonst komme ich zu spät.'],['wenn',['wehn','wänn','wennn'],'___ es regnet, nehme ich einen Schirm.'],['dann',['dan','dahn','dänn'],'Zuerst esse ich, ___ spiele ich.'],
+ ['denn',['dehn','dänn','dennn'],'Ich bleibe zu Hause, ___ ich bin krank.'],['wann',['wan','whan','wänn'],'___ kommt der Bus?'],['alle',['ale','allle','ahle'],'___ Kinder spielen im Hof.'],['immer',['imer','immmer','imma'],'Ich putze ___ meine Zähne.']];
+const W4=[['___ kommt Oma zu Besuch?','Wann'],['Um wie viel Uhr? ___ beginnt der Film?','Wann'],['___ die Sonne scheint, gehen wir baden.','Wenn'],['___ ich groß bin, werde ich Pilot.','Wenn'],
+ ['Erst Hausaufgaben, ___ Fernsehen.','dann'],['Ich ziehe die Jacke an, ___ gehe ich raus.','dann'],['Ich trinke Wasser, ___ ich habe Durst.','denn'],['Wir bleiben drin, ___ es regnet.','denn']];
+const kSatz=([w,,s])=>{const v=s.startsWith('___')?up1(w):w;return T.type('Hör zu: Welches Wort fehlt?',s.replace('___','<u>&nbsp;?&nbsp;</u>'),[v],{say:s.replace('___',v),hint:'Nach einem kurzen Selbstlaut kommen oft zwei gleiche Mitlaute: kann, will, alle.',label:'Kärtchen-Satz: '+w});};
+const P10=[
+ ()=>dictT([pick(KW)[0],,,'Kurzer Selbstlaut – doppelter Mitlaut.']),()=>dictT([pick(KW)[0],,,'Kurzer Selbstlaut – doppelter Mitlaut.']),
+ ()=>{const[w,d]=pick(KW);return T.choice('Welches Wort ist richtig geschrieben?',[w,...d],0,{hint:'Sprich es kurz und knapp: der Selbstlaut ist kurz, also doppelter Mitlaut.',label:'Kärtchen richtig: '+w});},
+ ()=>{const[w,d]=pick(KW);return T.choice('Welches Wort ist richtig geschrieben?',[w,...d],0,{hint:'Sprich es kurz und knapp: der Selbstlaut ist kurz, also doppelter Mitlaut.',label:'Kärtchen richtig: '+w});},
+ ()=>kSatz(pick(KW)),()=>kSatz(pick(KW)),
+ ()=>{const[s,a]=pick(W4);const o=['wann','wenn','dann','denn'].map(x=>isUp(a)?up1(x):x);return T.choice(s.replace('___','<u>&nbsp;?&nbsp;</u>'),o,o.indexOf(a),{keep:1,hint:'wann = Frage nach der Zeit · wenn = falls · dann = danach · denn = weil',label:'wann/wenn/dann/denn: '+a});},
+ ()=>{const[s,a]=pick(W4);const o=['wann','wenn','dann','denn'].map(x=>isUp(a)?up1(x):x);return T.choice(s.replace('___','<u>&nbsp;?&nbsp;</u>'),o,o.indexOf(a),{keep:1,hint:'wann = Frage nach der Zeit · wenn = falls · dann = danach · denn = weil',label:'wann/wenn/dann/denn: '+a});},
+ ()=>{const[w]=pick(KW),g=w.replace(/(.)\1/,'_'),m=w.match(/(.)\1/)[1];return T.choice(`Ein oder zwei? <span class="gap">${g.replace('_','<u>&nbsp;?&nbsp;</u>')}</span>`,[m+m,m],0,{keep:1,hint:'Ist der Selbstlaut davor kurz? Dann doppelt!',expl:'Richtig: <b>'+w+'</b>',label:'Doppelt: '+w});}
+];
+const gen10=()=>mk(P10,8);
+
+/* ---------- Welt: V oder F? ---------- */
+const VW=[['Vogel','der Vogel'],['viel','viel'],['vier','vier'],['voll','voll'],['von','von'],['vor','vor'],['Vater','der Vater'],['vergessen','vergessen'],['verlieren','verlieren'],['verstecken','verstecken'],
+ ['Vorsicht','die Vorsicht'],['vielleicht','vielleicht'],['Verkehr','der Verkehr'],['vorne','vorne'],['Volk','das Volk'],['Vase','die Vase'],['Vulkan','der Vulkan'],['Klavier','das Klavier']];
+const FW=[['Fahrrad','das Fahrrad'],['fallen','fallen'],['Feuer','das Feuer'],['Fisch','der Fisch'],['fertig','fertig'],['für','für'],['fünf','fünf'],['Ferien','die Ferien'],['fragen','fragen'],
+ ['Freund','der Freund'],['Familie','die Familie'],['Fenster','das Fenster'],['Fuß','der Fuß'],['Fichte','die Fichte'],['fliegen','fliegen'],['frei','frei'],['fressen','fressen'],['Fernseher','der Fernseher']];
+const VF=[...VW.map(x=>[...x,'V']),...FW.map(x=>[...x,'F'])];
+const vfGap=w=>{const i=w.search(/[vVfF]/);return w.slice(0,i)+'_'+w.slice(i+1);};
+const VFS=[['Der Apfel ___ vom Baum.','fiel','viel','fiel kommt von „fallen“.'],['Ich habe ___ Hunger.','viel','fiel','viel = eine große Menge.'],['Das Geschenk ist ___ dich.','für','vür','für mit f.'],
+ ['Ich habe meine Mütze ___.','vergessen','fergessen','Die Vorsilbe ver- schreibt man immer mit V.'],['Bist du schon ___?','fertig','vertig','fertig ist keine Vorsilbe – mit F!'],['Das Auto steht ___ dem Haus.','vor','for','vor mit V.'],
+ ['Das Glas ist ganz ___.','voll','foll','voll mit V.'],['Im Sommer haben wir ___.','Ferien','Verien','Ferien mit F.'],['Hast du deinen Schlüssel ___?','verloren','ferloren','Die Vorsilbe ver- immer mit V.']];
+const P11=[
+ ...[0,1,2].map(()=>()=>{const[w,s,a]=pick(VF),g=vfGap(w),up=/^[A-Z_]/.test(w)&&g[0]==='_';const o=up?['V','F']:['v','f'];
+   return T.choice(`V oder F? <span class="gap">${g.replace('_','<u>&nbsp;?&nbsp;</u>')}</span>`,o,a==='V'?0:1,{keep:1,hint:'ver- und vor- schreibt man immer mit V. Sonst meistens F. Merke dir: Vogel, Vater, viel, vier, voll, von.',expl:'Richtig: <b>'+w+'</b>',label:'V/F: '+w});}),
+ ()=>T.sort('V oder F?',['V','F'],shuffle([...pickN(VW,3).map(x=>[vfGap(x[0]),0]),...pickN(FW,3).map(x=>[vfGap(x[0]),1])]),{hint:'ver- und vor- immer mit V.',label:'V/F sortieren'}),
+ ()=>{const[s,a,b,h]=pick(VFS);return T.choice(s.replace('___','<u>&nbsp;?&nbsp;</u>'),[a,b],0,{hint:h,label:'Satz V/F: '+a});},
+ ()=>{const[s,a,b,h]=pick(VFS);return T.choice(s.replace('___','<u>&nbsp;?&nbsp;</u>'),[a,b],0,{hint:h,label:'Satz V/F: '+a});},
+ ()=>{const[w,s]=pick(VF);return dictT([s,w,,'V oder F? Merke: ver- und vor- immer mit V.']);},
+ ()=>{const[w,s]=pick(VW.filter(x=>/^(Vase|Vulkan|Klavier)$/.test(x[0])));return T.choice(`Man hört „w“, aber wie schreibt man es? <b>${s.replace(/v/i,'_')}</b>`,['V / v','W / w','F / f'],0,{keep:1,hint:'Bei manchen Wörtern klingt V wie W.',expl:'Richtig: <b>'+s+'</b>. Das V klingt hier wie ein W.',label:'V klingt wie W: '+w});},
+ ()=>{const w=pick(['vergessen','verlieren','verstecken','Verkehr','vorne','Vorsicht','vorlesen','verkaufen']);return T.choice('Welche Vorsilbe steckt in <b>'+w.toUpperCase()+'</b>? Wie schreibt man sie?',[w.toLowerCase().startsWith('ver')?'ver-':'vor-',w.toLowerCase().startsWith('ver')?'fer-':'for-'],0,{keep:1,hint:'Die Vorsilben ver- und vor- schreibt man immer mit V.',expl:'Richtig: <b>'+w+'</b>',label:'Vorsilbe: '+w});}
+];
+const gen11=()=>mk(P11,8);
+
 
 /* ---------- Welt 5: Verben ---------- */
 const VV=['erleben','beobachten','streiten','spazieren','drehen','treffen','raten','beten','ziehen','gehen','spielen','essen','schreiben','malen','schimpfen','kaufen','schwimmen','singen','naschen','tanzen','baden','trinken','kochen','bauen','lesen','laufen','fahren','sehen','schlafen','haben','sammeln'];
@@ -457,6 +497,10 @@ const LEARN={
  snake:()=>`<div class="lc"><h3>✂️ So knackst du die Wörterschlange</h3><p class="ex">TOMHATDURSTUNDHUNGER</p><ol><li>Lies langsam und mach nach jedem Wort einen Strich:<br><b>TOM | HAT | DURST | UND | HUNGER</b></li><li>Dann groß oder klein? Satzanfang und Nomen groß!</li><li>Am Ende kommt ein Punkt.</li></ol><p class="ex">Tom hat Durst und Hunger.</p></div>`,
  lern:()=>LISTS.slice().reverse().map((l,k)=>`<div class="lc"><h3>📝 ${l.nm}${k===0?' (neu)':''}</h3><table class="ftab">${l.w.map(x=>`<tr><td><b>${x[0]}</b></td><td>${x[3]}</td></tr>`).join('')}</table></div>`).join('')+`<div class="lc"><h3>🔊 So übst du</h3><p>Hör dir das Wort an oder schau es kurz an. Dann schreib es aus dem Kopf. Achte auf groß und klein! Die neuesten Lernwörter kommen öfter dran.</p></div>`,
  silben:()=>`<div class="lc"><h3>👏 Silben trennen</h3><ul><li>Sprich das Wort langsam und <b>klatsche</b> bei jeder Silbe.</li><li>Jede Silbe hat einen Selbstlaut: a, e, i, o, u, ä, ö, ü – oder ei, au, eu, ie.</li><li>Doppelte Buchstaben trennt man: <b>Tan – ne</b>, <b>tref – fen</b>, <b>Bet – ten</b>.</li><li><b>ch</b> und <b>sch</b> bleiben zusammen: <b>Fich – te</b>.</li></ul><p class="ex">Na – tur · Ge – burt · ge – heim · Ju – gend · ra – ten</p><div class="merk">Ein Wort mit nur einer Silbe (Stuhl, frei, klar) trennt man nicht.</div></div>`,
+ kaertchen:()=>`<div class="lc"><h3>🃏 Die 10 Kärtchen-Wörter</h3><p class="ex">kann · will · soll · muss · wenn · dann · denn · wann · alle · immer</p><div class="merk">Alle haben einen <b>kurzen Selbstlaut</b> – danach kommt ein <b>doppelter Mitlaut</b>: ka<b>nn</b>, wi<b>ll</b>, mu<b>ss</b>, a<b>ll</b>e, i<b>mm</b>er.</div></div>
+  <div class="lc"><h3>🤔 wann, wenn, dann, denn</h3><table class="ftab"><tr><td><b>wann</b></td><td>Frage nach der Zeit: <i>Wann kommt der Bus?</i></td></tr><tr><td><b>wenn</b></td><td>falls: <i>Wenn es regnet, …</i></td></tr><tr><td><b>dann</b></td><td>danach: <i>Erst essen, dann spielen.</i></td></tr><tr><td><b>denn</b></td><td>weil: <i>…, denn ich bin krank.</i></td></tr></table></div>`,
+ vf:()=>`<div class="lc"><h3>🦅 V oder F?</h3><ul><li>Die meisten Wörter schreibt man mit <b>F</b>: Fisch, Fahrrad, fertig, für.</li><li>Die Vorsilben <b>ver-</b> und <b>vor-</b> immer mit <b>V</b>: vergessen, verlieren, vorne, Vorsicht.</li></ul><div class="merk">V-Wörter zum Merken: Vogel, Vater, viel, vier, voll, von, vor, vielleicht</div><p>Achtung: <b>fertig</b> hat keine Vorsilbe – mit F!</p></div>
+  <div class="lc"><h3>👂 V klingt manchmal wie W</h3><p class="ex">die Vase · der Vulkan · das Klavier</p></div>`,
  mehrzahl:()=>`<div class="lc"><h3>👥 Einzahl und Mehrzahl</h3><ul><li>Einzahl: <b>der, die, das</b> – Mehrzahl: immer <b>die</b>.</li><li>Oft kommt etwas dazu: -e, -en, -er oder ein Umlaut.</li></ul><table class="ftab">${PL.slice(0,8).map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join('')}</table></div>
   <div class="lc"><h3>⚠️ Nur Einzahl</h3><p>Manche Wörter gibt es nur einmal. Man kann nicht „zwei Durste“ sagen:</p><p class="ex">der Durst · der Hunger · Deutschland · die Natur · die Jugend</p><p>Achtung: <b>Party</b> wird zu <b>die Partys</b>.</p></div>`,
  verb:()=>`<div class="lc"><h3>🏃 Verben beugen</h3><table class="ftab">${['ich','du','er / sie / es','wir','ihr','sie (mehrere)'].map((p,i)=>`<tr><td>${p}</td><td><b>${conj('spielen',[0,1,2,3,4,5][i])}</b></td><td>${['-e','-st','-t','-en','-t','-en'][i]}</td></tr>`).join('')}</table>
@@ -480,10 +524,12 @@ const WORLDS=[
  {id:'lern',ic:'📝',nm:'Lernwörter',ds:'Deine Lernwörter 1–3',gen:gen4},
  {id:'silben',ic:'👏',nm:'Silben',ds:'Wörter in Silben trennen',gen:gen8},
  {id:'mehrzahl',ic:'👥',nm:'Einzahl & Mehrzahl',ds:'der Stuhl – die Stühle',gen:gen9},
+ {id:'kaertchen',ic:'🃏',nm:'Kärtchen-Wörter',ds:'kann, will, wenn, dann …',gen:gen10},
+ {id:'vf',ic:'🦅',nm:'V oder F?',ds:'Vogel, viel, vergessen – Fisch, für',gen:gen11},
  {id:'verb',ic:'🏃',nm:'Verben beugen',ds:'ich spiele, du spielst …',gen:gen5},
  {id:'wortart',ic:'🔍',nm:'Wortarten',ds:'Nomen, Verb, Adjektiv & Beweis',gen:gen6},
  {id:'symbol',ic:'🔺',nm:'Wortarten-Symbole',ds:'Symbole & Satzmuster',gen:gen7},
- {id:'probe',ic:'🏆',nm:'Große Deutschprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen4,gen8,gen9,gen5,gen6,gen7].flatMap(g=>g().slice(0,2)).concat(gen3().slice(0,2)),wide:1}];
+ {id:'probe',ic:'🏆',nm:'Große Deutschprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen4,gen8,gen9,gen5,gen6,gen7].flatMap(g=>g().slice(0,2)).concat(gen10().slice(0,1),gen11().slice(0,1)).concat(gen3().slice(0,2)),wide:1}];
 const WM=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
 
 /* ---------- Ablauf ---------- */
