@@ -33,6 +33,13 @@ h1{font-size:30px;margin:0;line-height:1.1}
 .card.focus{border-color:var(--o)}
 .badge{position:absolute;top:-11px;right:10px;background:var(--o);color:#fff;font-size:12px;font-weight:800;padding:1px 9px;border-radius:999px}
 .badge.neu{background:var(--b)}
+.nl{display:block;margin:2px 0 6px;background:#fafaff;border-radius:10px}
+.nbg{display:grid;grid-template-columns:1fr auto 1fr;gap:4px 10px;align-items:center;justify-items:center;margin-top:8px}
+.nbh{font-size:14px;color:var(--mut);font-weight:700}
+.nbt{grid-column:1/-1;font-weight:800;font-size:16px;margin-top:6px;justify-self:start}
+.nbc{font-size:24px;font-weight:800;color:#f07c00}
+.nbx{font-size:24px;font-weight:800}
+.nbg .slot{min-width:84px}
 .cH{color:#e23d64}.cZ{color:#2f80ed}.cE{color:#139a66}
 .detbtn{display:block;width:100%;margin:6px 0 4px;font-size:17px;font-weight:800;padding:10px;border-radius:14px;border:3px dashed var(--p);background:var(--p2);color:var(--p);cursor:pointer}
 .det{position:fixed;inset:0;background:linear-gradient(160deg,#e3f1ff,#f3eeff 60%,#fff3e3);z-index:40;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
@@ -442,6 +449,60 @@ function genTausend(){
     sol:`Meine Zahl ist ${N}.<br>${cl.map(c=>'✅ '+c.t).join('<br>')}`,ok:`🔍 Probe: ${N} passt zu allen Hinweisen ✓`};
 }
 
+/* ---------- 9) Nachbarzahlen bis 1000 ---------- */
+function nbVals(n){return{ev:n-1,en:n+1,zv:Math.ceil(n/10)*10-10,zn:Math.floor(n/10)*10+10,hv:Math.ceil(n/100)*100-100,hn:Math.floor(n/100)*100+100};}
+function numLine(a,b,n){
+  const W=340,P=16,x=v=>(P+(v-a)/(b-a)*(W-2*P)).toFixed(1),w=b-a,unit=w<=100?1:10;let t=`<line x1="${P}" x2="${W-P}" y1="36" y2="36" stroke="#333" stroke-width="2"/>`;
+  for(let v=a;v<=b;v+=unit){const big=v%100===0,ten=v%10===0,five=v%5===0,h=big?16:ten?12:five?8:5;
+    t+=`<line x1="${x(v)}" x2="${x(v)}" y1="${36-h}" y2="36" stroke="${big?'#e23d64':ten?'#2f80ed':'#999'}" stroke-width="${big||ten?2:1}"/>`;
+    const lab=w<=10?true:w<=20?(v%5===0):w<=100?ten:v%50===0;
+    if(lab&&v!==n)t+=`<text x="${x(v)}" y="53" text-anchor="middle" font-size="11" font-weight="700" fill="${big?'#e23d64':ten?'#2f80ed':'#555'}">${v}</text>`;}
+  t+=`<line x1="${x(n)}" x2="${x(n)}" y1="15" y2="38" stroke="#ff9f1c" stroke-width="3"/><text x="${x(n)}" y="12" text-anchor="middle" font-size="13" font-weight="800" fill="#f07c00">${n}</text>`;
+  return `<svg viewBox="0 0 ${W} 58" width="100%" class="nl">${t}</svg>`;
+}
+function nbLines(n){const v=nbVals(n);return `<div class="lbl">📏 Hunderter-Strahl (von ${v.hv} bis ${v.hn})</div>${numLine(v.hv,v.hn,n)}<div class="lbl">🔍 Zehner-Lupe (von ${v.zv} bis ${v.zn})</div>${numLine(v.zv,v.zn,n)}`;}
+function nbNum(){const r=Math.random();
+  if(r<0.12)return 10*R(11,99);
+  if(r<0.27)return 100*R(1,9)+90+R(1,9);
+  if(r<0.35)return 100*R(1,9)+R(1,9);
+  let n;do{n=R(101,999);}while(n%10===0);return n;}
+function genNachbar(i){
+  const b=B(),n=nbNum(),v=nbVals(n),show=i<2;
+  const row=(cls,name,a,c)=>`<div class="nbt ${cls}">${name}</div><div>${b.s(a)}</div><div class="nbc">${n}</div><div>${b.s(c)}</div>`;
+  const html=`<div class="nbg"><div class="nbh">◀ Vorgänger</div><div></div><div class="nbh">Nachfolger ▶</div>
+    ${row('cE','Einer-Nachbarn',v.ev,v.en)}${row('cZ','Nachbarzehner',v.zv,v.zn)}${row('cH','Nachbarhunderter',v.hv,v.hn)}</div>`;
+  const pre=`<div id="nlbox" style="display:${show?'block':'none'}">${nbLines(n)}</div>${show?'':'<button class="detbtn" id="nlbtn">📏 Zahlenstrahl zeigen</button>'}`;
+  return{w:'nachbar',title:`Finde alle Nachbarn von ${n}!`,pre,html,slots:b.slots,
+    hint:(w,vals)=>{const bx=document.getElementById('nlbox');if(bx)bx.style.display='block';const nb=document.getElementById('nlbtn');if(nb)nb.remove();
+      const k=w[0],val=parseInt(vals[k],10);
+      if(k<2)return k===0?`Der Einer-Vorgänger ist die Zahl <b>direkt vor</b> ${n} – einen Schritt zurück.`:`Der Einer-Nachfolger ist die Zahl <b>direkt nach</b> ${n} – einen Schritt weiter.`;
+      const isZ=k<4,prev=k%2===0,step=isZ?10:100,nm=isZ?'Zehner':'Hunderter';
+      let m='';
+      if(val===n-step||val===n+step)m+=`<b>Nicht rechnen!</b> ${n} ${prev?'−':'+'} ${step} ist kein Nachbar${isZ?'zehner':'hunderter'}. `;
+      m+=`Ein Nachbar${isZ?'zehner':'hunderter'} ist ein <b>voller ${nm}</b> – er endet immer auf <b>${isZ?'0':'00'}</b>. Schau ${isZ?'in die Zehner-Lupe':'auf den Hunderter-Strahl'}: Welcher volle ${nm} kommt direkt ${prev?'<b>vor</b>':'<b>nach</b>'} ${n}?`;
+      if(n%step===0)m+=` Achtung: ${n} ist selbst ein voller ${nm} – nimm den nächsten ${prev?'davor':'danach'}.`;
+      return m;},
+    sol:`Einer: ${v.ev} | ${v.en}<br>Zehner: ${v.zv} | ${v.zn}<br>Hunderter: ${v.hv} | ${v.hn}<br>Schau auf den Zahlenstrahl – die Nachbarn sind die Striche links und rechts.`};
+}
+function nbIntro(){
+  D={};const ov=document.createElement('div');ov.className='det';ov.id='det';document.body.appendChild(ov);
+  const v=nbVals(125);
+  detShell(`<div class="dcard"><div class="ttl">So finde ich alle Nachbarzahlen</div>
+      <div class="how"><span class="n">1️⃣</span><span>Ich finde die Zahl auf dem <b>Zahlenstrahl</b>.</span>
+      <span class="n">2️⃣</span><span>Ich finde den ${colz('Einer')}-Vorgänger und -Nachfolger: einen Schritt zurück und vor.</span>
+      <span class="n">3️⃣</span><span>Ich finde die <b class="cZ">Nachbarzehner</b>: die vollen Zehner links und rechts.</span>
+      <span class="n">4️⃣</span><span>Ich finde die <b class="cH">Nachbarhunderter</b>: die vollen Hunderter links und rechts.</span></div>
+      <div class="todo">⚠️ Nicht rechnen! Nachbarzehner enden auf <b>0</b>, Nachbarhunderter auf <b>00</b>.</div></div>
+    <div class="dcard"><div class="sec">Beispiel: 125</div>${nbLines(125)}
+      <div class="nbg" style="margin-top:8px"><div class="nbh">◀ Vorgänger</div><div></div><div class="nbh">Nachfolger ▶</div>
+      <div class="nbt cE">Einer-Nachbarn</div><div class="nbx">${v.ev}</div><div class="nbc">125</div><div class="nbx">${v.en}</div>
+      <div class="nbt cZ">Nachbarzehner</div><div class="nbx">${v.zv}</div><div class="nbc">125</div><div class="nbx">${v.zn}</div>
+      <div class="nbt cH">Nachbarhunderter</div><div class="nbx">${v.hv}</div><div class="nbc">125</div><div class="nbx">${v.hn}</div></div>
+      <div class="dexp" style="margin-top:8px">Falsch wäre zum Beispiel 125 − 10 = 115 – denn 115 ist kein voller Zehner!</div></div>`,
+    `<button class="next" id="dgo">Los geht's ✏️</button>`,'🏘️ Lernkarte: Nachbarzahlen');
+  document.getElementById('dgo').onclick=closeDet;
+}
+
 /* ---------- Probe-Training (gemischt) ---------- */
 function genProbe(i){
   const seq=['halb','halb','mauer','geheim','geheim','mal','mal','kette','raetsel','sach'];
@@ -455,7 +516,8 @@ const WORLDS=[
   {id:'mal',icon:'⚡',name:'Einmaleins',desc:'Mal & Geteilt',n:10,gen:genMal,tip:'Kernaufgaben helfen: 5 · … und 10 · …'},
   {id:'kette',icon:'🔗',name:'Zahlenketten',desc:'Finde die Regel',n:5,gen:genKette,focus:true,tip:'Rechne immer von der Zahl davor weiter.'},
   {id:'raetsel',icon:'🧩',name:'Zahlenrätsel',desc:'Rechnung aufschreiben',n:6,gen:genRaetsel,tip:'Schreib die Rechnung immer mit auf!'},
-  {id:'tausend',icon:'🏰',name:'Rätsel bis 1000',desc:'Hunderter, Zehner, Einer',n:6,gen:genTausend,badge:'Neu!',tip:'Prüfe deine Zahl am Ende mit jedem Hinweis!'},
+  {id:'tausend',icon:'🏰',name:'Rätsel bis 1000',desc:'Hunderter, Zehner, Einer',n:6,gen:genTausend,tip:'Prüfe deine Zahl am Ende mit jedem Hinweis!'},
+  {id:'nachbar',icon:'🏘️',name:'Nachbarzahlen',desc:'Vorgänger & Nachfolger bis 1000',n:6,gen:genNachbar,badge:'Neu!',intro:nbIntro,tip:'Nicht rechnen – schau auf den Zahlenstrahl!'},
   {id:'sach',icon:'📖',name:'Sachaufgaben',desc:'Frage · Rechnung · Antwort',n:4,gen:genSach,focus:true,tip:'Lies genau! Die Frage fragt nach dem, was <b>noch nicht</b> im Text steht.'},
   {id:'probe',icon:'🏆',name:'Probe-Training',desc:'Alles gemischt – wie in der echten Probe',n:10,gen:genProbe,tip:''}
 ];
@@ -506,6 +568,7 @@ function start(id){
   const w=WM[id];
   G={id,tasks:Array.from({length:w.n},(_,i)=>w.gen(i)),idx:0,score:0,res:[]};
   task();
+  if(w.intro)w.intro();
 }
 const cur=()=>G.tasks[G.idx];
 
@@ -528,6 +591,7 @@ function task(){
   document.getElementById('back').onclick=home;
   document.getElementById('body').onclick=e=>{const s=e.target.closest('.slot');if(!s||G.phase!=='slots')return;const i=+s.dataset.i;if(isOpen(i)){G.act=i;paint();}};
   app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>choose(+b.dataset.c,b));
+  const nlb=document.getElementById('nlbtn');if(nlb)nlb.onclick=()=>{document.getElementById('nlbox').style.display='block';nlb.remove();};
   const db=document.getElementById('detbtn');if(db&&t.det)db.onclick=()=>openDet(t.det);
   const hasOp=t.slots.some(s=>s.op);
   document.getElementById('pad').innerHTML=(hasOp?`<div class="oprow">${['+','−','·',':'].map(o=>`<button class="k op" data-k="${o}">${o}</button>`).join('')}</div>`:'')+
@@ -636,9 +700,9 @@ function dgrid(arr,crossed){
   if(arr.length>120)return `<div class="dexp" style="text-align:center">${arr.slice(0,10).join(', ')}, … , ${arr[arr.length-1]}</div>`;
   return `<div class="dgrid">${arr.map(n=>`<button class="dc${crossed.has(n)?' x':''}" data-n="${n}">${numHTML(n)}</button>`).join('')}</div>`;
 }
-function detShell(body,foot){
+function detShell(body,foot,title){
   const ov=document.getElementById('det');
-  ov.innerHTML=`<div class="dhead"><button class="back" id="dx" aria-label="Schließen">✕</button>🔎 Zahlen-Detektiv</div><div class="dbody" id="dbody">${body}</div><div class="dfoot">${foot}</div>`;
+  ov.innerHTML=`<div class="dhead"><button class="back" id="dx" aria-label="Schließen">✕</button>${title||'🔎 Zahlen-Detektiv'}</div><div class="dbody" id="dbody">${body}</div><div class="dfoot">${foot}</div>`;
   document.getElementById('dx').onclick=closeDet;
 }
 function openDet(cl){
