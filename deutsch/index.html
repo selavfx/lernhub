@@ -557,11 +557,11 @@ function home(){
 function editName(){const sp=$('#nm');sp.outerHTML=`<input class="nmi" id="nmi" maxlength="14" value="${esc(S.name)}">`;const i=$('#nmi');i.focus();i.select();
   const done=()=>{S.name=i.value.trim()||'Wort-Profi';save();home();};i.onblur=done;i.onkeydown=e=>{if(e.key==='Enter')i.blur();};}
 function start(id){const w=WM[id];G={w,tasks:w.gen(),idx:0,res:[]};
-  if(!S.seen[id]){S.seen[id]=1;save();openLearn(w,true);}showTask();}
+  showTask();openLearn(w,true);}
 function closeOv(){const o=$('#ov');if(o)o.remove();}
 function openLearn(w,first){closeOv();const d=document.createElement('div');d.className='ov';d.id='ov';
   d.innerHTML=`<div class="ohead"><span>📖 ${w.nm}</span><button class="back" id="ox">✕</button></div><div class="obody">${LEARN[w.id]()}</div><div class="bar"><button class="next" id="ogo">${first?'Los geht’s! 🚀':'Weiter üben ✏️'}</button></div>`;
-  document.body.appendChild(d);$('#ox').onclick=closeOv;$('#ogo').onclick=closeOv;}
+  document.body.appendChild(d);$('#ox').onclick=closeOv;$('#ogo').onclick=()=>{closeOv();if(TTS&&G&&G.t&&G.t.say&&!G.done)speak(G.t.say);};}
 
 function showTask(){
   const t=G.tasks[G.idx];G.t=t;G.tries=0;G.done=false;
@@ -619,7 +619,7 @@ TY.type={
   render(t,b){b.innerHTML=(t.say?`<div class="say">${TTS?'<button class="mini" id="spk">🔊 Anhören</button>':''}<button class="mini" id="peek">👀 Kurz zeigen</button><span class="peekw" id="pw"></span></div>`:'')+`<div class="tline">${t.line}</div><input class="inp" id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">`;
     const i=$('#inp');i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();TY.type.check(t);}};i.oninput=()=>{$('#act').disabled=!i.value.trim();};
     setAct('Prüfen',()=>TY.type.check(t),true,true);
-    if(t.say){if(TTS){$('#spk').onclick=()=>speak(t.say);setTimeout(()=>speak(t.say),300);}
+    if(t.say){if(TTS){$('#spk').onclick=()=>speak(t.say);setTimeout(()=>{if(!$('#ov'))speak(t.say);},300);}
       $('#peek').onclick=()=>{$('#pw').textContent=t.say;clearTimeout(G.pt);G.pt=setTimeout(()=>{const p=$('#pw');if(p)p.textContent='';},2500);};}},
   check(t){const i=$('#inp');const v=i.value.trim().replace(/\s+/g,' ').replace(/[.!]$/,'');if(!v||G.done)return;
     const low=s=>s.toLowerCase(),fold=s=>low(s).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
