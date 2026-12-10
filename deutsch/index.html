@@ -166,6 +166,9 @@ details.parents summary{font-weight:800;cursor:pointer}
 .wres{margin:8px 0}.wres div{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #eee}.wres span{flex:1}
 .wres button{border:none;background:#fff;border-radius:10px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .wres button.sure{background:#ef476f;color:#fff}
+.story{background:#fff7e6;border-radius:14px;padding:10px 12px;margin:0 0 12px}
+.story .sh{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.story .sh b{flex:1 1 100%;font-size:15px;color:var(--mut)}
+.story .mini{font-size:16px;padding:8px 12px;font-weight:800}.story p{font-size:17px;line-height:1.5;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -430,6 +433,47 @@ const P11=[
  ()=>{const w=pick(['vergessen','verlieren','verstecken','Verkehr','vorne','Vorsicht','vorlesen','verkaufen']);return T.choice('Welche Vorsilbe steckt in <b>'+w.toUpperCase()+'</b>? Wie schreibt man sie?',[w.toLowerCase().startsWith('ver')?'ver-':'vor-',w.toLowerCase().startsWith('ver')?'fer-':'for-'],0,{keep:1,hint:'Die Vorsilben ver- und vor- schreibt man immer mit V.',expl:'Richtig: <b>'+w+'</b>',label:'Vorsilbe: '+w});}
 ];
 const gen11=()=>mk(P11,8);
+/* ---------- Welt: Zuhören ---------- */
+// Fragen: [Frage, Antworten, richtige Antwort (Index) oder 'm' für mehrere (Antworten dann [Text,richtig])]
+const STORIES=[
+ {t:'Der Plätzchendieb',x:'Am Samstag backt Lena mit ihrem Opa Plätzchen. In der Küche duftet es nach Zimt und Vanille. Opa holt das Blech aus dem Ofen und stellt es zum Abkühlen auf das Fensterbrett. Dann klingelt das Telefon, und Opa geht in den Flur. Lena bringt in der Zeit den Müll hinaus. Als sie zurückkommt, fehlen drei Sterne auf dem Blech. Auf dem Boden entdeckt sie Krümel und kleine Pfotenabdrücke aus Mehl. Die Spur führt direkt unter das Sofa. Dort liegt Bello, der Hund, und leckt sich die Schnauze. Lena muss lachen. „Du kleiner Plätzchendieb!“, ruft sie. Opa stellt die Plätzchen ab jetzt immer auf den hohen Schrank.',
+  q:[['Mit wem backt Lena Plätzchen?',['mit ihrem Opa','mit ihrer Oma','mit ihrer Mama'],0],
+   ['Wonach duftet es in der Küche? Kreuze alle richtigen an!',[['nach Zimt',1],['nach Vanille',1],['nach Schokolade',0],['nach Seife',0]],'m'],
+   ['Warum geht Opa aus der Küche?',['Das Telefon klingelt.','Es klingelt an der Tür.','Er holt neues Mehl.'],0],
+   ['Woran erkennt Lena, wer die Plätzchen genommen hat? Erkläre!',['An den Krümeln und Pfotenabdrücken. Die Spur führt zu Bello.','Sie sieht Bello beim Fressen.','Opa erzählt es ihr.'],0],
+   ['Was ist mit „Plätzchendieb“ gemeint?',['jemand, der heimlich Plätzchen nimmt','jemand, der Plätzchen backt','jemand, der Plätzchen verkauft'],0],
+   ['Was macht Opa, damit das nicht wieder passiert?',['Er stellt die Plätzchen auf den hohen Schrank.','Er schimpft mit Bello.','Er backt keine Plätzchen mehr.'],0]]},
+ {t:'Die Lebendkrippe',x:'Im Dorf von Jonas gibt es an Heiligabend eine Lebendkrippe. Das heißt: Echte Menschen spielen Maria, Josef und die Hirten, und echte Tiere stehen im Stall. Jonas darf dieses Jahr einen Hirten spielen. Er trägt einen langen braunen Mantel und hält einen Stock in der Hand. Neben ihm stehen zwei Schafe und ein Esel. Der Esel ist neugierig und knabbert an Jonas’ Mantel. Alle Zuschauer lachen. In der Krippe liegt kein echtes Baby, denn draußen ist es viel zu kalt. Stattdessen liegt dort eine Puppe in einer warmen Decke. Nach dem Spiel bekommt jeder einen heißen Kakao.',
+  q:[['Was ist eine Lebendkrippe? Erkläre!',['Echte Menschen und echte Tiere spielen die Weihnachtsgeschichte.','Eine Krippe aus Holz.','Eine Krippe aus Lebkuchen.'],0],
+   ['Welche Rolle spielt Jonas?',['einen Hirten','den Josef','einen Engel'],0],
+   ['Welche Tiere stehen im Stall? Kreuze alle richtigen an!',[['Schafe',1],['ein Esel',1],['eine Kuh',0],['ein Hund',0]],'m'],
+   ['Warum lachen die Zuschauer?',['Der Esel knabbert an Jonas’ Mantel.','Jonas fällt hin.','Ein Schaf läuft weg.'],0],
+   ['Warum liegt kein echtes Baby in der Krippe? Erkläre!',['Weil es draußen viel zu kalt ist.','Weil kein Baby im Dorf wohnt.','Weil das Baby schläft.'],0],
+   ['Was bekommt jeder nach dem Spiel?',['einen heißen Kakao','ein Geschenk','gebrannte Mandeln'],0]]},
+ {t:'Der falsche Weihnachtsmann',x:'Auf dem Weihnachtsmarkt ist viel los. Es duftet nach Bratwürsten und gebrannten Mandeln. Tim steht mit seiner Schwester Mia am Karussell. Da sieht Mia einen Mann im Weihnachtsmann-Kostüm. Er verteilt Bonbons und klopft den Leuten freundlich auf die Schulter. Die Menschen lächeln, denn einem Weihnachtsmann vertrauen alle. Doch Mia bemerkt etwas: Jedes Mal, wenn er jemandem auf die Schulter klopft, greift seine andere Hand in eine fremde Tasche. Mia denkt: „Wenn ich das einem Erwachsenen sage, glaubt mir doch keiner.“ Da hat Tim eine Idee. Er ruft ganz laut: „Hilfe, der Weihnachtsmann hat einen Geldbeutel geklaut!“ Sofort drehen sich alle um. Ein Polizist kommt und hält den Mann fest. In seinem Sack sind keine Geschenke, sondern lauter Geldbeutel.',
+  q:[['Wonach duftet es auf dem Weihnachtsmarkt? Kreuze alle richtigen an!',[['nach Bratwürsten',1],['nach gebrannten Mandeln',1],['nach Parfüm',0],['nach Seife',0]],'m'],
+   ['Was nutzt der Dieb aus, um nahe an die Leute heranzukommen? Erkläre!',['Er trägt ein Weihnachtsmann-Kostüm, weil alle dem Weihnachtsmann vertrauen.','Er rennt hektisch durch die Menge.','Er versteckt sich hinter dem Karussell.'],0],
+   ['Was macht der Mann mit seiner anderen Hand?',['Er greift in fremde Taschen.','Er verteilt Bonbons.','Er winkt den Kindern.'],0],
+   ['Warum sagt Mia es keinem Erwachsenen?',['Sie denkt, dass ihr keiner glaubt.','Sie hat Angst vor dem Weihnachtsmann.','Sie denkt, dass es sie nichts angeht.'],0],
+   ['Warum ruft Tim so laut? Erkläre!',['Damit sich alle umdrehen und die Polizei kommt.','Weil er seine Mama sucht.','Weil er Bonbons haben möchte.'],0],
+   ['Was ist im Sack des Mannes?',['lauter Geldbeutel','Geschenke','Bonbons'],0]]},
+ {t:'Der Schneemann-Wettbewerb',x:'Am Montag schneit es endlich. In der großen Pause gibt es einen Schneemann-Wettbewerb. Ali und Sophie bauen zusammen. Sophie rollt die große Kugel für den Bauch, und Ali macht den Kopf. Als Nase nehmen sie keine Karotte, sondern einen Tannenzapfen. Die Augen sind zwei kleine Steine. Leider ist ihr Schneemann ein bisschen schief. Trotzdem bekommen die beiden einen Preis, nämlich den Preis für die lustigste Idee. Sie dürfen sich am Kiosk eine Tasse Kinderpunsch holen. Ali sagt: „Nächstes Jahr bauen wir einen Schneehund!“',
+  q:[['An welchem Tag schneit es?',['am Montag','am Samstag','am Freitag'],0],
+   ['Was benutzen Ali und Sophie als Nase?',['einen Tannenzapfen','eine Karotte','einen Stein'],0],
+   ['Was stimmt? Kreuze alle richtigen an!',[['Sophie rollt die große Kugel.',1],['Ali macht den Kopf.',1],['Die Augen sind Knöpfe.',0],['Der Schneemann ist ganz gerade.',0]],'m'],
+   ['Warum bekommen die beiden einen Preis, obwohl ihr Schneemann schief ist? Erkläre!',['Sie haben die lustigste Idee.','Ihr Schneemann ist der größte.','Sie sind am schnellsten fertig.'],0],
+   ['Was bedeutet „Wettbewerb“?',['Alle machen mit, und die Besten bekommen einen Preis.','Man baut ganz allein.','Man macht eine Pause.'],0],
+   ['Was möchte Ali nächstes Jahr bauen?',['einen Schneehund','einen Schneemann','eine Schneeburg'],0]]},
+ {t:'Ein Geschenk für Papa',x:'Bald ist Weihnachten, und Emma möchte ihrem Papa etwas schenken. In ihrem Sparschwein sind aber nur zwei Euro. Im Laden ist alles viel zu teuer. Traurig geht Emma nach Hause. Da sieht sie, wie Papa sein schmutziges Auto anschaut und seufzt. Emma hat eine Idee! Sie nimmt ein Blatt Papier und bastelt einen Gutschein. Darauf schreibt sie: „Einmal Auto waschen mit Emma.“ Sie malt noch einen Stern daneben. Am Heiligabend packt Papa den Gutschein aus. Er umarmt Emma ganz fest und sagt: „Das ist das schönste Geschenk von allen!“',
+  q:[['Wie viel Geld hat Emma im Sparschwein?',['zwei Euro','zehn Euro','fünf Euro'],0],
+   ['Warum kauft Emma nichts im Laden?',['Alles ist viel zu teuer.','Der Laden ist geschlossen.','Sie findet nichts Schönes.'],0],
+   ['Wie kommt Emma auf ihre Idee? Erkläre!',['Sie sieht, wie Papa sein schmutziges Auto anschaut und seufzt.','Mama sagt es ihr.','Sie sieht es im Fernsehen.'],0],
+   ['Was ist ein Gutschein?',['Ein Zettel, mit dem man etwas bekommt, wenn man ihn einlöst.','Ein Brief an den Weihnachtsmann.','Ein gekauftes Spielzeug.'],0],
+   ['Woran merkst du, dass sich Papa freut? Kreuze alle richtigen an!',[['Er umarmt Emma.',1],['Er sagt, es ist das schönste Geschenk.',1],['Er wäscht sofort das Auto.',0],['Er lacht über den Stern.',0]],'m']]}];
+function gen12(){return pickN(STORIES,2).flatMap(s=>{const qs=pickN(s.q.map((q,i)=>[q,i]),4).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  return qs.map((q,i)=>{const o={story:s.x,stitle:s.t,auto:i===0,label:'Zuhören: '+s.t+' – '+q[0]};
+    return q[2]==='m'?T.multi(q[0],q[1],{...o,hint:'Hör die Geschichte nochmal an. Es sind mehrere richtig.'}):T.choice(q[0],q[1],q[2],{...o,hint:'Hör die Geschichte nochmal an und achte genau auf diese Stelle.'});});});}
+
 
 
 /* ---------- Welt 5: Verben ---------- */
@@ -501,6 +545,9 @@ const LEARN={
   <div class="lc"><h3>🤔 wann, wenn, dann, denn</h3><table class="ftab"><tr><td><b>wann</b></td><td>Frage nach der Zeit: <i>Wann kommt der Bus?</i></td></tr><tr><td><b>wenn</b></td><td>falls: <i>Wenn es regnet, …</i></td></tr><tr><td><b>dann</b></td><td>danach: <i>Erst essen, dann spielen.</i></td></tr><tr><td><b>denn</b></td><td>weil: <i>…, denn ich bin krank.</i></td></tr></table></div>`,
  vf:()=>`<div class="lc"><h3>🦅 V oder F?</h3><ul><li>Die meisten Wörter schreibt man mit <b>F</b>: Fisch, Fahrrad, fertig, für.</li><li>Die Vorsilben <b>ver-</b> und <b>vor-</b> immer mit <b>V</b>: vergessen, verlieren, vorne, Vorsicht.</li></ul><div class="merk">V-Wörter zum Merken: Vogel, Vater, viel, vier, voll, von, vor, vielleicht</div><p>Achtung: <b>fertig</b> hat keine Vorsilbe – mit F!</p></div>
   <div class="lc"><h3>👂 V klingt manchmal wie W</h3><p class="ex">die Vase · der Vulkan · das Klavier</p></div>`,
+ zuhoeren:()=>`<div class="lc"><h3>👂 So hörst du gut zu</h3><ol><li>Hör die ganze Geschichte bis zum Ende an.</li><li>Achte auf: <b>Wer? Wo? Was passiert? Warum?</b></li><li>Du darfst die Geschichte so oft anhören, wie du willst.</li></ol></div>
+  <div class="lc"><h3>✍️ Bei „Erkläre!“</h3><p>Schreib nicht nur <i>was</i>, sondern auch <b>warum</b>. Benutze <b>weil</b> oder <b>damit</b>.</p><p class="ex">Er trägt ein Kostüm, <b>damit</b> ihm die Leute vertrauen.</p><p class="ex">Sie ruft laut, <b>damit</b> alle hinschauen <b>und</b> die Polizei kommt.</p><div class="merk">Gibt es 2 Punkte, braucht die Antwort meistens 2 Teile!</div></div>
+  <div class="lc"><h3>🔍 Wörter erklären</h3><p>Zerlege das Wort: <b>Lebend + Krippe</b> = eine Krippe mit <b>lebenden</b> Menschen und Tieren.</p></div>`,
  mehrzahl:()=>`<div class="lc"><h3>👥 Einzahl und Mehrzahl</h3><ul><li>Einzahl: <b>der, die, das</b> – Mehrzahl: immer <b>die</b>.</li><li>Oft kommt etwas dazu: -e, -en, -er oder ein Umlaut.</li></ul><table class="ftab">${PL.slice(0,8).map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b></td></tr>`).join('')}</table></div>
   <div class="lc"><h3>⚠️ Nur Einzahl</h3><p>Manche Wörter gibt es nur einmal. Man kann nicht „zwei Durste“ sagen:</p><p class="ex">der Durst · der Hunger · Deutschland · die Natur · die Jugend</p><p>Achtung: <b>Party</b> wird zu <b>die Partys</b>.</p></div>`,
  verb:()=>`<div class="lc"><h3>🏃 Verben beugen</h3><table class="ftab">${['ich','du','er / sie / es','wir','ihr','sie (mehrere)'].map((p,i)=>`<tr><td>${p}</td><td><b>${conj('spielen',[0,1,2,3,4,5][i])}</b></td><td>${['-e','-st','-t','-en','-t','-en'][i]}</td></tr>`).join('')}</table>
@@ -525,11 +572,12 @@ const WORLDS=[
  {id:'silben',ic:'👏',nm:'Silben',ds:'Wörter in Silben trennen',gen:gen8},
  {id:'mehrzahl',ic:'👥',nm:'Einzahl & Mehrzahl',ds:'der Stuhl – die Stühle',gen:gen9},
  {id:'kaertchen',ic:'🃏',nm:'Kärtchen-Wörter',ds:'kann, will, wenn, dann …',gen:gen10},
+ {id:'zuhoeren',ic:'👂',nm:'Zuhören',ds:'Geschichten anhören & Fragen beantworten',gen:gen12},
  {id:'vf',ic:'🦅',nm:'V oder F?',ds:'Vogel, viel, vergessen – Fisch, für',gen:gen11},
  {id:'verb',ic:'🏃',nm:'Verben beugen',ds:'ich spiele, du spielst …',gen:gen5},
  {id:'wortart',ic:'🔍',nm:'Wortarten',ds:'Nomen, Verb, Adjektiv & Beweis',gen:gen6},
  {id:'symbol',ic:'🔺',nm:'Wortarten-Symbole',ds:'Symbole & Satzmuster',gen:gen7},
- {id:'probe',ic:'🏆',nm:'Große Deutschprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen4,gen8,gen9,gen5,gen6,gen7].flatMap(g=>g().slice(0,2)).concat(gen10().slice(0,1),gen11().slice(0,1)).concat(gen3().slice(0,2)),wide:1}];
+ {id:'probe',ic:'🏆',nm:'Große Deutschprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen4,gen8,gen9,gen5,gen6,gen7].flatMap(g=>g().slice(0,2)).concat(gen10().slice(0,1),gen11().slice(0,1),gen12().slice(0,2)).concat(gen3().slice(0,2)),wide:1}];
 const WM=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
 
 /* ---------- Ablauf ---------- */
@@ -561,7 +609,7 @@ function start(id){const w=WM[id];G={w,tasks:w.gen(),idx:0,res:[]};
 function closeOv(){const o=$('#ov');if(o)o.remove();}
 function openLearn(w,first){closeOv();const d=document.createElement('div');d.className='ov';d.id='ov';
   d.innerHTML=`<div class="ohead"><span>📖 ${w.nm}</span><button class="back" id="ox">✕</button></div><div class="obody">${LEARN[w.id]()}</div><div class="bar"><button class="next" id="ogo">${first?'Los geht’s! 🚀':'Weiter üben ✏️'}</button></div>`;
-  document.body.appendChild(d);$('#ox').onclick=closeOv;$('#ogo').onclick=()=>{closeOv();if(TTS&&G&&G.t&&G.t.say&&!G.done)speak(G.t.say);};}
+  document.body.appendChild(d);$('#ox').onclick=closeOv;$('#ogo').onclick=()=>{closeOv();if(TTS&&G&&G.t&&!G.done){if(G.t.say)speak(G.t.say);else if(G.t.story&&G.t.auto)speakLong(G.t.story);}};}
 
 function showTask(){
   const t=G.tasks[G.idx];G.t=t;G.tries=0;G.done=false;
@@ -703,6 +751,15 @@ TY.split={
   sol:t=>(t.lead||'Die Wörter heißen:')+' <b>'+t.words.join(' | ')+'</b>'
 };
 
+
+/* Geschichten zum Zuhören */
+function storyBar(t,b){if(!t.story)return;const d=document.createElement('div');d.className='story';
+  d.innerHTML=`<div class="sh"><b>👂 ${esc(t.stitle)}</b>${TTS?'<button class="mini" id="sp1">🔊 Geschichte anhören</button><button class="mini" id="sp0">⏹</button>':''}<button class="mini" id="stx">📄 Text</button></div>${TTS?'':'<p>'+esc(t.story)+'</p>'}`;
+  b.prepend(d);if(TTS){$('#sp1').onclick=()=>speakLong(t.story);$('#sp0').onclick=()=>{try{speechSynthesis.cancel();}catch(e){}};}
+  $('#stx').onclick=()=>{const p=d.querySelector('p');if(p)p.remove();else d.insertAdjacentHTML('beforeend','<p>'+esc(t.story)+'</p>');};
+  if(TTS&&t.auto&&!$('#ov'))setTimeout(()=>{if(!$('#ov')&&G.t===t)speakLong(t.story);},300);}
+['choice','multi'].forEach(k=>{const r=TY[k].render;TY[k].render=function(t,b){r.call(this,t,b);storyBar(t,b);};});
+function speakLong(x){if(!TTS)return;try{speechSynthesis.cancel();(x.match(/[^.!?]+[.!?“"]*\s*/g)||[x]).forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang='de-DE';if(deVoice)u.voice=deVoice;u.rate=.85;speechSynthesis.speak(u);});}catch(e){}}
 /* ---------- Vorlesen ---------- */
 const TTS='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 let deVoice=null;function pickVoice(){try{const v=speechSynthesis.getVoices();deVoice=v.find(x=>/^de(-|_)DE/i.test(x.lang))||v.find(x=>/^de/i.test(x.lang))||null;}catch(e){}}
