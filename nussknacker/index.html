@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#b3263a">
+<title>Nussknacker-Abenteuer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩰</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#b3263a;--p2:#fde8ea;--o:#ff9f1c;--g:#1fae6f;--r:#ef476f;--b:#2f80ed;--ink:#26332b;--mut:#66756b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Baloo 2',system-ui,-apple-system,sans-serif;color:var(--ink);background:linear-gradient(160deg,#fdebee 0%,#fff6e6 50%,#fff3e0 100%);background-attachment:fixed;font-size:18px}
+button{font-family:inherit}
+#app{max-width:640px;margin:0 auto;min-height:100dvh}
+
+/* Home */
+.home{padding:20px 16px 40px}
+.hello{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-size:26px;margin:0;line-height:1.1}
+.namebtn{color:var(--p);cursor:pointer;border-bottom:2px dashed #eab0b9}
+.nmi{font:inherit;font-size:24px;width:160px;padding:2px 8px;border:3px solid var(--p);border-radius:10px}
+.total{background:#fff;border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 3px 0 rgba(179,38,58,.15);white-space:nowrap}
+.sub{margin:4px 0 18px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:#fff;border-radius:20px;padding:14px 14px 12px;box-shadow:0 4px 0 rgba(179,38,58,.18);cursor:pointer;border:3px solid transparent;position:relative;text-align:left;color:inherit;font-size:inherit}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(179,38,58,.18)}
+.card .ic{font-size:34px;line-height:1.1}
+.card .nm{font-weight:800;font-size:19px;line-height:1.1;margin-top:6px}
+.card .ds{font-size:14px;color:var(--mut);line-height:1.25;margin-top:2px}
+.card .st{margin-top:6px;font-size:20px;letter-spacing:2px;color:#f5b400}
+.card .st i{font-style:normal;color:#dfe6dc}
+.card.wide{grid-column:1/-1;background:linear-gradient(120deg,#b3263a,#e0566a);color:#fff;display:flex;align-items:center;gap:14px}
+.card.wide .ds{color:#ffe6ea}
+.card.wide .st i{color:#f2a0ac}
+.toR{display:block;text-align:center;margin:18px 0 0;color:var(--p);font-weight:800;text-decoration:none}
+details.parents{margin-top:18px;background:rgba(255,255,255,.85);border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.4}
+details.parents summary{font-weight:800;cursor:pointer}
+.ptab{width:100%;border-collapse:collapse;margin:8px 0}
+.ptab td{padding:4px 2px;border-bottom:1px solid #eee}
+.ptab td:not(:first-child){text-align:right;white-space:nowrap}
+.errs{margin:4px 0 0;padding-left:20px}
+.mini{font-size:14px;border:none;background:#fff;border-radius:10px;padding:6px 12px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.foot{margin-top:14px;display:flex;gap:8px;justify-content:center}
+
+/* Game */
+.game{display:flex;flex-direction:column;height:100dvh}
+.top{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.back{border:none;background:#fff;border-radius:12px;font-size:18px;width:42px;height:42px;cursor:pointer;flex:none;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.dots{display:flex;gap:6px;flex:1;flex-wrap:wrap;align-items:center}
+.dot{width:13px;height:13px;border-radius:50%;background:#f0d3d8;transition:transform .2s}
+.dot.done{background:var(--g)}.dot.half{background:var(--o)}.dot.miss{background:#b5bdb7}
+.dot.now{background:var(--p);transform:scale(1.35)}
+.scroll{flex:1;overflow:auto;padding:2px 12px 16px;-webkit-overflow-scrolling:touch}
+.task{background:#fff;border-radius:22px;padding:16px;box-shadow:0 4px 0 rgba(179,38,58,.14)}
+.ttl{font-weight:800;font-size:21px;line-height:1.2}
+.tip{font-size:15px;color:var(--mut);margin:2px 0 6px;line-height:1.3}
+.img{margin:10px auto 4px;max-width:300px}
+.ill{width:100%;height:auto;display:block}
+.img>svg[viewBox="0 0 100 100"],.img>svg[viewBox="0 0 100 120"]{max-width:170px;margin:0 auto}
+.choices{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.chgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
+.ch{font-size:18px;text-align:left;padding:10px 12px;border-radius:14px;border:3px solid #f1dde0;background:#fff;cursor:pointer;color:var(--ink);line-height:1.25}
+.chgrid .ch{padding:6px}
+.ch.sel{border-color:var(--p);background:var(--p2)}
+.ch.ok{border-color:var(--g);background:#e6f8f0}
+.ch.no{border-color:var(--r);background:#ffe9ee;opacity:.6}
+.choices .ch.no{text-decoration:line-through}
+.mcount{font-size:15px;color:var(--mut);margin-top:6px}
+.tline{font-size:20px;font-weight:700;margin:12px 0 8px;line-height:1.3}
+.inp{width:100%;font:inherit;font-size:24px;font-weight:700;padding:8px 12px;border:3px dashed #eab0b9;border-radius:14px;background:#fff7f8;color:var(--ink);outline:none}
+.inp:focus{border-style:solid;border-color:var(--p)}
+.inp.ok{border:3px solid var(--g);background:#e6f8f0;color:#137a52}
+.inp.sol{border:3px solid var(--b);background:#e8f1ff;color:var(--b)}
+.srow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f6eaec}
+.srow:last-child{border-bottom:none}
+.srow.wrap{flex-wrap:wrap}.srow.wrap .stx{flex-basis:100%}.srow.wrap .seg{flex:1}.srow.wrap .seg button{flex:1;min-width:0}
+.say{display:block;margin:12px auto 4px;font-size:22px;font-weight:800;padding:12px 22px;border-radius:16px;border:none;background:#fff1da;box-shadow:0 3px 0 #f0cf98;cursor:pointer;color:var(--ink)}
+.card.wide.alt{background:linear-gradient(120deg,#b5651d,#e0a050)}.card.wide.alt .ds{color:#fff1da}.card.wide.alt .st i{color:#f3c98f}
+.stx{flex:1;font-size:17px;line-height:1.25}
+.seg{display:flex;gap:4px;flex:none}
+.seg button{font-size:15px;font-weight:800;padding:8px 9px;border-radius:12px;border:3px solid #f1dde0;background:#fff;cursor:pointer;color:var(--ink);min-width:66px}
+.seg button.on{border-color:var(--p);background:var(--p);color:#fff}
+.srow.good .seg button.on{border-color:var(--g);background:var(--g)}
+.srow.bad{background:#ffeef2;border-radius:10px}
+.srow.bad .seg button.on{border-color:var(--r);background:var(--r)}
+.srow.sol .seg button.on{border-color:var(--b);background:var(--b)}
+.srow.good .seg,.srow.sol .seg{pointer-events:none}
+.built{min-height:62px;border:3px dashed #eab0b9;border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 10px;background:#fff7f8}
+.built.ok{border:3px solid var(--g);background:#e6f8f0}
+.built.sol{border:3px solid var(--b);background:#e8f1ff}
+.built.bad{border-color:var(--r);background:#fff3f5}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font-size:19px;font-weight:700;padding:6px 12px;border-radius:12px;border:none;background:#fff1da;box-shadow:0 3px 0 #f0cf98;cursor:pointer;color:var(--ink)}
+.chip.used{visibility:hidden}
+.built .chip{background:#fff;box-shadow:0 2px 0 #f0d3d8}
+.ph{color:#c7a2a9;font-size:15px;padding:4px 6px}
+.hitr{fill:transparent;cursor:pointer}
+.hitr.ok{fill:rgba(31,174,111,.42);stroke:#1fae6f;stroke-width:3}
+.hitr.no{fill:rgba(239,71,111,.32)}
+.fb{margin-top:12px;border-radius:14px;padding:10px 12px;font-size:17px;line-height:1.4;display:none}
+.fb.show{display:block;animation:pop .25s ease-out}
+.fb.ok{background:#e6f8f0}.fb.hint{background:#fff1da}.fb.sol{background:#e8f1ff}
+@keyframes pop{from{transform:scale(.96);opacity:.3}to{transform:none;opacity:1}}
+.bar{flex:none;background:#fff;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.07);border-radius:20px 20px 0 0}
+.next{font-size:23px;font-weight:800;height:60px;border:none;border-radius:16px;background:var(--p);color:#fff;width:100%;cursor:pointer;box-shadow:0 4px 0 #82192a}
+.next:active{transform:translateY(3px);box-shadow:none}
+.next:disabled{opacity:.4;cursor:default}
+.next.light{background:#fff;color:var(--p);box-shadow:0 4px 0 #f0d3d8}
+
+/* End */
+.end{padding:50px 20px;text-align:center}
+.end h2{font-size:32px;margin:10px 0 4px}
+.bigstars{font-size:64px;letter-spacing:6px;color:#f5b400}
+.bigstars i{font-style:normal;color:#dfe6dc}
+.end p{font-size:19px;color:var(--mut);margin:6px 0 24px}
+.end .next{margin-bottom:12px;max-width:360px}
+
+/* Lernkarte */
+.vidbtn{display:block;width:100%;margin:14px 0 0;font:inherit;font-size:20px;font-weight:800;padding:14px;border:none;border-radius:18px;background:#fff;color:#c4302b;box-shadow:0 4px 0 rgba(196,48,43,.18);cursor:pointer}
+.vid{display:flex;gap:10px;align-items:center;padding:10px 12px;margin:6px 0;border-radius:14px;background:#fff7f8;color:var(--ink);text-decoration:none;font-size:18px;font-weight:700}
+.vid:active{background:var(--p2)}
+
+.emo{font-size:60px;text-align:center;line-height:1.2;margin:4px 0}
+.sl h3{margin:0 0 8px;font-size:24px;line-height:1.15}
+.spic{max-width:320px;margin:0 auto 8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}
+.tile{background:#fdf1f3;border-radius:16px;padding:10px;text-align:center}
+.tile .tp{display:flex;justify-content:center;align-items:center;min-height:60px}
+.tile .tp svg{width:100%;max-width:150px;height:auto}
+.ti{font-size:38px;line-height:1.1}
+.tt{font-size:16px;line-height:1.3;margin-top:4px}
+.pts{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.pt{display:flex;gap:10px;align-items:flex-start;background:#fff7f8;border-radius:14px;padding:8px 10px;font-size:18px;line-height:1.3}
+.pi{font-size:24px;flex:none;width:34px;text-align:center}
+.sl{background:#fff;border-radius:22px;padding:16px;box-shadow:0 4px 0 rgba(179,38,58,.13);animation:pop .25s ease-out}
+.quiz{text-align:center;padding:30px 16px}
+.qlbl{font-weight:800;color:var(--o);font-size:18px}
+.qq{font-size:24px;font-weight:800;line-height:1.25;margin:12px 0 18px}
+.flip{font:inherit;font-size:19px;font-weight:800;padding:12px 20px;border-radius:16px;border:3px dashed var(--p);background:var(--p2);color:var(--p);cursor:pointer}
+.qa{display:none;font-size:22px;line-height:1.35;background:#e6f8f0;border-radius:16px;padding:14px;margin-top:4px}
+.qa.show{display:block;animation:pop .3s ease-out}
+.words{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.wchip{font:inherit;font-size:21px;font-weight:700;padding:6px 14px;border-radius:12px;border:none;background:#fff1da;box-shadow:0 3px 0 #f0cf98;cursor:pointer;color:var(--ink)}
+.wchip small{font-size:14px}
+.sdots{display:flex;gap:6px;justify-content:center;padding:6px 0 8px;flex-wrap:wrap}
+.sdots span{width:9px;height:9px;border-radius:50%;background:#f0d3d8}.sdots span.on{background:var(--p);transform:scale(1.3)}
+.sbar{display:flex;gap:10px}.sbar #oprev{flex:0 0 76px}.sbar #ogo{flex:1}
+
+.ov{position:fixed;inset:0;background:linear-gradient(160deg,#fdebee,#fff6e6 60%,#fff3e0);z-index:40;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+.ohead{display:flex;align-items:center;gap:10px;padding:10px 12px;font-weight:800;font-size:21px}
+.ohead span{flex:1}
+.obody{flex:1;overflow:auto;padding:0 12px 16px}
+.lc{background:#fff;border-radius:20px;padding:12px 14px;box-shadow:0 4px 0 rgba(179,38,58,.13);margin-bottom:12px;font-size:17px;line-height:1.4}
+.lc h3{margin:0 0 4px;font-size:20px}
+.lc p{margin:4px 0}
+.lc ul{margin:4px 0;padding-left:20px}
+.lc .ex{background:#fdf1f3;border-radius:10px;padding:6px 10px;font-weight:700}
+.merk{background:#fffbea;border-radius:12px;padding:8px 10px;font-weight:800;text-align:center;font-size:19px;margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>div{background:#fff7f8;border-radius:14px;padding:8px}
+.two h4{margin:0 0 4px;font-size:19px;text-align:center}
+.two ul{padding-left:18px;font-size:15px;margin:4px 0}
+.ftab{width:100%;border-collapse:collapse}
+.ftab td{padding:4px;border-bottom:1px solid #f6eaec;vertical-align:middle;font-size:16px}
+.ftab td.pic{width:64px}
+.ftab svg{width:60px;height:auto;display:block}
+.pair{background:#fff7f8;border-radius:12px;padding:6px 10px;margin:6px 0;font-size:16px}
+.pair b{color:var(--p)}
+
+.cf{position:fixed;top:-14px;width:10px;height:14px;border-radius:2px;z-index:50;pointer-events:none;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(600deg)}}
+.wres{margin:8px 0}.wres div{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #eee}.wres span{flex:1}
+.wres button{border:none;background:#fff;border-radius:10px;padding:4px 10px;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.wres button.sure{background:#ef476f;color:#fff}
+
+.spic.wide{max-width:none}.scene{border-radius:16px}
+.story .snr{font-size:14px;font-weight:800;color:var(--o);margin-bottom:6px}
+.story h3{margin:10px 0 4px}.stext{font-size:19px;line-height:1.45;margin:4px 0 8px}
+.smus{background:#fff6e6;border-radius:12px;padding:6px 10px;font-size:16px}
+.story .say{font-size:19px;padding:8px 18px}
+.btn2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.btn2 .vidbtn{margin:0;font-size:18px;color:var(--p);box-shadow:0 4px 0 rgba(179,38,58,.18)}
+.vid small{display:block;line-height:1.25}
+#print{display:none}
+@media print{body{background:#fff}#app,.ov,.cf{display:none!important}#print{display:block;font-family:'Baloo 2',sans-serif;color:#222}
+ #print h1{font-size:22px;margin:0 0 8px;text-align:center}.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .pcell{break-inside:avoid;border:1.5px solid #ccc;border-radius:10px;padding:6px}.pcell h4{margin:4px 0 2px;font-size:14px}.pcell p{margin:0;font-size:12px;line-height:1.3}.pcell .pm{color:#b3263a;margin-top:2px}
+ .pfoot{font-size:11px;text-align:center;color:#666}.pcell svg{width:100%;height:auto}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* Neue Version automatisch laden (GitHub Pages speichert Seiten bis zu 10 Min. zwischen) */
+const BUILD='2026-12-12-1700';
+(async()=>{try{const t=await (await fetch(location.pathname,{cache:'reload'})).text();const m=t.match(/const BUILD='([^']+)'/);
+  if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],'1');location.reload();}}catch(e){}})();
+/* ---------- Helfer ---------- */
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const pickN=(a,n)=>shuffle(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const strip=s=>String(s).replace(/<[^>]*>/g,'');
+const f1=n=>Math.round(n*10)/10;
+const KEY='nussknackerabenteuer-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){S={};}
+S.w=S.w||{};S.st=S.st||{};S.err=S.err||{};S.seen=S.seen||{};
+if(S.sound===undefined)S.sound=true;if(!S.name)S.name='Musik-Profi';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- Aufgaben-Bausteine ---------- */
+const T={
+  choice:(q,opts,a,o={})=>({type:'choice',q,opts,a,...o}),
+  type:(q,line,ans,o={})=>({type:'type',q,line,ans,...o}),
+  sort:(q,cats,items,o={})=>({type:'sort',q,cats,items,...o}),
+  multi:(q,opts,o={})=>({type:'multi',q,opts,...o}),          // opts: [[text,richtig?],...]
+  order:(q,words,o={})=>({type:'order',q,words,sep:' ',...o}),
+  pick:(q,svg,a,o={})=>({type:'pick',q,svg,a,...o})
+};
+const sig=t=>(t.label||strip(t.q)+(t.line||''))+(t.items?t.items.map(i=>i[0]).join():'');
+function mk(pool,n){const out=[],seen=new Set();for(let r=0;r<4&&out.length<n;r++)for(const f of shuffle(pool)){if(out.length>=n)break;const t=f(),s=sig(t);if(!seen.has(s)){seen.add(s);out.push(t);}}return out;}
+const sentence=(s,o={})=>T.order('Baue einen ganzen Satz.',s.split(' '),{sub:'Tippe die Wörter in der richtigen Reihenfolge an.',label:'Satz: '+s,...o});
+
+/* ---------- Bildergeschichte: Zeichnungen (eigene SVGs) ---------- */
+const G_=(x,y,s,inner,flip)=>`<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})">${inner}</g>`;
+const SKIN='#f8d5b8';
+function face(cy,mood,r){r=r||10;const e=r*.35;
+  const eyes=mood==='sleep'?`<path d="M${-e-2} ${cy}q2 2 4 0M${e-2} ${cy}q2 2 4 0" stroke="#333" stroke-width="1.2" fill="none"/>`
+    :`<circle cx="${-e}" cy="${cy}" r="1.4" fill="#333"/><circle cx="${e}" cy="${cy}" r="1.4" fill="#333"/>`;
+  const m={happy:`<path d="M-3 ${cy+4.5}q3 3 6 0" stroke="#a33" stroke-width="1.3" fill="none" stroke-linecap="round"/>`,
+    sad:`<path d="M-3 ${cy+6}q3 -3 6 0" stroke="#a33" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M${e+1} ${cy+2}q-1 3 0 4q1-1 0-4" fill="#6cc4ff"/>`,
+    wow:`<ellipse cx="0" cy="${cy+5}" rx="2" ry="2.6" fill="#a33"/>`,
+    sleep:`<path d="M-2 ${cy+5}q2 1.5 4 0" stroke="#a33" stroke-width="1.2" fill="none"/>`}[mood||'happy'];
+  return eyes+m+`<circle cx="${-e-2.5}" cy="${cy+3}" r="2" fill="#f5a3a3" opacity=".6"/><circle cx="${e+2.5}" cy="${cy+3}" r="2" fill="#f5a3a3" opacity=".6"/>`;}
+function arms(pose,c,sx,sy){ // Schulter bei (±sx,sy)
+  const P={down:[[-sx-6,sy+16],[sx+6,sy+16]],up:[[-sx-9,sy-14],[sx+9,sy-14]],hold:[[-4,sy+10],[4,sy+10]],throw:[[-sx-6,sy+16],[sx+14,sy-12]],wave:[[-sx-6,sy+16],[sx+10,sy-12]]}[pose||'down'];
+  return P.map(([x,y],i)=>{const s=i?sx:-sx;return `<path d="M${s} ${sy}L${x} ${y}" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="2.6" fill="${SKIN}"/>`;}).join('');}
+function clara(x,y,s,o={}){const d=o.dress||'#e84a6f';
+  return G_(x,y,s,`<rect x="-6" y="-14" width="4" height="13" fill="#fff"/><rect x="2" y="-14" width="4" height="13" fill="#fff"/>
+  <ellipse cx="-4" cy="-1" rx="4" ry="2.2" fill="#222"/><ellipse cx="4" cy="-1" rx="4" ry="2.2" fill="#222"/>
+  ${arms(o.arms,d,6,-37)}
+  <path d="M-7 -40L7 -40L17 -12Q0 -7 -17 -12Z" fill="${d}"/><path d="M-12 -18Q0 -14 12 -18" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>
+  <path d="M-5 -40L0 -35L5 -40Z" fill="#fff"/>
+  <path d="M-11 -50Q-14 -34 -8 -30L-6 -46Z" fill="#8a5a2b"/>
+  <circle cx="0" cy="-50" r="10" fill="${SKIN}"/>
+  <path d="M-10.5 -51Q-10 -62 0 -62Q10 -62 10.5 -51Q6 -57 0 -56Q-5 -57 -10.5 -51Z" fill="#8a5a2b"/>
+  <path d="M5 -62l7 -4l0 7zM5 -62l-1 -7l-6 4z" fill="#e63950"/><circle cx="5" cy="-62" r="2" fill="#c02040"/>
+  ${face(-50,o.mood)}${o.extra||''}`,o.flip);}
+function fritz(x,y,s,o={}){return G_(x,y,s,`<rect x="-6" y="-16" width="4.5" height="15" fill="${SKIN}"/><rect x="1.5" y="-16" width="4.5" height="15" fill="${SKIN}"/>
+  <ellipse cx="-4" cy="-1" rx="4" ry="2.2" fill="#222"/><ellipse cx="4" cy="-1" rx="4" ry="2.2" fill="#222"/>
+  <rect x="-8" y="-24" width="16" height="10" rx="2" fill="#2c3e66"/>${arms(o.arms,'#3b7dd8',7,-35)}
+  <rect x="-8" y="-38" width="16" height="15" rx="3" fill="#3b7dd8"/><path d="M-4 -38L0 -34L4 -38" stroke="#fff" stroke-width="1.5" fill="none"/>
+  <circle cx="0" cy="-47" r="9" fill="${SKIN}"/>
+  <path d="M-9.5 -48Q-9 -58 0 -57Q9 -58 9.5 -48L7 -52L4 -50L1 -53L-2 -50L-5 -53L-7 -50Z" fill="#c9862f"/>
+  ${face(-47,o.mood,9)}`,o.flip);}
+function drossel(x,y,s,o={}){return G_(x,y,s,`<rect x="-7" y="-10" width="5" height="10" fill="#222"/><rect x="2" y="-10" width="5" height="10" fill="#222"/>
+  <path d="M-15 -8L-10 -62L10 -62L15 -8Z" fill="#4a3b6b"/><path d="M0 -62L0 -10" stroke="#3a2d57" stroke-width="1.5"/>
+  <circle cx="-3" cy="-48" r="1.6" fill="#e2b33c"/><circle cx="-3" cy="-38" r="1.6" fill="#e2b33c"/><circle cx="-3" cy="-28" r="1.6" fill="#e2b33c"/>
+  <path d="M10 -58L22 -44" stroke="#4a3b6b" stroke-width="6" stroke-linecap="round"/><circle cx="23" cy="-43" r="3" fill="${SKIN}"/>
+  <path d="M-10 -58L-18 -34" stroke="#4a3b6b" stroke-width="6" stroke-linecap="round"/><circle cx="-18" cy="-33" r="3" fill="${SKIN}"/>
+  <path d="M-19 -33L-23 0" stroke="#5b3a1d" stroke-width="2.5"/>
+  <circle cx="0" cy="-72" r="10" fill="${SKIN}"/>
+  <path d="M-11 -74Q-15 -66 -9 -64M11 -74Q15 -66 9 -64" stroke="#eee" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="-3.5" cy="-73" r="1.4" fill="#333"/><ellipse cx="3.8" cy="-73" rx="3" ry="2.6" fill="#222"/><path d="M-10 -77L10 -71" stroke="#222" stroke-width="1"/>
+  <path d="M-5 -67q2.5 -2 5 0q2.5 -2 5 0q-2.5 3 -5 1q-2.5 2 -5 -1z" fill="#ddd"/>
+  <rect x="-10" y="-82" width="20" height="2.5" fill="#222"/><rect x="-14" y="-82" width="28" height="3" rx="1.5" fill="#222"/><rect x="-8" y="-100" width="16" height="18" fill="#222"/><rect x="-8" y="-86" width="16" height="3" fill="#7a3fa0"/>
+  ${o.extra||''}`,o.flip);}
+function nut(x,y,s,o={}){const j=o.coat||'#d62b3a',p=o.pants||'#2f5fb3';
+  return G_(x,y,s,`<rect x="-9" y="-12" width="7" height="12" rx="1" fill="#1d1d1d"/><rect x="2" y="-12" width="7" height="12" rx="1" fill="#1d1d1d"/>
+  <rect x="-9" y="-30" width="18" height="19" fill="${p}"/><path d="M0 -30L0 -12" stroke="#1d3c7a" stroke-width="1.2"/>
+  <rect x="-13" y="-50" width="5" height="18" rx="2" fill="${j}"/><rect x="8" y="-50" width="5" height="18" rx="2" fill="${j}"/>
+  ${o.sword?`<path d="M11 -33L26 -62" stroke="#cfd6dd" stroke-width="2.4" stroke-linecap="round"/><path d="M9 -37L15 -34" stroke="#e2b33c" stroke-width="2.4"/>`:''}
+  <circle cx="-10.5" cy="-31" r="2.6" fill="${SKIN}"/><circle cx="10.5" cy="-31" r="2.6" fill="${SKIN}"/>
+  <rect x="-10" y="-51" width="20" height="21" rx="2" fill="${j}"/>
+  <rect x="-10" y="-33" width="20" height="3.5" fill="#fff"/><rect x="-2" y="-33.5" width="4" height="4.5" fill="#e2b33c"/>
+  <circle cx="0" cy="-46" r="1.4" fill="#e2b33c"/><circle cx="0" cy="-40" r="1.4" fill="#e2b33c"/>
+  <rect x="-14" y="-52" width="7" height="3.5" rx="1.5" fill="#e2b33c"/><rect x="7" y="-52" width="7" height="3.5" rx="1.5" fill="#e2b33c"/>
+  <rect x="-9" y="-68" width="18" height="18" rx="2" fill="#f3d2b0"/>
+  <path d="M-9 -57L9 -57L9 -50L-9 -50Z" fill="#f2f2f2"/><rect x="-5.5" y="-57" width="11" height="5" fill="#fff" stroke="#333" stroke-width=".8"/>
+  <path d="M-3 -57v5M0 -57v5M3 -57v5" stroke="#333" stroke-width=".6"/>
+  <path d="M-8 -59q4 -4 8 -1q4 -3 8 1q-4 1 -8 -1q-4 2 -8 1z" fill="#1d1d1d"/>
+  <circle cx="-3.8" cy="-63" r="1.6" fill="#1d1d1d"/><circle cx="3.8" cy="-63" r="1.6" fill="#1d1d1d"/><path d="M-6 -66l4 1M6 -66l-4 1" stroke="#1d1d1d" stroke-width="1"/>
+  <circle cx="-6" cy="-60.5" r="1.6" fill="#f08a8a"/><circle cx="6" cy="-60.5" r="1.6" fill="#f08a8a"/>
+  ${o.band?`<path d="M-11 -58L11 -55L11 -51L-11 -54Z" fill="#fff" stroke="#ccc" stroke-width=".6"/><path d="M9 -56l5 3l-4 1z" fill="#fff"/>`:''}
+  <rect x="-10" y="-88" width="20" height="21" rx="2" fill="#1d1d1d"/><rect x="-10" y="-72" width="20" height="3" fill="#e2b33c"/><path d="M-3 -86l3 -6l3 6z" fill="#e2b33c"/>
+  <path d="M0 -92q-2 -6 3 -9q-1 5 2 6" fill="#d62b3a"/>`,o.flip);}
+function mouse(x,y,s,o={}){const c=o.king?'#7d7f8f':'#9c9eaa';
+  return G_(x,y,s,`<path d="M10 -6Q26 -4 26 -18Q26 -28 34 -26" stroke="#c98b96" stroke-width="2" fill="none" stroke-linecap="round"/>
+  ${o.king?`<path d="M-10 -34L-16 -4L16 -4L10 -34Z" fill="#8e1b2e"/>`:''}
+  <ellipse cx="0" cy="-17" rx="11" ry="15" fill="${c}"/><ellipse cx="0" cy="-14" rx="6.5" ry="10" fill="#d6d6de"/>
+  <ellipse cx="-6" cy="-1.5" rx="5" ry="2.2" fill="#c98b96"/><ellipse cx="6" cy="-1.5" rx="5" ry="2.2" fill="#c98b96"/>
+  <circle cx="-9" cy="-44" r="7" fill="${c}"/><circle cx="9" cy="-44" r="7" fill="${c}"/><circle cx="-9" cy="-44" r="4" fill="#f0b6c0"/><circle cx="9" cy="-44" r="4" fill="#f0b6c0"/>
+  <ellipse cx="0" cy="-35" rx="9" ry="8.5" fill="${c}"/><path d="M-5 -31Q0 -24 5 -31Z" fill="${c}"/>
+  <circle cx="0" cy="-26.5" r="2" fill="#e5788a"/><path d="M-2 -27l-8 -2M-2 -26l-8 1M2 -27l8 -2M2 -26l8 1" stroke="#555" stroke-width=".6"/>
+  <circle cx="-3.5" cy="-36" r="1.6" fill="#111"/><circle cx="3.5" cy="-36" r="1.6" fill="#111"/>
+  ${o.angry||o.king?`<path d="M-6.5 -40l5 2M6.5 -40l-5 2" stroke="#111" stroke-width="1.3"/>`:''}
+  ${o.hurt?`<path d="M-5 -38l3 3m0 -3l-3 3M5 -38l-3 3m0 -3l3 3" stroke="#111" stroke-width="1.2"/>`:''}
+  ${o.king?`<path d="M-8 -42L-8 -51L-4 -46L0 -53L4 -46L8 -51L8 -42Z" fill="#f2c230" stroke="#c99a12" stroke-width=".8"/><circle cx="0" cy="-45" r="1.4" fill="#e63950"/>`:''}
+  ${o.sword?`<path d="M-10 -20L-24 -46" stroke="#cfd6dd" stroke-width="2.2" stroke-linecap="round"/><path d="M-8 -24L-14 -21" stroke="#6b4a2b" stroke-width="2.4"/><circle cx="-10" cy="-21" r="2.6" fill="${c}"/>`:''}`,o.flip);}
+function prince(x,y,s,o={}){return G_(x,y,s,`<rect x="-7" y="-14" width="5.5" height="14" fill="#1d1d1d"/><rect x="1.5" y="-14" width="5.5" height="14" fill="#1d1d1d"/>
+  <rect x="-7" y="-34" width="14" height="21" fill="#f4f1ea"/><path d="M0 -34L0 -14" stroke="#ddd" stroke-width="1"/>
+  <path d="M-12 -62L-17 -26L17 -26L12 -62Z" fill="#2a4d9b" opacity=".9"/>
+  ${arms(o.arms,'#d62b3a',9,-58)}
+  <rect x="-9" y="-62" width="18" height="29" rx="3" fill="#d62b3a"/><path d="M-9 -58L9 -40" stroke="#e2b33c" stroke-width="3"/>
+  <rect x="-9" y="-36" width="18" height="3" fill="#e2b33c"/>
+  <rect x="-13" y="-63" width="7" height="3.5" rx="1.5" fill="#e2b33c"/><rect x="6" y="-63" width="7" height="3.5" rx="1.5" fill="#e2b33c"/>
+  <circle cx="0" cy="-72" r="10" fill="${SKIN}"/>
+  <path d="M-10.5 -73Q-11 -84 0 -84Q11 -84 10.5 -73Q8 -79 2 -79Q-6 -80 -10.5 -73Z" fill="#5a3a1a"/>
+  <path d="M-7 -82L-7 -90L-3.5 -86L0 -92L3.5 -86L7 -90L7 -82Z" fill="#f2c230"/>
+  ${face(-72,o.mood)}`,o.flip);}
+function fairy(x,y,s,o={}){return G_(x,y,s,`<ellipse cx="-14" cy="-52" rx="13" ry="7" fill="#c9eaff" opacity=".75" transform="rotate(30 -14 -52)"/><ellipse cx="14" cy="-52" rx="13" ry="7" fill="#c9eaff" opacity=".75" transform="rotate(-30 14 -52)"/>
+  <path d="M-3 -30L-5 0M3 -30L7 -2" stroke="${SKIN}" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="-5" cy="0" rx="3.5" ry="1.8" fill="#f07aa8"/><ellipse cx="8" cy="-1" rx="3.5" ry="1.8" fill="#f07aa8"/>
+  <path d="M-6 -50L6 -50L4 -32L-4 -32Z" fill="#e0559a"/>
+  <ellipse cx="0" cy="-31" rx="22" ry="6" fill="#f7a8cf"/><ellipse cx="0" cy="-32" rx="18" ry="4" fill="#fbd0e5"/>
+  <path d="M-5 -48L-16 -64M5 -48L14 -64" stroke="${SKIN}" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M14 -64L20 -76" stroke="#d9a520" stroke-width="1.6"/><path d="M20 -83l2 5 5 .5-4 3 1.5 5-4.5-3-4.5 3 1.5-5-4-3 5-.5z" fill="#ffd23f"/>
+  <circle cx="0" cy="-60" r="9" fill="${SKIN}"/><path d="M-9.5 -61Q-9 -71 0 -71Q9 -71 9.5 -61Q5 -66 0 -65Q-5 -66 -9.5 -61Z" fill="#f2c94c"/><circle cx="0" cy="-72" r="5" fill="#f2c94c"/>
+  <path d="M-6 -69L-3 -73L0 -69L3 -73L6 -69" stroke="#b8e2ff" stroke-width="1.6" fill="none"/>
+  ${face(-60,o.mood,9)}`,o.flip);}
+function xtree(x,y,h,o={}){const w=h*.62;let s=`<rect x="${-h*.05}" y="${-h*.12}" width="${h*.1}" height="${h*.12}" fill="#7a4a24"/>`;
+  [[.1,.55,1],[.36,.8,.78],[.6,1,.56]].forEach(([a,b,k])=>{s+=`<path d="M${-w/2*k} ${-h*a}L0 ${-h*b}L${w/2*k} ${-h*a}Z" fill="${o.snow?'#3f7a5a':'#2e8b57'}"/>`;if(o.snow)s+=`<path d="M${-w/2*k} ${-h*a}Q0 ${-h*a-6} ${w/2*k} ${-h*a}L${w/2*k*.7} ${-h*a-3}Q0 ${-h*a-9} ${-w/2*k*.7} ${-h*a-3}Z" fill="#fff"/>`;});
+  if(!o.snow){const B=[[-.18,.2,'#e63950'],[.15,.24,'#f2c230'],[-.05,.33,'#3b7dd8'],[.2,.42,'#e63950'],[-.2,.47,'#f2c230'],[.03,.52,'#e0559a'],[-.1,.63,'#3b7dd8'],[.12,.68,'#f2c230'],[0,.78,'#e63950'],[-.24,.28,'#e0559a']];
+    s+=B.map(([bx,by,c])=>`<circle cx="${bx*h}" cy="${-by*h}" r="${h*.022+1}" fill="${c}"/>`).join('');
+    s+=`<path d="M${-w*.3} ${-h*.3}Q0 ${-h*.22} ${w*.3} ${-h*.36}M${-w*.22} ${-h*.56}Q0 ${-h*.5} ${w*.2} ${-h*.6}" stroke="#ffd23f" stroke-width="1.4" fill="none" opacity=".8"/>`;
+    s+=`<path transform="translate(0 ${-h})" d="M0 -9l2.6 6 6.4.6-4.9 4.2 1.5 6.3L0 4.8-5.6 8.1l1.5-6.3L-9-2.4l6.4-.6z" fill="#ffd23f" stroke="#e0a800" stroke-width=".8"/>`;}
+  return `<g transform="translate(${x} ${y})">${s}</g>`;}
+const gift=(x,y,w,h,c,r)=>`<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="${c}"/><rect x="${x+w/2-2}" y="${y-h}" width="4" height="${h}" fill="${r}"/><rect x="${x}" y="${y-h*.55}" width="${w}" height="3.5" fill="${r}"/><path d="M${x+w/2} ${y-h}q-7 -7 -8 0zM${x+w/2} ${y-h}q7 -7 8 0z" fill="${r}"/>`;
+const flake=(x,y,r,o=1)=>`<g transform="translate(${x} ${y})" stroke="#fff" stroke-width="${r/4}" opacity="${o}" stroke-linecap="round"><path d="M${-r} 0H${r}M${-r/2} ${-r*.87}L${r/2} ${r*.87}M${-r/2} ${r*.87}L${r/2} ${-r*.87}"/></g>`;
+const spark=(x,y,r,c='#ffd23f')=>`<path transform="translate(${x} ${y})" d="M0 ${-r}Q${r*.15} ${-r*.15} ${r} 0Q${r*.15} ${r*.15} 0 ${r}Q${-r*.15} ${r*.15} ${-r} 0Q${-r*.15} ${-r*.15} 0 ${-r}Z" fill="${c}"/>`;
+function room(night){const wall=night?'#2b2f5a':'#f6e2c2',str=night?'#343a6b':'#efd5ad',fl=night?'#4a3a46':'#b5835a';
+  return `<rect width="320" height="200" fill="${wall}"/>${[...Array(9)].map((_,i)=>`<rect x="${i*36+8}" y="0" width="14" height="160" fill="${str}"/>`).join('')}
+  <rect x="24" y="30" width="60" height="70" rx="4" fill="${night?'#0f1638':'#bfe3ff'}" stroke="#8a5a2b" stroke-width="5"/><path d="M54 30V100M24 65H84" stroke="#8a5a2b" stroke-width="3"/>
+  ${night?`<circle cx="70" cy="45" r="8" fill="#fff6c8"/><circle cx="66" cy="43" r="7" fill="#0f1638"/>${flake(38,50,3,.8)}${flake(44,86,2.5,.7)}`:`${flake(38,46,3)}${flake(70,80,3)}${flake(46,88,2)}`}
+  <rect y="160" width="320" height="40" fill="${fl}"/><path d="M0 160H320" stroke="${night?'#3a2c36':'#946640'}" stroke-width="3"/>`;}
+function clock(x,y,s,night){return G_(x,y,s,`<rect x="-14" y="-110" width="28" height="110" rx="3" fill="#7a4a24"/><path d="M-16 -110L0 -124L16 -110Z" fill="#6a3c1a"/>
+  <circle cx="0" cy="-92" r="11" fill="#fff8e6" stroke="#e2b33c" stroke-width="2"/><path d="M0 -92V-101M0 -92V-99" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+  <text x="0" y="-98" font-size="5" text-anchor="middle" font-family="sans-serif" fill="#222">12</text>
+  <rect x="-8" y="-72" width="16" height="50" rx="8" fill="${night?'#2a1a10':'#5b3416'}"/><path d="M0 -70L4 -36" stroke="#e2b33c" stroke-width="1.5"/><circle cx="4" cy="-34" r="4" fill="#e2b33c"/>`);}
+function sofa(x,y){return `<g transform="translate(${x} ${y})"><rect x="0" y="-42" width="120" height="30" rx="10" fill="#8e1b2e"/><rect x="-8" y="-30" width="136" height="24" rx="8" fill="#a8233a"/><rect x="-14" y="-40" width="16" height="34" rx="7" fill="#8e1b2e"/><rect x="118" y="-40" width="16" height="34" rx="7" fill="#8e1b2e"/><rect x="0" y="-6" width="6" height="6" fill="#5b3416"/><rect x="114" y="-6" width="6" height="6" fill="#5b3416"/></g>`;}
+function castle(x,y){return `<g transform="translate(${x} ${y})">
+  <rect x="-50" y="-70" width="100" height="70" fill="#ffd6e7"/><path d="M-50 -70h100" stroke="#fff" stroke-width="6" stroke-dasharray="8 6"/>
+  <rect x="-66" y="-100" width="26" height="100" fill="#ffb3d1"/><rect x="40" y="-100" width="26" height="100" fill="#ffb3d1"/><rect x="-14" y="-118" width="28" height="50" fill="#ffc4dc"/>
+  <path d="M-70 -100L-53 -128L-36 -100ZM36 -100L53 -128L70 -100ZM-18 -118L0 -146L18 -118Z" fill="#b57edc"/>
+  ${[-53,53,0].map((cx,i)=>`<circle cx="${cx}" cy="${[-131,-131,-149][i]}" r="4" fill="#ffd23f"/>`).join('')}
+  <path d="M-12 0V-26Q0 -40 12 -26V0Z" fill="#8a5a2b"/>
+  ${[[-60,-80],[46,-80],[-6,-104]].map(([a,b])=>`<rect x="${a}" y="${b}" width="14" height="14" rx="7" fill="#fff"/>`).join('')}
+  ${[[-50,-60,'#ff6b6b'],[-30,-60,'#6bcB77'],[30,-60,'#4d96ff'],[50,-60,'#ffd93d']].map(([a,b,c])=>`<circle cx="${a}" cy="${b}" r="5" fill="${c}"/>`).join('')}</g>`;}
+const lolli=(x,y,h,c)=>`<path d="M${x} ${y}V${y-h}" stroke="#fff" stroke-width="3"/><circle cx="${x}" cy="${y-h}" r="11" fill="${c}"/><path d="M${x-7} ${y-h}a7 7 0 1 1 7 7a4.5 4.5 0 1 1 -4.5 -4.5" stroke="#fff" stroke-width="2.2" fill="none"/>`;
+const cane=(x,y,h)=>`<path d="M${x} ${y}V${y-h}a7 7 0 0 1 14 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M${x} ${y}V${y-h}a7 7 0 0 1 14 0" stroke="#e63950" stroke-width="5" fill="none" stroke-dasharray="4 4" stroke-linecap="round"/>`;
+function flower(x,y,s,c){return G_(x,y,s,`<path d="M0 0Q-4 -14 0 -26" stroke="#3a9d5d" stroke-width="2.5" fill="none"/><path d="M0 -12q-10 -2 -12 -9q8 0 12 5z" fill="#3a9d5d"/>
+  ${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-34" rx="5" ry="8" fill="${c}" transform="rotate(${a} 0 -28)"/>`).join('')}<circle cx="0" cy="-28" r="4.5" fill="#ffd23f"/>
+  <circle cx="-1.6" cy="-29" r=".9" fill="#333"/><circle cx="1.6" cy="-29" r=".9" fill="#333"/>`);}
+function bubble(x,y,emoji){return `<circle cx="${x}" cy="${y}" r="17" fill="#fff" opacity=".85"/><text x="${x}" y="${y+7}" font-size="20" text-anchor="middle">${emoji}</text>`;}
+const SV=inner=>`<svg viewBox="0 0 320 200" class="ill scene" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+
+/* Die Szenen: Bild, Titel, Text, passende Musik */
+const STORY=[
+ {k:'fest',t:'Der Weihnachtsabend',mus:'Ouvertüre & Marsch',
+  x:'Es ist Heiligabend. Clara und ihr Bruder Fritz feiern mit ihrer Familie und vielen Gästen. Der Weihnachtsbaum funkelt. Die Kinder spielen und tanzen.',
+  svg:()=>SV(room()+xtree(235,172,140)+gift(185,172,26,20,'#3b7dd8','#ffd23f')+gift(255,172,30,24,'#e63950','#fff')+gift(214,172,18,14,'#2e8b57','#e63950')
+   +clara(105,175,1.15,{arms:'up'})+fritz(150,175,1.15,{arms:'wave'})+spark(130,40,6)+spark(160,60,4))},
+ {k:'pate',t:'Pate Drosselmeier kommt',mus:'Marsch',
+  x:'Plötzlich kommt Claras Pate, Herr Drosselmeier. Er kann wunderbare Spielsachen bauen. Clara schenkt er einen hölzernen Nussknacker. Clara ist überglücklich!',
+  svg:()=>SV(room()+xtree(275,172,110)+drossel(110,176,1.15)+nut(138,128,.42)+clara(190,176,1.15,{arms:'up',mood:'wow'})+spark(160,80,7)+spark(140,62,4)+spark(176,96,3.5))},
+ {k:'kaputt',t:'Der Nussknacker geht kaputt',mus:'',
+  x:'Fritz ist neidisch. Er reißt Clara den Nussknacker weg. Dabei zerbricht er! Clara ist traurig. Drosselmeier verbindet ihn mit einem Tuch.',
+  svg:()=>SV(room()+xtree(285,172,100)+fritz(80,176,1.15,{arms:'up',mood:'wow',flip:1})+clara(180,176,1.15,{arms:'hold',mood:'sad'})+nut(180,162,.32,{band:1})
+   +`<path d="M118 108l8 6-6 4 8 7" stroke="#e63950" stroke-width="2.5" fill="none" stroke-linecap="round"/>`+drossel(240,176,1.05,{flip:1}))},
+ {k:'nacht',t:'Um Mitternacht',mus:'',
+  x:'In der Nacht schleicht Clara zu ihrem Nussknacker. Die Uhr schlägt zwölf. Plötzlich wird der Weihnachtsbaum riesengroß – und Clara ganz klein. Alles wird lebendig!',
+  svg:()=>SV(room(1)+clock(118,170,1.25,1)+xtree(235,172,190)+clara(170,174,.62,{arms:'up',mood:'wow',dress:'#f4f1ea'})+nut(204,174,.6)
+   +spark(150,40,5,'#fff6c8')+spark(290,70,4,'#fff6c8')+spark(180,100,3,'#fff6c8')+`<text x="94" y="38" font-size="15" font-family="sans-serif" fill="#ffd23f" font-weight="bold">Bong!</text>`)},
+ {k:'kampf',t:'Der Kampf mit den Mäusen',mus:'Die Schlacht',
+  x:'Der böse Mausekönig greift mit seinem Mäuseheer an! Der Nussknacker wird lebendig. Mit den Spielzeugsoldaten kämpft er gegen die Mäuse.',
+  svg:()=>SV(room(1)+nut(40,176,.62,{coat:'#2f5fb3',pants:'#f4f1ea'})+nut(66,180,.62,{coat:'#2f5fb3',pants:'#f4f1ea'})+nut(52,192,.62,{coat:'#2f5fb3',pants:'#f4f1ea'})
+   +nut(120,184,1.2,{sword:1})+mouse(232,186,1.55,{king:1,sword:1})+mouse(286,170,.85,{angry:1,flip:1})+mouse(196,196,.7,{angry:1,flip:1})+mouse(300,196,.75,{angry:1,flip:1})
+   +spark(176,92,6,'#fff'))},
+ {k:'schuh',t:'Claras Pantoffel',mus:'Die Schlacht',
+  x:'Der Mausekönig ist stark. Da zieht Clara ihren Pantoffel aus und wirft ihn auf den Mausekönig! Er ist besiegt und die Mäuse laufen davon.',
+  svg:()=>SV(room(1)+clara(70,180,1.1,{arms:'throw',mood:'wow',dress:'#f4f1ea'})+`<path d="M118 70q30 -24 62 -4" stroke="#fff" stroke-width="2" stroke-dasharray="4 5" fill="none"/><g transform="translate(196 76) rotate(25)"><path d="M-12 0q0 -8 10 -8h12q6 0 6 6v2z" fill="#e0559a"/><path d="M-12 0h28" stroke="#fff" stroke-width="2"/></g>`
+   +mouse(220,186,1.45,{king:1,hurt:1})+`<text x="226" y="80" font-size="18">💫</text>`+mouse(300,190,.65,{flip:0})+mouse(275,196,.55,{})+nut(140,186,.95))},
+ {k:'prinz',t:'Der Nussknacker wird ein Prinz',mus:'',
+  x:'Plötzlich verwandelt sich der Nussknacker in einen jungen Prinzen! Er dankt Clara für ihre Hilfe. Zusammen gehen sie auf eine wundersame Reise.',
+  svg:()=>SV(room(1)+`<circle cx="160" cy="110" r="70" fill="#fff6c8" opacity=".25"/>`+prince(140,182,1.3,{arms:'wave'})+clara(196,182,1.1,{arms:'up',dress:'#f4f1ea'})
+   +[[110,50,6],[200,46,5],[240,90,4],[90,100,4],[170,30,3.5],[230,140,3]].map(a=>spark(...a,'#fff6c8')).join(''))},
+ {k:'schnee',t:'Im Schneeflockenwald',mus:'Schneeflockenwalzer',
+  x:'Die Reise führt durch einen verschneiten Winterwald. Die Schneeflocken tanzen einen Walzer um Clara und den Prinzen herum.',
+  svg:()=>SV(`<rect width="320" height="200" fill="#9fc8ea"/><rect y="150" width="320" height="50" fill="#f4f8fc"/><path d="M0 150Q80 138 160 150T320 148V160H0Z" fill="#fff"/>`
+   +xtree(40,158,90,{snow:1})+xtree(280,160,100,{snow:1})+xtree(240,150,60,{snow:1})+xtree(86,150,55,{snow:1})+prince(140,178,.95)+clara(178,178,.85,{arms:'up',dress:'#f4f1ea'})
+   +[[30,20,4],[80,40,3],[130,25,5],[190,40,3.5],[250,20,4],[300,48,3],[60,90,3],[220,80,4],[110,110,3],[300,110,3.5],[160,70,3]].map(a=>flake(...a)).join(''))},
+ {k:'zucker',t:'Im Reich der Süßigkeiten',mus:'Tanz der Zuckerfee',
+  x:'Sie kommen ins Zauberreich der Süßigkeiten. Dort leben Bonbons, Zuckerstangen und Lebkuchen. Die Zuckerfee begrüßt die beiden.',
+  svg:()=>SV(`<rect width="320" height="200" fill="#ffe3ef"/><rect y="160" width="320" height="40" fill="#f7c6dc"/>`+castle(226,162)+lolli(140,162,58,'#4d96ff')+lolli(310,166,50,'#6bcb77')+cane(118,162,40)
+   +prince(46,182,.9)+clara(78,182,.8,{arms:'wave'})+fairy(176,184,1.15)+spark(150,40,5,'#fff')+spark(60,50,4,'#fff')+spark(200,24,3,'#fff'))},
+ {k:'taenze',t:'Das große Fest der Tänze',mus:'Spanischer, Arabischer, Chinesischer und Russischer Tanz, Blumenwalzer',
+  x:'Für Clara gibt es ein großes Fest. Schokolade, Kaffee und Tee tanzen. Zuckerstangen springen und die Blumen tanzen einen Walzer. Zum Schluss tanzt die Zuckerfee mit dem Prinzen.',
+  svg:()=>SV(`<rect width="320" height="200" fill="#ffe3ef"/><rect y="150" width="320" height="50" fill="#f7c6dc"/><path d="M0 0h320v18q-20 14 -40 0q-20 14 -40 0q-20 14 -40 0q-20 14 -40 0q-20 14 -40 0q-20 14 -40 0q-20 14 -40 0q-20 14 -40 0z" fill="#e63950"/>`
+   +bubble(48,62,'🍫')+bubble(100,46,'☕')+bubble(152,62,'🍵')+bubble(204,46,'🍬')+cane(240,150,40)+cane(262,152,34)
+   +flower(30,186,1.1,'#ff8fb1')+flower(64,180,1,'#ffd23f')+flower(98,188,1.1,'#b57edc')+fairy(170,182,1.05)+prince(218,180,.95,{arms:'up'})+flower(290,186,1.1,'#ff6b6b'))},
+ {k:'traum',t:'War alles nur ein Traum?',mus:'Schluss',
+  x:'Am Morgen wacht Clara unter dem Weihnachtsbaum auf. Ihren Nussknacker hält sie fest im Arm. War alles nur ein Traum? Clara lächelt.',
+  svg:()=>SV(room()+xtree(270,172,120)+sofa(50,176)+clara(112,160,1.05,{arms:'hold',mood:'sleep'})+nut(112,150,.3)
+   +`<circle cx="66" cy="44" r="10" fill="#ffd23f"/><text x="140" y="80" font-size="14" font-family="sans-serif" fill="#8a7bb0" font-weight="bold">z z z</text>`)}
+];
+
+/* ---------- Bildergeschichte ansehen (mit Vorlesen und Drucken) ---------- */
+function openStory(){closeOv();let i=0;const n=STORY.length;const d=document.createElement('div');d.className='ov';d.id='ov';
+  d.innerHTML=`<div class="ohead"><span>📖 Bildergeschichte</span><button class="back" id="opr" aria-label="Drucken">🖨️</button><button class="back" id="ox">✕</button></div><div class="obody" id="ob"></div><div class="sdots" id="sd"></div><div class="bar sbar"><button class="next light" id="oprev">←</button><button class="next" id="ogo"></button></div>`;
+  document.body.appendChild(d);
+  const paint=()=>{const s=STORY[i],ob=$('#ob');
+    ob.innerHTML=`<div class="sl story"><div class="snr">Bild ${i+1} von ${n}</div><div class="spic wide">${s.svg()}</div><h3>${s.t}</h3><p class="stext">${s.x}</p>${s.mus?`<div class="smus">🎵 Musik: <b>${s.mus}</b></div>`:''}${hasTTS()?'<button class="say" id="rd">🔊 Vorlesen</button>':''}</div>`;
+    ob.scrollTop=0;$('#sd').innerHTML=STORY.map((_,j)=>`<span class="${j===i?'on':''}"></span>`).join('');
+    $('#oprev').style.visibility=i?'visible':'hidden';$('#ogo').textContent=i===n-1?'Fertig ✔':'Weiter →';
+    const r=$('#rd');if(r)r.onclick=()=>speak(s.t+'. '+s.x);};
+  const stop=()=>{try{speechSynthesis.cancel();}catch(e){}};
+  $('#ogo').onclick=()=>{stop();if(i<n-1){i++;paint();}else closeOv();};
+  $('#oprev').onclick=()=>{stop();if(i>0){i--;paint();}};
+  $('#ox').onclick=()=>{stop();closeOv();};$('#opr').onclick=printStory;
+  let sx=null;const ob=$('#ob');ob.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+  ob.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(dx<-60&&i<n-1){stop();i++;paint();}else if(dx>60&&i>0){stop();i--;paint();}},{passive:true});
+  paint();}
+function printStory(){let p=$('#print');if(!p){p=document.createElement('div');p.id='print';document.body.appendChild(p);}
+  p.innerHTML=`<h1>Der Nussknacker – Bildergeschichte</h1><div class="pgrid">${STORY.map((s,i)=>`<div class="pcell">${s.svg()}<h4>${i+1}. ${s.t}</h4><p>${s.x}</p>${s.mus?`<p class="pm">🎵 ${s.mus}</p>`:''}</div>`).join('')}</div><p class="pfoot">Ballett von Pjotr Iljitsch Tschaikowsky (1892) nach dem Märchen „Nussknacker und Mausekönig“ von E.T.A. Hoffmann</p>`;
+  setTimeout(()=>window.print(),50);}
+
+/* ---------- Musik anhören ---------- */
+const MUSIK=[
+ ['🥁','Marsch','Tschaikowsky Nussknacker Marsch','Gleichmäßige Schritte wie bei Soldaten. Trompeten und Hörner. Fröhlich!'],
+ ['✨','Tanz der Zuckerfee','Tschaikowsky Tanz der Zuckerfee','Hör auf die Celesta – sie klingt wie kleine Glöckchen.'],
+ ['❄️','Schneeflockenwalzer','Tschaikowsky Nussknacker Schneeflockenwalzer','Ein Walzer: eins-zwei-drei, eins-zwei-drei. Ein Chor singt ohne Worte.'],
+ ['🌸','Blumenwalzer','Tschaikowsky Blumenwalzer','Am Anfang spielt die Harfe. Dann schwingt das ganze Orchester.'],
+ ['🇷🇺','Russischer Tanz (Trepak)','Tschaikowsky Nussknacker Trepak Russischer Tanz','Schnell und wild! Zum Schluss wird es immer schneller.'],
+ ['☕','Arabischer Tanz (Kaffee)','Tschaikowsky Nussknacker Arabischer Tanz','Langsam und geheimnisvoll.'],
+ ['🍵','Chinesischer Tanz (Tee)','Tschaikowsky Nussknacker Chinesischer Tanz','Kurz und hüpfend. Hör die hohen Flöten!'],
+ ['🎬','Das ganze Ballett','Nussknacker Ballett Tschaikowsky ganze Aufführung','Das ganze Stück zum Anschauen – mit Tänzern auf der Bühne.']];
+function openMusic(){closeOv();const d=document.createElement('div');d.className='ov';d.id='ov';
+  d.innerHTML=`<div class="ohead"><span>🎧 Musik anhören</span><button class="back" id="ox">✕</button></div><div class="obody">
+   <div class="tip" style="margin:0 4px 10px">Tippe ein Stück an. Es öffnet sich die Suche bei YouTube. Hör jedes Stück am besten zweimal – wie auf deinem Arbeitsblatt!</div>
+   ${MUSIK.map(([ic,t,q,h])=>`<a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener"><span style="font-size:26px">${ic}</span><span><b>${t}</b><br><small style="font-weight:500;color:var(--mut)">${h}</small></span></a>`).join('')}</div>`;
+  document.body.appendChild(d);$('#ox').onclick=closeOv;}
+
+/* ---------- Aufgaben ---------- */
+const others=(a,n,pool)=>[a,...pickN(pool.filter(x=>x!==a),n)];
+const RFtask=(list,n,label)=>T.sort('Richtig oder falsch?',['richtig','falsch'],pickN(list,n),{hint:'Lies jeden Satz ganz genau.',label});
+
+/* Welt 1: Tschaikowsky – sein Leben */
+const RF1=[['Tschaikowsky kam aus Russland.',0],['Tschaikowsky war ein Maler.',1],['Schon als Junge liebte er Klänge und Melodien.',0],['Seine Eltern wollten nicht, dass er Musik macht.',1],
+ ['In der Musikschule lernte er Noten und Harmonien.',0],['Er arbeitete als Musikkritiker und Lehrer.',0],['Er hatte drei Kinder.',1],['Er reiste viel durch Europa.',0],
+ ['Er wurde 53 Jahre alt.',0],['Seine Musik hört heute niemand mehr.',1],['Manchmal fühlte er sich einsam.',0],['Er hatte nie Zweifel an seiner Arbeit.',1]];
+const LEBEN=['🎶 Junge liebt Klänge','🏫 Musikschule','📝 Musikkritiker und Lehrer','🩰 Berühmte Ballette','🧳 Reisen durch Europa','🕯️ Stirbt mit 53 Jahren'];
+const ordSeq=(arr,n,q,label)=>{const st=Math.floor(Math.random()*(arr.length-n+1));return T.order(q,arr.slice(st,st+n),{sep:' → ',sub:'Tippe die Kärtchen in der richtigen Reihenfolge an.',hint:'Was kommt zuerst? Tippe oben auf ein Kärtchen, um es zurückzulegen.',label});};
+const P1=[
+ ()=>T.type('Fülle die Lücke aus.','Tschaikowsky wuchs in … auf.',['Russland'],{hint:'Ein sehr großes Land im Osten. Es schreibt sich mit Doppel-s.',label:'Land: Russland'}),
+ ()=>T.choice('Wo wuchs Tschaikowsky auf?',['in Russland','in Deutschland','in Italien','in Frankreich'],0,{hint:'Die Hauptstadt dieses Landes ist Moskau.'}),
+ ()=>T.choice('Was faszinierte Tschaikowsky schon als kleiner Junge?',['Klänge und Melodien','Autos und Züge','Fußball','Bilder malen'],0,{hint:'Er wurde später ein berühmter Musiker.'}),
+ ()=>T.choice('Auf welche Schule schickten ihn seine Eltern?',['auf eine Musikschule','auf eine Kochschule','auf eine Malschule','auf eine Ballettschule'],0,{hint:'Dort lernte er Noten und Harmonien.'}),
+ ()=>T.multi('Was lernte er in der Musikschule? Wähle alle 3 aus.',shuffle([['Noten',1],['Harmonien',1],['Komponieren',1],['Kochen',0],['Reiten',0],['Malen',0]]),{hint:'Alles hat mit Musik zu tun.',label:'Musikschule: Noten, Harmonien, Komponieren'}),
+ ()=>T.choice('Als was arbeitete er nach seiner Ausbildung?',['als Musikkritiker und Lehrer','als Bäcker und Koch','als Arzt','als Bauer'],0,{hint:'Er schrieb über Musik und unterrichtete Schüler.'}),
+ ()=>T.choice('Was ist ein Komponist?',['Jemand, der Musik erfindet und aufschreibt','Jemand, der Instrumente repariert','Jemand, der Eintrittskarten verkauft'],0,{expl:'Tschaikowsky war Komponist. Sein Herz lag im Komponieren.'}),
+ ()=>T.choice('Was ist ein Musikkritiker?',['Jemand, der schreibt, wie gut Musik ist','Jemand, der Klaviere baut','Jemand, der im Orchester Trommel spielt'],0,{hint:'Kritik heißt: man sagt seine Meinung.'}),
+ ()=>T.choice('Tschaikowsky wurde 1840 geboren und starb 1893. Wie alt wurde er?',['53 Jahre','43 Jahre','63 Jahre','35 Jahre'],0,{hint:'Rechne: 1893 − 1840',expl:'1893 − 1840 = 53. Er wurde 53 Jahre alt.'}),
+ ()=>T.type('Wie alt wurde Tschaikowsky? Schreib die Zahl.','Er wurde … Jahre alt.',['53'],{hint:'1893 − 1840 = ?',label:'Alter: 53'}),
+ ()=>T.choice('In welchem Jahr wurde Tschaikowsky geboren?',['1840','1940','1740','2000'],0,{hint:'Das ist fast 200 Jahre her.'}),
+ ()=>T.choice('In welcher großen Stadt in Russland lebte er lange?',['St. Petersburg','Berlin','Paris','Wien'],0,{hint:'Die Stadt heißt nach einem Heiligen: Sankt …'}),
+ ()=>T.choice('Hatte Tschaikowsky Kinder?',['Nein, er hatte keine Kinder.','Ja, er hatte zwei Kinder.'],0,{keep:1}),
+ ()=>T.choice('Was trieb ihn trotz Zweifeln immer wieder an?',['seine Leidenschaft für die Musik','das viele Geld','seine Katze'],0,{hint:'Leidenschaft heißt: Man liebt etwas ganz doll.'}),
+ ()=>T.choice('Warum reiste Tschaikowsky viel?',['Er fand auf Reisen Ideen für seine Musik.','Er war Pilot.','Er musste Briefe austragen.'],0,{hint:'Er wollte neue Orte und die Musik anderer Länder kennenlernen.',expl:'Er liebte es, neue Orte und die Vielfalt der Musik kennenzulernen.'}),
+ ()=>RFtask(RF1,4,'Richtig oder falsch: Leben'),
+ ()=>ordSeq(LEBEN,4,'Bring sein Leben in die richtige Reihenfolge.','Lebensweg ordnen'),
+ ()=>sentence('Tschaikowsky war ein Komponist aus Russland.'),
+ ()=>sentence('Seine Musik lebt bis heute weiter.')
+];
+const gen1=()=>mk(P1,9);
+
+/* Welt 2: Seine Musik & Werke */
+const WERK=[['Schwanensee',0],['Dornröschen',0],['Der Nussknacker',0],['Die Zauberflöte',1],['Hänsel und Gretel',1],['Die vier Jahreszeiten',1]];
+const ART=[['Ballett','Musik und Tanz erzählen eine Geschichte – ohne Worte.'],['Oper','Auf der Bühne wird die Geschichte gesungen.'],['Sinfonie','Ein großes Musikstück für ein ganzes Orchester.'],['Klavierkonzert','Ein Klavier spielt zusammen mit dem Orchester.']];
+const RF2=[['Ein Ballett erzählt eine Geschichte mit Tanz und Musik.',0],['In einem Ballett wird viel gesprochen.',1],['Der Nussknacker ist ein Ballett.',0],['Schwanensee ist ein Ballett von Tschaikowsky.',0],
+ ['Der Nussknacker wird oft in der Weihnachtszeit gespielt.',0],['Der Nussknacker wird nur im Sommer gespielt.',1],['Die Geschichte vom Nussknacker hat ein deutscher Dichter erfunden.',0],['Tschaikowsky schrieb nur ein einziges Musikstück.',1]];
+const P2=[
+ ()=>T.multi('Welche Ballette sind von Tschaikowsky? Wähle alle 3 aus.',shuffle(WERK),{hint:'Eines davon ist unser Nussknacker. Bei einem anderen tanzen Schwäne.',label:'Ballette: Schwanensee, Dornröschen, Nussknacker'}),
+ ()=>T.multi('Was schrieb Tschaikowsky? Wähle alle 4 aus.',shuffle([['Ballette',1],['Opern',1],['Sinfonien',1],['Klavierkonzerte',1],['Comics',0],['Kochbücher',0]]),{hint:'Alles hat mit Musik zu tun.',label:'Werkarten'}),
+ ()=>{const i=Math.floor(Math.random()*ART.length);return T.choice(ART[i][1]+' Wie heißt das?',ART.map(a=>a[0]),i,{hint:'Ballett = Tanz, Oper = Gesang, Sinfonie = Orchester, Klavierkonzert = Klavier + Orchester.',label:'Werkart: '+ART[i][0]});},
+ ()=>{const i=Math.floor(Math.random()*ART.length);return T.choice('Was ist '+(i===1||i===2?'eine ':'ein ')+ART[i][0]+'?',ART.map(a=>a[1]),i,{label:'Werkart erklären: '+ART[i][0]});},
+ ()=>T.choice('Wie erzählt ein Ballett seine Geschichte?',['mit Musik und Tanz – ohne Worte','mit vielen Gesprächen','nur mit Bildern'],0,{hint:'Die Tänzer sprechen nicht.'}),
+ ()=>T.choice('Was ist die „Nussknacker-Suite“?',['die schönsten Stücke aus dem Ballett zusammen','ein Hotelzimmer','ein neues Spielzeug'],0,{hint:'Tschaikowsky hat Lieblingsstücke aus dem Ballett ausgesucht.',expl:'In einer Suite sind die schönsten Stücke hintereinander, auch ohne Tänzer.'}),
+ ()=>T.choice('Zu welcher Zeit im Jahr sieht man den Nussknacker besonders oft?',['in der Weihnachtszeit','an Ostern','in den Sommerferien','an Halloween'],0,{hint:'Die Geschichte spielt an Heiligabend.'}),
+ ()=>T.choice('Wann wurde der Nussknacker zum ersten Mal aufgeführt?',['1892','1992','1792'],0,{hint:'Kurz vor Tschaikowskys Tod (1893).'}),
+ ()=>T.choice('Wer hat das Märchen vom Nussknacker zuerst geschrieben?',['E.T.A. Hoffmann, ein deutscher Dichter','die Brüder Grimm','Tschaikowskys Mutter'],0,{hint:'Das Märchen heißt „Nussknacker und Mausekönig“.',expl:'Tschaikowsky hat zu diesem deutschen Märchen die Musik geschrieben.'}),
+ ()=>T.choice('Welches Ballett ist auch von Tschaikowsky?',['Schwanensee','Die Zauberflöte','Hänsel und Gretel'],0,{hint:'Dort tanzen Schwäne.'}),
+ ()=>T.choice('Wie wurde der Nussknacker berühmt?',['Er verzauberte die Zuhörer und wurde ein Klassiker zur Weihnachtszeit.','Niemand wollte ihn sehen.','Er lief im Fernsehen.'],0,{hint:'Klassiker heißt: Viele Menschen kennen und lieben es seit langer Zeit.'}),
+ ()=>T.choice('Welches Instrument spielt bei einem Klavierkonzert die Hauptrolle?',['das Klavier','die Gitarre','die Trommel'],0,{}),
+ ()=>RFtask(RF2,4,'Richtig oder falsch: Musik & Werke'),
+ ()=>sentence('Der Nussknacker ist ein Ballett.'),
+ ()=>sentence('Im Ballett erzählen Tänzer eine Geschichte.')
+];
+const gen2=()=>mk(P2,9);
+
+/* Welt 3: Die Geschichte */
+const SL=['🎄 Weihnachtsfest','🎁 Das Geschenk','💔 Kaputt','🕛 Mitternacht','⚔️ Kampf','🥿 Pantoffel','🤴 Prinz','❄️ Schneewald','🍬 Süßigkeiten-Reich','💃 Fest der Tänze','😴 Aufwachen'];
+const WHO=[['Wer schenkt Clara den Nussknacker?','Pate Drosselmeier'],['Wer macht den Nussknacker kaputt?','Fritz'],['Wie heißt Claras Bruder?','Fritz'],['Wer greift mit seinem Heer an?','der Mausekönig'],
+ ['In wen verwandelt sich der Nussknacker?','ein Prinz'],['Wer begrüßt Clara im Reich der Süßigkeiten?','die Zuckerfee'],['Wer kämpft an der Seite des Nussknackers?','die Spielzeugsoldaten'],['Wer verbindet den kaputten Nussknacker?','Pate Drosselmeier']];
+const WHOALL=['Pate Drosselmeier','Fritz','der Mausekönig','ein Prinz','die Zuckerfee','die Spielzeugsoldaten','Clara'];
+const FF=[['der Mausekönig',1],['die Mäuse',1],['die Spielzeugsoldaten',0],['Clara',0],['die Zuckerfee',0],['Pate Drosselmeier',0]];
+const RF3=[['Die Geschichte spielt an Heiligabend.',0],['Clara bekommt einen Teddybär geschenkt.',1],['Fritz macht den Nussknacker kaputt.',0],['Um Mitternacht wird alles lebendig.',0],
+ ['Der Weihnachtsbaum wird ganz klein.',1],['Clara wirft ihren Pantoffel auf den Mausekönig.',0],['Der Nussknacker verwandelt sich in einen Hund.',1],['Clara und der Prinz reisen durch einen Schneewald.',0],
+ ['Im Reich der Süßigkeiten begrüßt sie die Zuckerfee.',0],['Am Ende wacht Clara unter dem Weihnachtsbaum auf.',0]];
+const P3=[
+ ()=>ordSeq(SL,4,'Was passiert zuerst? Bring die Bilder in die richtige Reihenfolge.','Geschichte ordnen (4)'),
+ ()=>ordSeq(SL,5,'Bring die Geschichte in die richtige Reihenfolge.','Geschichte ordnen (5)'),
+ ()=>{const i=Math.floor(Math.random()*STORY.length);return T.choice('Was passiert auf diesem Bild?',others(STORY[i].t,3,STORY.map(s=>s.t)),0,{img:STORY[i].svg(),label:'Bild erkennen: '+STORY[i].t,hint:'Schau genau: Wer ist auf dem Bild? Ist es Tag oder Nacht?'});},
+ ()=>{const i=Math.floor(Math.random()*STORY.length);return T.choice('Was passiert auf diesem Bild?',others(STORY[i].t,3,STORY.map(s=>s.t)),0,{img:STORY[i].svg(),label:'Bild erkennen: '+STORY[i].t,hint:'Schau genau: Wer ist auf dem Bild? Ist es Tag oder Nacht?'});},
+ ()=>{const i=Math.floor(Math.random()*(SL.length-1));return T.choice('Was passiert als Nächstes?',others(SL[i+1],3,SL.filter((_,j)=>j!==i)),0,{sub:'Gerade eben: '+SL[i],img:STORY[i].svg(),label:'Was kommt danach: '+SL[i+1],hint:'Denk an die Bildergeschichte.'});},
+ ()=>{const w=pick(WHO);return T.choice(w[0],others(w[1],3,WHOALL.filter(x=>x!==w[1])),0,{label:'Figur: '+w[0]});},
+ ()=>{const w=pick(WHO);return T.choice(w[0],others(w[1],3,WHOALL.filter(x=>x!==w[1])),0,{label:'Figur: '+w[0]});},
+ ()=>T.type('Wie heißt das Mädchen in der Geschichte?','Das Mädchen heißt …',['Clara','Klara'],{hint:'Sie beginnt mit C (oder K).',label:'Name: Clara'}),
+ ()=>T.choice('Womit besiegt Clara den Mausekönig?',['mit ihrem Pantoffel','mit einem Kissen','mit einer Nuss','mit einem Stein'],0,{hint:'Das ist ein Hausschuh.'}),
+ ()=>T.choice('Was passiert um Mitternacht?',['Alles wird lebendig und der Baum wird riesig.','Clara geht zur Schule.','Die Sonne geht auf.'],0,{hint:'Die Uhr schlägt zwölf …'}),
+ ()=>T.choice('Wie sieht der Mausekönig aus?',['Er ist eine große Maus mit Krone.','Er ist ein Hund mit Hut.','Er ist ein Mann mit Bart.'],0,{}),
+ ()=>T.choice('Wohin reisen Clara und der Prinz?',['ins Reich der Süßigkeiten','auf den Mond','zum Bäcker'],0,{hint:'Dort gibt es Bonbons und Zuckerstangen.'}),
+ ()=>T.choice('Wie endet die Geschichte?',['Clara wacht unter dem Weihnachtsbaum auf. War alles ein Traum?','Die Mäuse gewinnen.','Fritz bekommt den Nussknacker.'],0,{}),
+ ()=>T.sort('Freund oder Feind des Nussknackers?',['Freund','Feind'],shuffle(pickN(FF,5)),{hint:'Wer kämpft gegen den Nussknacker?',label:'Freund oder Feind'}),
+ ()=>RFtask(RF3,4,'Richtig oder falsch: Geschichte'),
+ ()=>sentence('Clara wirft ihren Pantoffel.'),
+ ()=>sentence('Der Nussknacker wird ein Prinz.')
+];
+const gen3=()=>mk(P3,9);
+
+/* Welt 4: Musik hören */
+const STIMM=[['Marsch',0],['Arabischer Tanz',1],['Tanz der Zuckerfee',2],['Russischer Tanz',3]];
+const P4=[
+ ()=>T.choice('Welche Schritte passen zu einem Marsch?',['gleichmäßige Schritte','ungleichmäßige Schritte'],0,{keep:1,hint:'Soldaten gehen im Gleichschritt: links, rechts, links, rechts.'}),
+ ()=>T.choice('Woran merkst du, dass Soldaten marschieren?',['Die Musik hat einen gleichmäßigen Takt – wie Schritte: links, rechts.','Die Musik ist ganz leise und schläfrig.','Man hört Vögel zwitschern.'],0,{hint:'Stell dir vor, du gehst zur Musik.'}),
+ ()=>T.multi('Was hörst du beim Marsch? Wähle alle 3 aus.',shuffle([['einen gleichmäßigen Takt',1],['Trompeten und Hörner',1],['eine fröhliche Stimmung',1],['ein Schlaflied',0],['Regengeräusche',0],['eine traurige Stimmung',0]]),{hint:'Der Marsch klingt munter und festlich.',label:'Was hört man beim Marsch'}),
+ ()=>T.choice('Welches besondere Instrument spielt beim Tanz der Zuckerfee?',['die Celesta','die Trommel','die E-Gitarre','die Tuba'],0,{hint:'Sie sieht aus wie ein kleines Klavier und klingt wie Glöckchen.',expl:'Tschaikowsky entdeckte die Celesta in Paris. Er brachte sie heimlich nach Russland.'}),
+ ()=>T.choice('Wie klingt die Celesta?',['wie kleine Glöckchen','wie ein Donner','wie ein Hund'],0,{hint:'Zart und glitzernd – wie Zucker.'}),
+ ()=>T.choice('Ein Walzer hat einen Dreier-Takt. Wie zählt man?',['eins – zwei – drei, eins – zwei – drei','eins – zwei, eins – zwei','eins – zwei – drei – vier'],0,{hint:'Drei-er-Takt.'}),
+ ()=>T.choice('Welche Musik spielt im Schneeflockenwald?',['ein Walzer','ein Marsch','ein Rap'],0,{hint:'Die Schneeflocken drehen sich im Dreier-Takt.'}),
+ ()=>T.choice('Wie klingt der Russische Tanz (Trepak)?',['schnell und wild','langsam und traurig','ganz leise'],0,{hint:'Die Tänzer springen hoch in die Luft.'}),
+ ()=>T.choice('Wie klingt der Arabische Tanz (Kaffee)?',['langsam und geheimnisvoll','schnell und laut','wie ein Marsch'],0,{}),
+ ()=>T.choice('Welche Musik passt zum Kampf mit den Mäusen?',['laut, schnell und aufgeregt','leise, langsam und zart','ruhig wie ein Schlaflied'],0,{hint:'Beim Kampf ist es spannend und gefährlich.'}),
+ ()=>T.choice('Welche Musik passt zur Zuckerfee?',['leise, zart und glitzernd','laut und wild','dunkel und gruselig'],0,{hint:'Die Zuckerfee ist fein und zauberhaft.'}),
+ ()=>T.choice('Welches Instrument spielt am Anfang vom Blumenwalzer?',['die Harfe','die Trompete','das Schlagzeug'],0,{hint:'Sie hat viele Saiten und man zupft sie.'}),
+ ()=>T.choice('Was möchte Tschaikowsky mit seiner Musik erzählen?',['Die Geschichte und die Gefühle der Figuren – ohne Worte','Die Nachrichten von heute','Ein Kochrezept'],0,{hint:'Im Ballett spricht niemand. Die Musik erzählt.'}),
+ ()=>T.sort('Welche Stimmung passt?',['fröhlich','geheimnisvoll','zart','wild'],shuffle(STIMM),{wrap:1,hint:'Marsch: munter. Arabischer Tanz: langsam und rätselhaft. Zuckerfee: Glöckchen. Russischer Tanz: schnell.',label:'Stimmung zuordnen'}),
+ ()=>T.choice('Wie oft sollst du ein Stück auf dem Arbeitsblatt hören?',['zweimal','gar nicht','zehnmal'],0,{keep:1}),
+ ()=>sentence('Die Soldaten marschieren im Takt.')
+];
+const gen4=()=>mk(P4,9);
+
+/* Welt 5: Lernwörter – mit Bens Fehlern vom Arbeitsblatt */
+const LW=[ // Wort, Erklärsatz, weitere richtige Schreibweisen, Fehlschreibungen
+ ['Russland','Tschaikowsky wuchs in diesem Land auf:',[],['Rusland','Russlant','Ruslant']],
+ ['wuchs','„Er … in Russland auf.“ (von „aufwachsen“)',[],['wugs','wuks','wux']],
+ ['arbeitete','„Er … als Musikkritiker.“ (von „arbeiten“)',[],['abeitete','arbeitette','arbeitede']],
+ ['Ballette','Mehrzahl von „das Ballett“: die',[],['Balette','Ballete','Baletten']],
+ ['Ballett','Tanz und Musik erzählen eine Geschichte ohne Worte. Das ist ein',[],['Balett','Ballet','Balet']],
+ ['Opern','Musikstücke, in denen gesungen wird (Mehrzahl):',[],['Oppern','Opan','Opärn']],
+ ['Sinfonien','Große Musikstücke für ein ganzes Orchester (Mehrzahl):',['Symphonien'],['Simpohnien','Sinfonihen','Simfonien']],
+ ['Klavierkonzerte','Klavier und Orchester spielen zusammen (Mehrzahl):',[],['Klawierkonzerte','Klavirkonzerte','Klavierkonzärte']],
+ ['Nussknacker','Damit knackt man Nüsse:',[],['Nusknaker','Nusknatker','Nussknaker']],
+ ['Suite','Die schönsten Stücke aus dem Ballett: die Nussknacker-…',[],['Swiet','Suiete','Sweet']],
+ ['Mausekönig','Der böse König der Mäuse heißt',['Mäusekönig'],['Meusekönig','Mauskönig','Mausekönich']],
+ ['Jahre','„Er wurde 53 … alt.“',[],['Jare','Jahrre','Jaare']],
+ ['Komponist','Jemand, der Musik erfindet, ist ein',[],['Komponisst','Kompunist','Konponist']],
+ ['Musikschule','Hier lernte Tschaikowsky Noten und Harmonien:',[],['Musickschule','Musikschuhle','Musikschulle']],
+ ['Musikkritiker','Er schreibt, ob ihm Musik gefällt. Er ist',[],['Musikritiker','Musickkritiker','Musikkritika']],
+ ['Melodien','Schon als Junge liebte er Klänge und',[],['Melodihen','Melodin','Melodiehn']],
+ ['Weihnachtszeit','Der Nussknacker ist ein Klassiker in der',[],['Weinachtszeit','Weihnachtszait','Weihnachtsseit']],
+ ['Clara','So heißt das Mädchen im Nussknacker:',['Klara'],['Klahra','Clahra','Klarra']],
+ ['Pantoffel','Damit wirft Clara nach dem Mausekönig:',[],['Pantofel','Pandoffel','Pantoffl']],
+ ['Zuckerfee','Sie wohnt im Reich der Süßigkeiten:',[],['Zukerfee','Zuckerfe','Zuckafee']]
+].map(w=>[w[0],w[1],w[2],w[3].filter(x=>x!==w[0])]);
+const hasTTS=()=>{try{return 'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';}catch(e){return false;}};
+const BEN=new Set(['Russland','wuchs','arbeitete','Ballette','Sinfonien','Klavierkonzerte','Nussknacker','Suite','Mausekönig','Jahre']);
+function lwTask(w,mode){
+  const tip=w[0]==='Suite'?'Man spricht „Swiet“, aber man schreibt es französisch.':w[0]==='wuchs'?'wachsen → er wuchs (mit chs).':'Es beginnt mit „'+w[0].slice(0,2)+'“.';
+  if(mode==='hear'&&hasTTS())return T.type('Hör genau zu und schreib das Wort.','',[w[0],...w[2]],{say:w[0],hint:'Tipp: '+w[1]+' … '+(w[0]==='Suite'?tip:''),label:'Lernwort: '+w[0]});
+  if(mode==='pick'&&w[3].length>=2)return T.choice('Welches Wort ist richtig geschrieben?',[w[0],...pickN(w[3],2)],0,{sub:w[1]+' …',hint:'Sprich das Wort langsam in Silben.',label:'Lernwort: '+w[0]});
+  return T.type('Schreib das Lernwort.',w[1],[w[0],...w[2]],{hint:tip,label:'Lernwort: '+w[0]});
+}
+// Bens Fehlerwörter kommen immer dran
+const gen5=()=>{const a=pickN(LW.filter(w=>BEN.has(w[0])),6),b=pickN(LW.filter(w=>!BEN.has(w[0])),4);return shuffle([...a,...b]).map((w,i)=>lwTask(w,['pick','type','hear','type','pick'][i%5]));};
+
+const WORLDS=[
+ {id:'leben',ic:'🎼',nm:'Tschaikowsky',ds:'Sein Leben & Steckbrief',gen:gen1},
+ {id:'werke',ic:'🩰',nm:'Seine Musik',ds:'Ballette, Opern, Sinfonien',gen:gen2},
+ {id:'story',ic:'🐭',nm:'Die Geschichte',ds:'Nussknacker & Mausekönig',gen:gen3},
+ {id:'hoeren',ic:'🎧',nm:'Musik hören',ds:'Marsch, Walzer, Zuckerfee',gen:gen4},
+ {id:'woerter',ic:'✏️',nm:'Lernwörter',ds:'Die schweren Wörter richtig schreiben',gen:gen5,wide:1,alt:1},
+ {id:'test',ic:'🏆',nm:'Großer Nussknacker-Test',ds:'Alles gemischt',gen:()=>shuffle([gen1,gen2,gen3,gen4].flatMap(g=>g().slice(0,3))).concat(gen5().slice(0,3)),wide:1}];
+const WM=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
+
+/* ---------- Lernkarten ---------- */
+const SLIDES={
+ leben:()=>[
+  {t:'Wer war Tschaikowsky?',pic:'<div class="emo">🎼🎹</div>',pts:[['🇷🇺','ein berühmter <b>Komponist</b> aus <b>Russland</b>'],['🖊️','Ein Komponist <b>erfindet Musik</b> und schreibt sie in Noten auf.'],['📅','geboren <b>1840</b>, gestorben <b>1893</b>'],['🕯️','Er wurde <b>53 Jahre</b> alt.']]},
+  {t:'Seine Kindheit',pts:[['🎶','Schon als kleiner Junge liebte er <b>Klänge und Melodien</b>.'],['👨‍👩‍👦','Seine Eltern unterstützten ihn.'],['🏫','Sie schickten ihn zur <b>Musikschule</b>.'],['🎼','Dort lernte er <b>Noten, Harmonien</b> und das <b>Komponieren</b>.']]},
+  {t:'Seine Arbeit',pts:[['📝','Er arbeitete als <b>Musikkritiker</b> und <b>Lehrer</b>.'],['❤️','Aber sein Herz lag im <b>Komponieren</b>.'],['🩰','Er schrieb <b>Ballette</b>, Opern, Sinfonien und Klavierkonzerte.'],['💓','Seine Musik ist <b>gefühlvoll</b>.']]},
+  {t:'Seine Gefühle',pts:[['😔','Er hatte auch Probleme: Er war manchmal <b>einsam</b> und hatte <b>Zweifel</b> an seiner Arbeit.'],['🔥','Doch seine <b>Leidenschaft</b> für die Musik trieb ihn immer wieder an.'],['🧳','Er <b>reiste viel</b> durch Europa und lernte neue Orte und Musik kennen.']]},
+  {t:'Steckbrief',tiles:[['🙋','<b>Name:</b><br>Pjotr Iljitsch Tschaikowsky'],['🎂','<b>Geboren:</b><br>1840 in Russland'],['🏙️','<b>Wohnort:</b><br>St. Petersburg'],['🎹','<b>Beruf:</b><br>Komponist'],['👶','<b>Kinder:</b><br>keine'],['🕯️','<b>Gestorben:</b><br>1893, mit 53 Jahren']]},
+  {q:'Aus welchem Land kam Tschaikowsky?',a:'Aus <b>Russland</b>.'},
+  {q:'Als was arbeitete er nach der Ausbildung?',a:'Als <b>Musikkritiker</b> und <b>Lehrer</b>.'},
+  {q:'1893 − 1840 = ?',a:'<b>53</b> – so alt wurde er.'}],
+ werke:()=>[
+  {t:'Tschaikowskys Musik',tiles:[['🩰','<b>Ballette</b><br>Tanz + Musik, ohne Worte'],['🎭','<b>Opern</b><br>die Geschichte wird gesungen'],['🎻','<b>Sinfonien</b><br>großes Stück fürs Orchester'],['🎹','<b>Klavierkonzerte</b><br>Klavier + Orchester']]},
+  {t:'Seine drei Ballette',tiles:[['🦢','Schwanensee'],['🌹','Dornröschen'],['🥜','Der Nussknacker']],merk:'Im Ballett erzählen Musik und Tanz die Geschichte – ohne Worte.'},
+  {t:'Der Nussknacker',pts:[['📖','Das Märchen „Nussknacker und Mausekönig“ schrieb der <b>deutsche</b> Dichter <b>E.T.A. Hoffmann</b>.'],['🎼','Tschaikowsky schrieb die Musik zum Ballett.'],['🎭','Die erste Aufführung war <b>1892</b> in St. Petersburg.'],['🎄','Heute ist er ein <b>Klassiker in der Weihnachtszeit</b>.']]},
+  {t:'Die Nussknacker-Suite',pts:[['⭐','Eine <b>Suite</b> sind die schönsten Stücke aus dem Ballett – hintereinander gespielt.'],['🗣️','Man spricht „Swiet“, man schreibt <b>Suite</b>.']]},
+  {q:'Was ist ein Ballett?',a:'Musik und <b>Tanz</b> erzählen eine Geschichte – <b>ohne Worte</b>.'},
+  {q:'Nenne zwei Ballette von Tschaikowsky!',a:'<b>Schwanensee</b>, <b>Dornröschen</b>, <b>Der Nussknacker</b>'}],
+ story:()=>[
+  {t:'Die Figuren',tiles:[[SV(clara(160,190,2.2)).replace('class="ill scene"','class="ill"'),'<b>Clara</b>'],[SV(fritz(160,190,2.3)).replace('class="ill scene"','class="ill"'),'<b>Fritz</b>, ihr Bruder'],[SV(drossel(160,196,1.6)).replace('class="ill scene"','class="ill"'),'<b>Pate Drosselmeier</b>'],[SV(nut(160,196,1.8)).replace('class="ill scene"','class="ill"'),'<b>Der Nussknacker</b>'],[SV(mouse(150,196,2.7,{king:1})).replace('class="ill scene"','class="ill"'),'<b>Der Mausekönig</b>'],[SV(fairy(160,196,1.9)).replace('class="ill scene"','class="ill"'),'<b>Die Zuckerfee</b>']]},
+  ...STORY.map((s,i)=>({t:(i+1)+'. '+s.t,pic:s.svg(),pts:[['📖',s.x]].concat(s.mus?[['🎵','Musik: '+s.mus]]:[])})),
+  {q:'Womit besiegt Clara den Mausekönig?',a:'Mit ihrem <b>Pantoffel</b>.'},
+  {q:'In wen verwandelt sich der Nussknacker?',a:'In einen <b>Prinzen</b>.'}],
+ hoeren:()=>[
+  {t:'Der Marsch',pic:'<div class="emo">🥁🎺💂</div>',pts:[['👣','<b>gleichmäßige</b> Schritte: links, rechts, links, rechts'],['🎺','Trompeten und Hörner'],['😀','Stimmung: <b>fröhlich</b> und festlich']],merk:'Woran merkst du, dass Soldaten marschieren? Am gleichmäßigen Takt – wie Schritte!'},
+  {t:'Tanz der Zuckerfee',pic:'<div class="emo">🧚✨🔔</div>',pts:[['🔔','die <b>Celesta</b> – sie klingt wie kleine Glöckchen'],['🤫','<b>leise</b> und <b>zart</b>'],['🇫🇷','Tschaikowsky hat die Celesta in Paris entdeckt.']]},
+  {t:'Die Walzer',pic:'<div class="emo">❄️🌸💃</div>',pts:[['3️⃣','Walzer haben einen <b>Dreier-Takt</b>: eins-zwei-drei'],['❄️','<b>Schneeflockenwalzer</b>: Ein Chor singt ohne Worte.'],['🌸','<b>Blumenwalzer</b>: Am Anfang spielt die <b>Harfe</b>.']]},
+  {t:'Tänze aus aller Welt',tiles:[['🍫','<b>Spanisch</b> (Schokolade)<br>feurig'],['☕','<b>Arabisch</b> (Kaffee)<br>langsam, geheimnisvoll'],['🍵','<b>Chinesisch</b> (Tee)<br>hüpfend, hohe Flöten'],['🇷🇺','<b>Russisch</b> (Trepak)<br>schnell und wild']]},
+  {t:'Musik erzählt Gefühle',pts:[['⚔️','Kampf: <b>laut, schnell, aufgeregt</b>'],['🧚','Zuckerfee: <b>leise, zart, glitzernd</b>'],['🎄','Fest: <b>fröhlich</b>'],['🌙','Mitternacht: <b>geheimnisvoll</b>']],merk:'Achte beim Hören auf: Tempo – Lautstärke – Stimmung'},
+  {q:'Welches Instrument klingt wie Glöckchen?',a:'Die <b>Celesta</b>.'},
+  {q:'Wie zählt man beim Walzer?',a:'<b>eins – zwei – drei</b>'}],
+ woerter:()=>[{t:'Pass auf bei diesen Wörtern!',pts:[['🇷🇺','Ru<b>ss</b>land'],['🌱','er wu<b>chs</b>'],['🛠️','ar<b>b</b>eitete'],['🩰','Ba<b>ll</b>e<b>tt</b>e'],['🎻','Si<b>nf</b>onien / Sy<b>mph</b>onien'],['🎹','Kla<b>v</b>ierkonzerte'],['🥜','Nu<b>ss</b>kna<b>ck</b>er'],['⭐','S<b>uite</b> (sprich: Swiet)'],['🐭','M<b>au</b>sekönig'],['📅','Ja<b>h</b>re']]},
+  {t:'Alle Lernwörter',words:LW.map(w=>w[0])},
+  {t:'So übst du',pts:[['👀','Wort genau anschauen'],['🔊','antippen und anhören'],['🙈','zudecken und aus dem Kopf schreiben'],['🔠','Nomen schreibt man <b>groß</b>!']]}],
+ test:()=>[{t:'Großer Nussknacker-Test',pic:'<div class="emo">🏆🥜</div>',pts:[['🔀','Aufgaben aus allen Welten'],['👀','Lies jede Aufgabe genau'],['✏️','Schreib die Wörter richtig'],['📖','In den anderen Welten und in der Bildergeschichte kannst du alles nachlesen']]}]
+};
+
+/* ---------- Ablauf ---------- */
+const app=$('#app');let G=null;
+const starStr=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
+function home(){
+  G=null;closeOv();
+  const tot=WORLDS.reduce((a,w)=>a+((S.w[w.id]||{}).stars||0),0);
+  const errs=Object.entries(S.err).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  app.innerHTML=`<div class="home">
+   <div class="hello"><h1>Hallo, <span class="namebtn" id="nm">${esc(S.name)}</span>!</h1><div class="total">⭐ ${tot}/${WORLDS.length*3}</div></div>
+   <div class="sub">🩰 Nussknacker-Abenteuer · Musik 3. Klasse</div>
+   <div class="grid">${WORLDS.map(w=>`<button class="card${w.wide?' wide':''}${w.alt?' alt':''}" data-w="${w.id}"><div class="ic">${w.ic}</div><div><div class="nm">${w.nm}</div><div class="ds">${w.ds}</div><div class="st">${starStr((S.w[w.id]||{}).stars||0)}</div></div></button>`).join('')}</div>
+   <div class="btn2"><button class="vidbtn" id="sto">📖 Bilder&shy;geschichte</button><button class="vidbtn" id="mus">🎧 Musik anhören</button></div>
+   <a class="toR" href="../">🏠 Zum Lernhub</a>
+   <details class="parents"><summary>👨‍👩‍👦 Für Eltern</summary>
+    <table class="ptab"><tr><td><b>Welt</b></td><td><b>Runden</b></td><td><b>auf Anhieb</b></td></tr>${WORLDS.map(w=>{const s=S.st[w.id];return `<tr><td>${w.ic} ${w.nm}</td><td>${s?s.r:0}</td><td>${s&&s.n?Math.round(s.f/s.n*100)+' %':'–'}</td></tr>`;}).join('')}</table>
+    ${errs.length?`<b>Hier gab es Fehler:</b><ul class="errs">${errs.map(([l,n])=>`<li>${esc(l)} (${n}×)</li>`).join('')}</ul>`:'<i>Noch keine Fehler gespeichert.</i>'}
+    <b style="display:block;margin-top:12px">Einzelne Welt von vorne starten:</b><div class="wres">${WORLDS.map(w=>`<div><span>${w.ic||w.icon} ${w.nm||w.name} <small>${'★'.repeat((S.w[w.id]||{}).stars||0)}</small></span><button data-wr="${w.id}">↺ Von vorne</button></div>`).join('')}</div><div class="foot"><button class="mini" id="snd">${S.sound?'🔊 Ton an':'🔇 Ton aus'}</button><button class="mini" id="rst">Fortschritt löschen</button></div></details></div>`;
+  app.querySelectorAll('.card').forEach(c=>c.onclick=()=>start(c.dataset.w));$('#sto').onclick=openStory;$('#mus').onclick=openMusic;
+  $('#nm').onclick=editName;
+  app.querySelectorAll('[data-wr]').forEach(b=>b.onclick=e=>{e.preventDefault();if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sicher? Nochmal tippen';return;}const id=b.dataset.wr;delete S.w[id];delete S.st[id];delete S.seen[id];save();home();const d=app.querySelector('details');if(d)d.open=true;});
+  $('#snd').onclick=()=>{S.sound=!S.sound;save();home();};
+  $('#rst').onclick=()=>{if(confirm('Alle Sterne und Statistiken löschen?')){S.w={};S.st={};S.err={};S.seen={};save();home();}};
+}
+function editName(){const sp=$('#nm');sp.outerHTML=`<input class="nmi" id="nmi" maxlength="14" value="${esc(S.name)}">`;const i=$('#nmi');i.focus();i.select();
+  const done=()=>{S.name=i.value.trim()||'Musik-Profi';save();home();};i.onblur=done;i.onkeydown=e=>{if(e.key==='Enter')i.blur();};}
+function start(id){const w=WM[id];G={w,tasks:w.gen(),idx:0,res:[]};
+  showTask();openLearn(w,true);}
+function closeOv(){const o=$('#ov');if(o)o.remove();}
+/* ---------- Lernkarten (Folien zum Durchblättern) ---------- */
+// Folie: {t:Titel, pic:HTML, pts:[[Icon,Text],...], merk:Merksatz, tiles:[[Icon/Bild,Text],...]}  Quizkarte: {q,a}
+/* SLIDES siehe oben */
+const tileHTML=([p,txt])=>`<div class="tile"><div class="tp">${p.startsWith('<')?p:`<span class="ti">${p}</span>`}</div><div class="tt">${txt}</div></div>`;
+function slideHTML(s){
+  if(s.q)return `<div class="sl quiz"><div class="qlbl">🤔 Weißt du es?</div><div class="qq">${s.q}</div><button class="flip">Antwort aufdecken 👆</button><div class="qa">${s.a}</div></div>`;
+  return `<div class="sl"><h3>${s.t}</h3>${s.pic?`<div class="spic">${s.pic}</div>`:''}${s.tiles?`<div class="tiles t${s.tiles.length}">${s.tiles.map(tileHTML).join('')}</div>`:''}${s.pts&&s.pts.length?`<div class="pts">${s.pts.map(([i,x])=>`<div class="pt"><span class="pi">${i}</span><span>${x}</span></div>`).join('')}</div>`:''}${s.words?`<div class="words">${s.words.map(w=>`<button class="wchip" data-w="${w}">${w}${hasTTS()?' <small>🔊</small>':''}</button>`).join('')}</div>`:''}${s.merk?`<div class="merk">${s.merk}</div>`:''}</div>`;
+}
+function openLearn(w,first){closeOv();const sl=SLIDES[w.id]();let i=0;const d=document.createElement('div');d.className='ov';d.id='ov';
+  d.innerHTML=`<div class="ohead"><span>📖 ${w.nm}</span><button class="back" id="ox">✕</button></div><div class="obody" id="ob"></div><div class="sdots" id="sd"></div><div class="bar sbar"><button class="next light" id="oprev">←</button><button class="next" id="ogo"></button></div>`;
+  document.body.appendChild(d);
+  const go=()=>{closeOv();if(G&&G.t&&G.t.say&&!G.done)speak(G.t.say);};
+  const paint=()=>{const ob=$('#ob');ob.innerHTML=slideHTML(sl[i]);ob.scrollTop=0;
+    $('#sd').innerHTML=sl.map((_,j)=>`<span class="${j===i?'on':''}"></span>`).join('');
+    $('#oprev').style.visibility=i?'visible':'hidden';const last=i===sl.length-1;
+    $('#ogo').textContent=last?(first?'Los geht’s! 🚀':'Weiter üben ✏️'):'Weiter →';
+    const f=ob.querySelector('.flip');if(f)f.onclick=()=>{ob.querySelector('.qa').classList.add('show');f.remove();beep(true);};
+    ob.querySelectorAll('.wchip').forEach(b=>b.onclick=()=>speak(b.dataset.w));};
+  $('#ogo').onclick=()=>{if(i<sl.length-1){i++;paint();}else go();};
+  $('#oprev').onclick=()=>{if(i>0){i--;paint();}};
+  $('#ox').onclick=go;
+  let sx=null;const ob=$('#ob');ob.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;},{passive:true});
+  ob.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(dx<-60&&i<sl.length-1){i++;paint();}else if(dx>60&&i>0){i--;paint();}},{passive:true});
+  paint();}
+
+
+function showTask(){
+  const t=G.tasks[G.idx];G.t=t;G.tries=0;G.done=false;
+  app.innerHTML=`<div class="game"><div class="top"><button class="back" id="bk">✕</button><div class="dots" id="dots"></div><button class="back" id="lr" aria-label="Lernkarte">📖</button></div>
+   <div class="scroll" id="sc"><div class="task"><div class="ttl">${t.q}</div>${t.sub?`<div class="tip">${t.sub}</div>`:''}${t.img?`<div class="img">${t.img}</div>`:''}<div id="body"></div><div id="fb" class="fb"></div></div></div>
+   <div class="bar" id="bar"><button class="next" id="act">Prüfen</button></div></div>`;
+  $('#bk').onclick=home;$('#lr').onclick=()=>openLearn(G.w);
+  paintDots();TY[t.type].render(t,$('#body'));$('#sc').scrollTop=0;
+}
+function paintDots(){$('#dots').innerHTML=G.tasks.map((_,i)=>`<span class="dot ${G.res[i]||''}${i===G.idx&&!G.res[i]?' now':''}"></span>`).join('');}
+function setAct(label,fn,show=true,dis=false){const b=$('#act');b.textContent=label;b.onclick=fn;b.disabled=dis;$('#bar').style.display=show?'':'none';}
+function fb(kind,html){const f=$('#fb');f.className='fb show '+kind;f.innerHTML=html;setTimeout(()=>f.scrollIntoView({block:'nearest',behavior:'smooth'}),30);}
+const PRAISE=['Super! 🎉','Klasse gemacht! ⭐','Richtig! 💪','Spitze! 🎄','Genau so! 👍','Stark! 🌟','Bravo! 🍀'];
+function logErr(t){const l=t.label||t.line||strip(t.q);S.err[l]=(S.err[l]||0)+1;save();}
+function attempt(r){
+  const t=G.t;if(G.done)return;
+  if(r.ok){G.done=true;G.res[G.idx]=G.tries===0?'done':'half';if(G.tries)logErr(t);
+    TY[t.type].lock&&TY[t.type].lock(t);fb('ok',pick(PRAISE)+(t.expl?'<br>'+t.expl:''));beep(true);setAct('Weiter ➜',next);}
+  else{G.tries++;beep(false);
+    const maxT=(t.type==='choice'&&t.opts.length<=2)?1:2;
+    if(G.tries<maxT){fb('hint','🤔 '+(r.hint||t.hint||'Versuch es noch einmal!'));}
+    else{G.done=true;G.res[G.idx]='miss';logErr(t);TY[t.type].reveal(t);fb('sol','💡 '+TY[t.type].sol(t)+(t.expl?'<br>'+t.expl:''));setAct('Weiter ➜',next);}}
+  paintDots();
+}
+function next(){G.idx++;if(G.idx<G.tasks.length)showTask();else end();}
+function end(){
+  const n=G.res.length,first=G.res.filter(r=>r==='done').length;
+  const sc=G.res.reduce((a,r)=>a+(r==='done'?1:r==='half'?.5:0),0)/n,st=sc>=.9?3:sc>=.65?2:1,id=G.w.id;
+  S.w[id]={stars:Math.max((S.w[id]||{}).stars||0,st)};const s=S.st[id]||{r:0,n:0,f:0};s.r++;s.n+=n;s.f+=first;S.st[id]=s;save();
+  app.innerHTML=`<div class="end"><div class="bigstars">${starStr(st)}</div><h2>${['','Gut gemacht!','Super!','Nussknacker-Profi! 🏆'][st]}</h2><p>${first} von ${n} Aufgaben auf Anhieb richtig.</p><button class="next" id="again">Nochmal spielen 🔁</button><button class="next light" id="hm">Zur Übersicht 🏠</button></div>`;
+  $('#again').onclick=()=>start(id);$('#hm').onclick=home;if(st===3)confetti();beep(true);
+}
+
+/* ---------- Aufgabentypen ---------- */
+const TY={};
+TY.choice={
+  render(t,b){const ord=t.keep?t.opts.map((_,i)=>i):shuffle(t.opts.map((_,i)=>i));
+    b.innerHTML=`<div class="${t.grid?'chgrid':'choices'}">${ord.map(i=>`<button class="ch" data-i="${i}">${t.opts[i]}</button>`).join('')}</div>`;
+    b.querySelectorAll('.ch').forEach(x=>x.onclick=()=>{if(G.done||x.classList.contains('no'))return;
+      if(+x.dataset.i===t.a){x.classList.add('ok');attempt({ok:true});}else{x.classList.add('no');attempt({ok:false});}});
+    setAct('',null,false);},
+  reveal(t){const x=$(`#body .ch[data-i="${t.a}"]`);if(x)x.classList.add('ok');},
+  sol:t=>t.grid?'Das grün markierte Bild ist richtig.':'Richtig ist: <b>'+t.opts[t.a]+'</b>'
+};
+TY.pick={
+  render(t,b){b.innerHTML=`<div class="img">${t.svg}</div>`;
+    b.querySelectorAll('.hitr').forEach(el=>el.addEventListener('click',()=>{if(G.done||el.classList.contains('no'))return;
+      if(el.dataset.k===t.a){el.classList.add('ok');attempt({ok:true});}else{el.classList.add('no');attempt({ok:false});}}));
+    setAct('',null,false);},
+  reveal(t){const el=$(`#body .hitr[data-k="${t.a}"]`);if(el)el.classList.add('ok');},
+  sol:()=>'Die richtige Stelle ist jetzt grün markiert.'
+};
+const lev=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const q=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=q;}}return m[b.length];};
+TY.type={
+  render(t,b){b.innerHTML=`${t.say?'<button class="say" id="say">🔊 Nochmal anhören</button>':''}${t.line?`<div class="tline">${t.line}</div>`:''}<input class="inp" id="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">`;
+    const i=$('#inp');i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();TY.type.check(t);}};i.oninput=()=>{$('#act').disabled=!i.value.trim();};
+    setAct('Prüfen',()=>TY.type.check(t),true,true);
+    if(t.say){const sb=$('#say');sb.onclick=()=>speak(t.say);if(!$('#ov'))speak(t.say);}},
+  check(t){const i=$('#inp');const v=i.value.trim().replace(/\s+/g,' ').replace(/[.!]$/,'');if(!v||G.done)return;
+    const low=s=>s.toLowerCase(),fold=s=>low(s).replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss');
+    if(t.ans.includes(v))return attempt({ok:true});
+    let h=null;const a=t.ans.find(a=>low(a)===low(v));
+    if(a)h=a[0]===a[0].toUpperCase()?'Fast! Achte auf die Großschreibung: Nomen schreibt man groß.':'Fast! Dieses Wort schreibt man klein.';
+    else if(t.ans.some(a=>fold(a)===fold(v)))h='Fast! Achte auf ä, ö, ü oder ß.';
+    else if(t.ans.some(a=>a.length>=5&&lev(low(v),low(a))<=2))h='Fast! Das Wort stimmt beinahe. Achte auf die Rechtschreibung.';
+    attempt({ok:false,hint:h});if(!G.done){i.focus();i.select();}},
+  lock(){const i=$('#inp');i.classList.add('ok');i.readOnly=true;i.blur();},
+  reveal(t){const i=$('#inp');i.value=t.ans[0];i.classList.add('sol');i.readOnly=true;i.blur();},
+  sol:t=>'Richtig geschrieben: <b>'+t.ans[0]+'</b>'
+};
+TY.sort={
+  render(t,b){G.sel=t.items.map(()=>null);
+    b.innerHTML=t.items.map((it,i)=>`<div class="srow${t.wrap||t.cats.length>2?' wrap':''}" data-i="${i}"><div class="stx">${it[0]}</div><div class="seg">${t.cats.map((c,j)=>`<button data-c="${j}">${c}</button>`).join('')}</div></div>`).join('');
+    b.querySelectorAll('.srow').forEach(r=>{const i=+r.dataset.i;r.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{if(G.done)return;G.sel[i]=+bt.dataset.c;
+      r.classList.remove('bad');r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===bt));$('#act').disabled=G.sel.includes(null);});});
+    setAct('Prüfen',()=>TY.sort.check(t),true,true);},
+  check(t){let ok=true;$('#body').querySelectorAll('.srow').forEach(r=>{const i=+r.dataset.i;const g=G.sel[i]===t.items[i][1];r.classList.toggle('good',g);r.classList.toggle('bad',!g);if(!g)ok=false;});
+    attempt(ok?{ok:true}:{ok:false,hint:'Die rot markierten Zeilen stimmen noch nicht. '+(t.hint||'')});},
+  reveal(t){$('#body').querySelectorAll('.srow').forEach(r=>{const i=+r.dataset.i;if(r.classList.contains('good'))return;r.classList.remove('bad');r.classList.add('sol');
+    r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.c===t.items[i][1]));});},
+  sol:()=>'Die blau markierten Zeilen sind jetzt richtig eingestellt.'
+};
+TY.multi={
+  render(t,b){G.sel=new Set();G.need=t.opts.filter(o=>o[1]).length;
+    b.innerHTML=`<div class="choices">${t.opts.map((o,i)=>`<button class="ch" data-i="${i}">${o[0]}</button>`).join('')}</div><div class="mcount" id="mc"></div>`;
+    b.querySelectorAll('.ch').forEach(x=>x.onclick=()=>{if(G.done||x.classList.contains('no')||x.classList.contains('ok'))return;const i=+x.dataset.i;
+      if(G.sel.has(i))G.sel.delete(i);else if(G.sel.size<G.need)G.sel.add(i);x.classList.toggle('sel',G.sel.has(i));TY.multi.count();});
+    setAct('Prüfen',()=>TY.multi.check(t),true,true);TY.multi.count();},
+  count(){const n=G.sel.size+$('#body').querySelectorAll('.ch.ok').length;$('#mc').textContent=`Ausgewählt: ${n} von ${G.need}`;$('#act').disabled=n<G.need;},
+  check(t){let ok=true;G.sel.forEach(i=>{const x=$(`#body .ch[data-i="${i}"]`);x.classList.remove('sel');if(t.opts[i][1])x.classList.add('ok');else{x.classList.add('no');ok=false;}});
+    G.sel=new Set();TY.multi.count();attempt(ok?{ok:true}:{ok:false,hint:'Die rot markierten passen nicht. Such dir neue aus! '+(t.hint||'')});},
+  reveal(t){t.opts.forEach((o,i)=>{if(o[1])$(`#body .ch[data-i="${i}"]`).classList.add('ok');});$('#mc').textContent='';},
+  sol:()=>'Die grün markierten Antworten sind richtig.'
+};
+TY.order={
+  render(t,b){G.ord=[];let ord;do{ord=shuffle(t.words.map((_,i)=>i));}while(t.words.length>2&&ord.map(i=>t.words[i]).join(t.sep)===t.words.join(t.sep));
+    b.innerHTML=`<div class="built" id="built"></div><div class="pool">${ord.map(i=>`<button class="chip" data-i="${i}">${t.words[i]}</button>`).join('')}</div>`;
+    b.querySelectorAll('.pool .chip').forEach(c=>c.onclick=()=>{if(G.done||c.classList.contains('used'))return;c.classList.add('used');G.ord.push(+c.dataset.i);TY.order.paint(t);});
+    setAct('Prüfen',()=>TY.order.check(t),true,true);TY.order.paint(t);},
+  paint(t){const bl=$('#built');bl.classList.remove('bad');
+    bl.innerHTML=G.ord.length?G.ord.map((i,p)=>`<button class="chip" data-p="${p}">${t.words[i]}</button>`).join(t.sep.trim()?`<span>${t.sep.trim()}</span>`:''):'<span class="ph">Tippe unten auf die Wörter …</span>';
+    bl.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(G.done)return;const i=G.ord.splice(+c.dataset.p,1)[0];$(`#body .pool .chip[data-i="${i}"]`).classList.remove('used');TY.order.paint(t);});
+    $('#act').disabled=G.ord.length<t.words.length;},
+  check(t){const s=G.ord.map(i=>t.words[i]).join(t.sep);
+    if(s===t.words.join(t.sep))return attempt({ok:true});
+    $('#built').classList.add('bad');attempt({ok:false,hint:t.hint||`Tipp: Der Satz beginnt mit „${t.words[0]}“. Tippe oben auf ein Wort, um es zurückzulegen.`});},
+  lock(){$('#built').classList.add('ok');},
+  reveal(t){const bl=$('#built');bl.className='built sol';bl.innerHTML=t.words.map(w=>`<span class="chip">${w}</span>`).join(t.sep.trim()?`<span>${t.sep.trim()}</span>`:'');
+    $('#body').querySelectorAll('.pool .chip').forEach(c=>c.classList.add('used'));},
+  sol:t=>t.sep===' '?'Der Satz heißt: <b>'+t.words.join(' ')+'</b>':'Richtig ist: <b>'+t.words.join(t.sep)+'</b>'
+};
+
+/* ---------- Vorlesen ---------- */
+function speak(txt){try{const ss=window.speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='de-DE';u.rate=.8;
+  const v=ss.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;ss.speak(u);}catch(e){}}
+try{window.speechSynthesis&&window.speechSynthesis.getVoices();}catch(e){}
+
+/* ---------- Ton & Konfetti ---------- */
+let ac=null;
+function beep(ok){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
+  o.frequency.value=ok?660:220;o.type=ok?'sine':'triangle';g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.start();o.stop(ac.currentTime+.25);
+  if(ok){const o2=ac.createOscillator(),g2=ac.createGain();o2.connect(g2);g2.connect(ac.destination);o2.frequency.value=880;g2.gain.setValueAtTime(.1,ac.currentTime+.1);g2.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.35);o2.start(ac.currentTime+.1);o2.stop(ac.currentTime+.35);}}catch(e){}}
+function confetti(){const cols=['#ff9f1c','#b3263a','#1fae6f','#ef476f','#2f80ed','#ffd23f'];for(let i=0;i<60;i++){const c=document.createElement('div');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=pick(cols);c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2200);}}
+
+home();
+</script>
+</body>
+</html>

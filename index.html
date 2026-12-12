@@ -35,6 +35,7 @@ h1{font-size:28px;margin:0;line-height:1.1}
 .hsu{background:linear-gradient(120deg,#2f7d4a,#5aa65f)}
 .deutsch{background:linear-gradient(120deg,#5b4fcf,#8a7ff0)}
 .englisch{background:linear-gradient(120deg,#1d6fd6,#5a9bf0)}
+.musik{background:linear-gradient(120deg,#b3263a,#e0566a)}
 .tip{background:rgba(255,255,255,.85);border-radius:16px;padding:10px 14px;font-size:15px;line-height:1.4;color:#4a564e;margin-top:8px}
 </style>
 </head>
@@ -51,7 +52,8 @@ const GAMES=[
  {cls:'mathe',ic:'🔢',fach:'Mathe',nm:'Rechen-Abenteuer',href:'rechnen/',key:'rechenabenteuer-v1',max:30,def:'Rechen-Profi',stars:s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0)},
  {cls:'deutsch',ic:'📚',fach:'Deutsch',nm:'Deutsch-Abenteuer',href:'deutsch/',key:'deutschabenteuer-v1',max:39,def:'Wort-Profi',stars:s=>Object.values(s.w||{}).reduce((a,w)=>a+(w.stars||0),0)},
  {cls:'hsu',ic:'🌲',fach:'HSU',nm:'Wald-Abenteuer',href:'wald/',key:'waldabenteuer-v1',max:21,def:'Wald-Profi',stars:s=>Object.values(s.w||{}).reduce((a,w)=>a+(w.stars||0),0)},
- {cls:'englisch',ic:'🇬🇧',fach:'Englisch',nm:'English-Abenteuer',href:'englisch/',key:'englischabenteuer-v1',max:18,def:'English-Profi',stars:s=>Object.values(s.w||{}).reduce((a,w)=>a+(w.stars||0),0)}];
+ {cls:'englisch',ic:'🇬🇧',fach:'Englisch',nm:'English-Abenteuer',href:'englisch/',key:'englischabenteuer-v1',max:18,def:'English-Profi',stars:s=>Object.values(s.w||{}).reduce((a,w)=>a+(w.stars||0),0)},
+ {cls:'musik',ic:'🩰',fach:'Musik',nm:'Nussknacker-Abenteuer',href:'nussknacker/',key:'nussknackerabenteuer-v1',max:18,def:'Musik-Profi',stars:s=>Object.values(s.w||{}).reduce((a,w)=>a+(w.stars||0),0)}];
 function render(){let tot=0,name='';
 document.getElementById('games').innerHTML=GAMES.map((g,gi)=>{const s=load(g.key),n=Math.min(g.stars(s),g.max);tot+=n;
   if(!name&&s.name&&s.name!==g.def)name=s.name;
