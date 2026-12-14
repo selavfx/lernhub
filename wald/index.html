@@ -181,7 +181,7 @@ details.parents summary{font-weight:800;cursor:pointer}
 <div id="app"></div>
 <script>
 /* Neue Version automatisch laden (GitHub Pages speichert Seiten bis zu 10 Min. zwischen) */
-const BUILD='2026-12-09-1300';
+const BUILD='2026-12-14-2330';
 (async()=>{try{const t=await (await fetch(location.pathname,{cache:'reload'})).text();const m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],'1');location.reload();}}catch(e){}})();
 /* ---------- Helfer ---------- */
@@ -539,17 +539,102 @@ function lwTask(w,mode){
   if(mode==='pick'&&w[3].length>=2)return T.choice('Welches Wort ist richtig geschrieben?',[w[0],...pickN(w[3],2)],0,{sub:w[1]+' …',hint:'Sprich das Wort langsam in Silben.',label:'Lernwort: '+w[0]});
   return T.type('Schreib das Lernwort.',w[1],[w[0],...w[2]],{hint:'Es beginnt mit „'+w[0].slice(0,2)+'“.',label:'Lernwort: '+w[0]});
 }
-const gen7=()=>pickN(LW,10).map((w,i)=>lwTask(w,['hear','type','pick','hear','type'][i%5]));
+/* Lernwörter: knifflige Wörter (Fehler aus der Probe) */
+const TRICKY=['Blätter','Kiefer','Lärche','Sauerstoff','Nahrung','Wasser','Tannenzapfen','hätten','viel','könnte','kaputt','verwenden','Wir','Boden'];
+LW.forEach(w=>{if(w[0]==='Blätter')w[3]=['Bläter','Bletter','Blähter'];if(w[0]==='Lärche')w[3]=['Lerche','Lärsche','Lärchee'];});
+[['Sauerstoff','Die Blätter nehmen schlechte Luft auf und stellen diesen Stoff her:',[],['Sauerstof','Sauastoff','Sauerschtoff']],
+ ['Nahrung','Mit seinen Wurzeln holt sich der Baum Wasser und',[],['Narung','Nahrunk','Nahrrung']],
+ ['Wasser','Bäume brauchen Licht, Luft und',[],['Waser','Wahser','Wassa']],
+ ['Tannenzapfen','Die Zapfen der Tanne heißen',[],['Tanenzapfen','Tannenzapen','Tannenzapffen']],
+ ['hätten','„Ohne Wald ___ viele Tiere kein Zuhause.“ Das fehlende Wort:',[],['häten','hätenn','hetten']],
+ ['viel','„Ohne Wald gäbe es nicht so ___ Sauerstoff.“ Das fehlende Wort:',[],['fiel','vil','vihl']],
+ ['könnte','„Der Boden ___ das Wasser nicht aufsaugen.“ Das fehlende Wort:',[],['könte','könnde','kennte']],
+ ['kaputt','„Die Zapfen sind schon ___.“ Das fehlende Wort:',[],['kaput','kabutt','kapput']],
+ ['verwenden','„Laura möchte Tannenzapfen ___.“ Das fehlende Wort:',[],['ferwenden','verwänden','verwennden']],
+ ['Wir','„___ brauchen den Wald zum Atmen.“ Das fehlende Wort:',['wir'],['Wier','Wihr','Vir']],
+ ['Boden','Die Wurzeln halten den … fest:',[],['Bodn','Bohden','Poden']]].forEach(w=>LW.push(w));
+const LWt=LW.filter(w=>TRICKY.includes(w[0])),LWr=LW.filter(w=>!TRICKY.includes(w[0]));
+const gen7=()=>shuffle([...pickN(LWt,5),...pickN(LWr,5)]).map((w,i)=>lwTask(w,['hear','type','pick','hear','type'][i%5]));
+
+/* Bilderrätsel: Zu welchem Baum gehört das? (wie Aufgabe 3 der Probe) */
+const BILD_L=TR3.flatMap(k=>[[k,leafSVG,'Blatt'],[k,fruitSVG,'Frucht']]);
+const BILD_N=NB.flatMap(k=>[[k,nTwig,'Zweig mit Zapfen'],[k,nNeedle,'Nadeln']]);
+const tName=k=>TN[k]||NN[k],tVar=k=>TV[k]||[NN[k],k==='laerche'?'Lärchenbaum':NN[k]+'nbaum'];
+const bild=(pool,it)=>{const [k,f,was]=it||pick(pool);return T.type('Zu welchem Baum gehört das? Schreib den Namen.',`${was}:`,tVar(k),{img:f(k),hint:'Tipp: Der Name beginnt mit „'+tName(k)[0]+'“.',label:'Bilderrätsel: '+tName(k)+' ('+was+')'});};
+const bildGrid=()=>{const k=pick(NB);return T.choice(`Welcher Zweig gehört zur ${NN[k]}?`,others(k,2,NB).map(nTwig),0,{grid:1,hint:{fichte:'Zapfen hängen nach unten.',tanne:'Zapfen stehen nach oben.',kiefer:'Lange Nadeln zu zweit, Zapfen wie ein Ei.',laerche:'Weiche Nadeln in Büscheln.'}[k],label:'Zweig wählen: '+NN[k]});};
+const gen3b=()=>{const p=pickN(BILD_L,2),q=pick(BILD_N);return shuffle([...gen3().slice(0,7),...p.map(x=>bild(0,x)),bild(0,q)]);};
+const gen4b=()=>{const p=pickN(BILD_N,2),q=pick(BILD_L);return shuffle([...gen4().slice(0,6),...p.map(x=>bild(0,x)),bildGrid(),bild(0,q)]);};
+
+/* Mehr Aufgaben zu Richtig/Falsch und Sauerstoff */
+RF.push(['Die Tanne sticht, die Fichte nicht.',1],['Die unterste Schicht des Waldes heißt Moosschicht.',1],['Unter der Krautschicht befindet sich die Strauchschicht.',1],['Der Specht lebt in der Baumschicht.',0],['Im Wald darf man ein Lagerfeuer machen.',1]);
+P6.push(()=>T.type('Fülle die Lücke aus.','Die Blätter nehmen schlechte Luft auf und stellen diesen Stoff her:',['Sauerstoff'],{hint:'Den brauchen wir zum Atmen. Sauer…',label:'Blätter stellen Sauerstoff her'}),
+ ()=>T.choice('Was stellen die Blätter aus der schlechten Luft her?',['Sauerstoff','Kohlendioxid (CO₂)','Wasser'],0,{hint:'Das brauchen wir zum Atmen.',expl:'Die Blätter nehmen die schlechte Luft (Kohlendioxid) auf und machen daraus <b>Sauerstoff</b>.'}));
+
+/* Welt: Gefahren für den Wald */
+const GF=[['🔥','Feuer','Ein Lagerfeuer, eine Zigarette oder eine Glasscherbe in der Sonne kann einen Waldbrand auslösen.'],
+ ['🪲','Borkenkäfer','Er bohrt sich unter die Rinde, vor allem bei Fichten. Dann stirbt der Baum.'],
+ ['☀️','Trockenheit','Wenn es lange nicht regnet, werden die Bäume schwach und krank.'],
+ ['🌪️','Sturm','Starker Wind wirft Bäume um – besonders Fichten, weil ihre Wurzeln flach sind.'],
+ ['🗑️','Müll','Müll verschmutzt den Boden. Tiere können sich daran verletzen.'],
+ ['🪓','Abholzung','Wenn zu viele Bäume gefällt werden, verschwindet der Wald.'],
+ ['🏭','schmutzige Luft','Abgase von Autos und Fabriken machen die Bäume krank.']];
+const REGELN=[['ein Lagerfeuer machen',1],['Müll liegen lassen',1],['laut schreien und Tiere stören',1],['Pflanzen ausreißen',1],['rauchen',1],['Bäume beschädigen',1],
+ ['auf den Wegen bleiben',0],['Müll wieder mitnehmen',0],['leise sein und Tiere beobachten',0],['spazieren gehen',0]];
+const gIdx=()=>Math.floor(Math.random()*GF.length),gOth=i=>[i,...pickN(GF.map((_,j)=>j).filter(j=>j!==i),2)];
+const P8=[
+ ()=>T.sort('Was ist im Wald erlaubt, was verboten?',['erlaubt','verboten'],pickN(REGELN,5).map(r=>[cap1(r[0]),r[1]]),{hint:'Was schadet dem Wald oder den Tieren?',label:'Waldregeln'}),
+ ()=>T.sort('Was ist im Wald erlaubt, was verboten?',['erlaubt','verboten'],pickN(REGELN,5).map(r=>[cap1(r[0]),r[1]]),{hint:'Was schadet dem Wald oder den Tieren?',label:'Waldregeln'}),
+ ()=>{const i=gIdx();return T.choice(`Welche Gefahr ist das? „${GF[i][2]}“`,gOth(i).map(j=>GF[j][0]+' '+cap1(GF[j][1])),0,{hint:'Lies genau.',label:'Gefahr erkennen: '+GF[i][1]});},
+ ()=>{const i=gIdx();return T.choice(`Warum ist ${GF[i][1]==='Feuer'?'Feuer':GF[i][1]==='Borkenkäfer'?'der Borkenkäfer':GF[i][1]==='Trockenheit'?'Trockenheit':GF[i][1]==='Sturm'?'ein Sturm':GF[i][1]==='Müll'?'Müll':GF[i][1]==='Abholzung'?'zu viel Abholzung':'schmutzige Luft'} gefährlich für den Wald?`,gOth(i).map(j=>GF[j][2]),0,{hint:'Welche Erklärung passt?',label:'Gefahr erklären: '+GF[i][1]});},
+ ()=>T.choice('Darf man im Wald ein Lagerfeuer machen?',['Nein, weil der Wald schnell brennen kann.','Ja, wenn es kalt ist.','Ja, weil Holz da ist.'],0,{hint:'Denk an einen Waldbrand.',expl:'Ein kleiner Funke kann einen großen Waldbrand auslösen.'}),
+ ()=>T.choice('Warum werfen Stürme oft Fichten um?',['weil ihre Wurzeln flach sind','weil sie Zapfen haben','weil sie im Winter grün sind'],0,{hint:'Denk an die Wurzeln.'}),
+ ()=>T.multi('Wie kannst du den Wald schützen? Wähle alle 3 richtigen aus.',shuffle([['Müll wieder mitnehmen',1],['auf den Wegen bleiben',1],['kein Feuer machen',1],['Äste abbrechen',0],['Tiere jagen',0],['laut Musik hören',0]]),{hint:'Was hilft dem Wald und den Tieren?',label:'Wald schützen'}),
+ ()=>T.type('Fülle die Lücke aus.','Dieser kleine Käfer bohrt sich unter die Rinde von Fichten:',['Borkenkäfer'],{hint:'Borke ist ein anderes Wort für Rinde.',label:'Lernwort Borkenkäfer'}),
+ ()=>T.type('Fülle die Lücke aus.','Wenn der Wald brennt, nennt man das',['Waldbrand','einen Waldbrand'],{hint:'Wald + …',label:'Lernwort Waldbrand'}),
+ ()=>sentence('Im Wald darf man kein Feuer machen.'),
+ ()=>sentence('Man darf keinen Müll im Wald liegen lassen.')];
+const gen8=()=>mk(P8,9);
+
+/* Welt: Warum? – Begründen mit „weil“ */
+const WEIL=['Ohne Wald gäbe es weniger Sauerstoff, weil die Blätter Sauerstoff herstellen.',
+ 'Ohne Wald gäbe es mehr Hochwasser, weil kein Waldboden das Regenwasser speichert.',
+ 'Ohne Wald würde der Regen den Boden wegspülen, weil keine Wurzeln ihn festhalten.',
+ 'Ohne Wald hätten viele Tiere kein Zuhause, weil der Wald ihr Lebensraum ist.',
+ 'Laura findet keine Tannenzapfen, weil sie nicht als Ganzes vom Baum fallen.',
+ 'Man darf im Wald kein Feuer machen, weil der Wald schnell brennen kann.',
+ 'Im Nadelwald ist es dunkel, weil die Bäume dicht beieinander stehen.'];
+const WQ=[ // Frage, richtige Begründung, falsche
+ ['Ohne Wald gäbe es weniger Sauerstoff. Warum?','weil die Blätter schlechte Luft in Sauerstoff umwandeln.',['weil es dann öfter regnet.','weil die Tiere weniger atmen.']],
+ ['Ohne Wald gäbe es mehr Hochwasser. Warum?','weil der Waldboden das Regenwasser wie ein Schwamm speichert.',['weil es dann mehr Fische gibt.','weil die Sonne stärker scheint.']],
+ ['Ohne Wald würde der Boden weggespült (Erosion). Warum?','weil die Wurzeln den Boden nicht mehr festhalten.',['weil die Blätter fehlen.','weil die Zapfen fehlen.']],
+ ['Ohne Wald hätten viele Tiere kein Zuhause. Warum?','weil der Wald ihr Lebensraum ist: Sie finden dort Nahrung und Schutz.',['weil Tiere nur in Häusern wohnen.','weil es im Wald zu laut ist.']],
+ ['Laura möchte im Wald Tannenzapfen sammeln. Kann das klappen?','Nein, weil Tannenzapfen nicht als Ganzes vom Baum fallen.',['Ja, weil überall Tannenzapfen am Boden liegen.','Nein, weil Tannen keine Zapfen haben.']],
+ ['Max findet am Boden einen ganzen Zapfen. Von welchem Baum ist er wohl?','Von der Fichte, weil ihre Zapfen als Ganzes zu Boden fallen.',['Von der Tanne, weil ihre Zapfen nach oben wachsen.','Von der Eiche, weil sie Zapfen hat.']],
+ ['Tom sagt: „Die Lärche ist ein Laubbaum, weil sie im Winter ihre Nadeln verliert.“ Stimmt das?','Nein, sie ist ein Nadelbaum, weil sie Nadeln und Zapfen hat.',['Ja, weil alle Laubbäume Nadeln haben.','Ja, weil sie im Winter kahl ist.']],
+ ['Warum ist der Mischwald besonders stabil?','weil er Laub- und Nadelbäume hat und sich so gut vor Sturm und Trockenheit schützt.',['weil dort keine Tiere leben.','weil er nur Fichten hat.']],
+ ['Warum darf man im Wald kein Lagerfeuer machen?','weil der Wald schnell brennen kann.',['weil es dort zu nass ist.','weil die Tiere frieren.']]];
+const MITWEIL=[['Ohne Wald gäbe es weniger Sauerstoff, weil die Blätter ihn herstellen.',0],['Ohne Wald gäbe es weniger Sauerstoff.',1],['Ohne Wald gäbe es mehr Hochwasser, weil der Boden das Wasser nicht speichert.',0],['Ohne Wald gäbe es mehr Hochwasser.',1],['Laura findet keine Tannenzapfen.',1],['Laura findet keine Tannenzapfen, weil sie nicht als Ganzes herunterfallen.',0],['Tiere hätten kein Zuhause.',1],['Tiere hätten kein Zuhause, weil der Wald ihr Lebensraum ist.',0]];
+const P9=[
+ ...WQ.map(w=>()=>T.choice(w[0],[w[1],...w[2]],0,{sub:'Wähle die beste Begründung.',hint:'Was hast du im Hefteintrag gelernt?',label:'Begründen: '+w[0]})),
+ ()=>sentence(pick(WEIL),{hint:'Der Satz hat zwei Teile: Was passiert – Komma – weil … Das Verb steht ganz am Ende.'}),
+ ()=>sentence(pick(WEIL),{hint:'Der Satz hat zwei Teile: Was passiert – Komma – weil … Das Verb steht ganz am Ende.'}),
+ ()=>sentence(pick(WEIL),{hint:'Der Satz hat zwei Teile: Was passiert – Komma – weil … Das Verb steht ganz am Ende.'}),
+ ()=>T.sort('Hat der Satz eine Begründung?',['mit weil','ohne'],pickN(MITWEIL,4),{hint:'Eine Begründung erkennst du an „weil …“.',label:'Begründung erkennen'}),
+ ()=>T.type('Welches Wort fehlt?','„Ohne Wald gäbe es weniger Sauerstoff, ___ die Blätter ihn herstellen.“',['weil'],{hint:'Mit diesem Wort fängt eine Begründung an.',label:'Wort weil'})];
+const gen9=()=>mk(P9,9);
+
 
 const WORLDS=[
  {id:'arten',ic:'🌳',nm:'Wald & Waldarten',ds:'Merkmale, Laub-, Nadel-, Mischwald',gen:gen1},
  {id:'baum',ic:'🪵',nm:'Der Baum',ds:'Teile & richtig/falsch',gen:gen2},
- {id:'frucht',ic:'🍂',nm:'Laubbäume',ds:'Blätter & Früchte',gen:gen3},
- {id:'ft',ic:'🌲',nm:'Nadelbäume',ds:'Fichte, Tanne, Kiefer, Lärche',gen:gen4},
+ {id:'frucht',ic:'🍂',nm:'Laubbäume',ds:'Blätter, Früchte, Bilderrätsel',gen:gen3b},
+ {id:'ft',ic:'🌲',nm:'Nadelbäume',ds:'Fichte, Tanne, Kiefer, Lärche',gen:gen4b},
  {id:'stock',ic:'🏠',nm:'Stockwerke',ds:'Schichten & wozu sie dienen',gen:gen5},
  {id:'aufg',ic:'🌍',nm:'Wie nützt uns der Wald?',ds:'Aufgaben des Waldes',gen:gen6},
- {id:'woerter',ic:'✏️',nm:'Lernwörter',ds:'Die HSU-Lernwörter richtig schreiben',gen:gen7,wide:1,alt:1},
- {id:'probe',ic:'🏆',nm:'Große Waldprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>[gen1,gen2,gen3,gen4,gen5,gen6,gen7].flatMap(g=>g().slice(0,2)),wide:1}];
+ {id:'gefahr',ic:'🔥',nm:'Gefahren für den Wald',ds:'Feuer, Borkenkäfer & Waldregeln',gen:gen8},
+ {id:'warum',ic:'💬',nm:'Warum? Begründen',ds:'Antworten mit „weil …“',gen:gen9},
+ {id:'woerter',ic:'✏️',nm:'Lernwörter',ds:'Lernwörter und knifflige Wörter richtig schreiben',gen:gen7,wide:1,alt:1},
+ {id:'probe',ic:'🏆',nm:'Große Waldprobe',ds:'Alles gemischt – wie in der echten Probe',gen:()=>{const seen=new Set();return [gen1,gen2,gen3b,gen4b,gen5,gen6,gen8,gen9,gen7].flatMap(g=>g().filter(t=>{const s=sig(t);if(seen.has(s))return false;seen.add(s);return true;}).slice(0,2));},wide:1}];
 const WM=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
 
 
@@ -648,6 +733,18 @@ const SLIDES={
   return g.map(([t,ws])=>({t:'Lernwörter: '+t,words:ws})).concat([{t:'So übst du',pts:[['👀','Wort genau anschauen'],['🔊','antippen und anhören'],['🙈','zudecken und aus dem Kopf schreiben'],['🔠','Nomen schreibt man <b>groß</b>!']]}]);},
  probe:()=>[{t:'Große Waldprobe',pic:'<div class="emo">🏆</div>',pts:[['🔀','Aufgaben aus allen Welten – wie in der echten Probe'],['👀','Lies jede Aufgabe genau'],['✏️','Schreib die Wörter richtig'],['📖','Bei den anderen Welten kannst du alles nachlesen']]}]
 };
+SLIDES.gefahr=()=>[
+  {t:'Gefahren für den Wald',tiles:GF.slice(0,6).map(g=>[g[0],cap1(g[1])])},
+  ...GF.map(g=>({t:cap1(g[1]),pic:`<div class="emo">${g[0]}</div>`,pts:[['⚠️',g[2]]]})),
+  {t:'So schützt du den Wald',pts:[['🚫🔥','kein Feuer machen'],['🗑️','Müll wieder mitnehmen'],['🥾','auf den Wegen bleiben'],['🤫','leise sein, Tiere nicht stören'],['🌱','keine Pflanzen ausreißen']]},
+  {q:'Darf man im Wald ein Lagerfeuer machen?',a:'<b>Nein</b>, weil der Wald schnell brennen kann.'},
+  {q:'Welcher Käfer macht Fichten krank?',a:'Der <b>Borkenkäfer</b>.'}];
+SLIDES.warum=()=>[
+  {t:'Begründen heißt: Warum?',pts:[['❓','Bei „Begründe!“ oder „Warum?“ immer einen <b>weil</b>-Satz schreiben.'],['❌','Ohne Wald gäbe es weniger Sauerstoff.'],['✅','Ohne Wald gäbe es weniger Sauerstoff, <b>weil</b> die Blätter Sauerstoff herstellen.']],merk:'Was passiert? + Komma + weil … + Verb am Ende'},
+  {t:'Gute Begründungen',pts:[['🍃','… <b>weil</b> die Blätter schlechte Luft in Sauerstoff umwandeln.'],['💧','… <b>weil</b> der Waldboden das Regenwasser speichert.'],['🪢','… <b>weil</b> die Wurzeln den Boden festhalten.'],['🦔','… <b>weil</b> der Wald der Lebensraum vieler Tiere ist.']]},
+  {t:'Die Tannenzapfen-Frage',tiles:[[twigSVG('tanne'),'Tanne: Zapfen zerfallen oben am Baum'],[twigSVG('fichte'),'Fichte: ganze Zapfen fallen herunter']],merk:'Ganze Zapfen am Boden sind fast immer Fichtenzapfen.'},
+  {q:'Laura möchte Tannenzapfen am Boden sammeln. Klappt das?',a:'<b>Nein, weil</b> Tannenzapfen nicht als Ganzes vom Baum fallen.'}];
+{const w0=SLIDES.woerter;SLIDES.woerter=()=>{const s=w0();s.splice(s.length-1,0,{t:'Knifflige Wörter',words:TRICKY},{t:'Rechtschreib-Tipps',pts:[['👂','Kurzer Laut → oft <b>doppelt</b>: Blä<b>tt</b>er, Wa<b>ss</b>er, hä<b>tt</b>en, kapu<b>tt</b>, Ta<b>nn</b>enzapfen'],['📏','Langes i → meist <b>ie</b>: K<b>ie</b>fer, v<b>ie</b>l (aber: <b>wir</b>)'],['🔤','Dehnungs-h: Na<b>h</b>rung'],['🅥','<b>v</b> am Anfang: viel, verwenden'],['🌳','Lärche mit <b>ä</b> (der Baum), Lerche mit e ist ein Vogel']]});return s;};}
 const tileHTML=([p,txt])=>`<div class="tile"><div class="tp">${p.startsWith('<')?p:`<span class="ti">${p}</span>`}</div><div class="tt">${txt}</div></div>`;
 function slideHTML(s){
   if(s.q)return `<div class="sl quiz"><div class="qlbl">🤔 Weißt du es?</div><div class="qq">${s.q}</div><button class="flip">Antwort aufdecken 👆</button><div class="qa">${s.a}</div></div>`;
