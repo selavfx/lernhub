@@ -178,6 +178,7 @@ details.parents summary{font-weight:800;cursor:pointer}
 .cnt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:34px;line-height:1.1}
 .em1{font-size:44px;vertical-align:middle}
 .mixr{display:flex;align-items:center;justify-content:center;gap:6px}.mixr .blob{width:72px}.mixr b{font-size:30px}.qm{font-size:46px;font-weight:800;color:var(--p)}
+.prep{width:100%;height:auto;display:block;margin:0 auto}.img .prep{max-width:200px}.chgrid .ch .prep{max-width:110px}.ftab td.pic .prep{width:64px}
 .scene{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}.scene svg{width:58px;height:58px}
 .img .scene svg{width:76px;height:76px}
 .chgrid .ch .scene svg{width:100%;max-width:64px;height:auto}
@@ -264,7 +265,7 @@ const NUM=[['zero','sierou',['sero','ziro']],['one','wan',['wan','onne']],['two'
  ['six','six',['sicks','sixe']],['seven','säwn',['seffen','sevn']],['eight','eit',['eigt','ait']],['nine','nain',['nein','nien']],['ten','ten',['tenn','tän']],['eleven','iläwn',['elefen','elven']],['twelve','twelw',['twelf','twelfe']]];
 const NW=NUM.map(n=>n[0]);
 // [Englisch, Deutsch, so spricht man es, typische Fehler, Bild]
-const SCH=[['pencil','Bleistift','pensl',['penzil','pencel'],'✏️'],['sharpener','Spitzer','schaapna',['sharpner','scharpener'],SV.sharp],['book','Buch','buk',['buk','bok'],'📕'],
+const SCH=[['pencil','Bleistift','pensl',['penzil','pencel'],'✏️'],['pencil sharpener','Spitzer','pensl schaapna',['pencil sharpner','pencil scharpener'],SV.sharp],['book','Buch','buk',['buk','bok'],'📕'],
  ['ruler','Lineal','ruula',['ruller','rula'],'📏'],['folder','Mappe','foulda',['folda','fulder'],'📁'],['computer','Computer','kompjuuta',['compjuter','computa'],'💻'],
  ['schoolbag','Schulranzen','skuulbäg',['schoolbeg','skoolbag'],'🎒'],['pencil case','Federmäppchen','pensl keis',['pencil kase','pensil case'],SV.pcase],['pen','Füller','pen',['penn','pän'],'🖋️'],
  ['rubber','Radiergummi','rabba',['raber','rubba'],SV.rub],['glue stick','Klebestift','gluu stick',['glu stick','glue stik'],SV.glue],['scissors','Schere','sisses',['sissors','scisors'],'✂️']];
@@ -358,9 +359,60 @@ const P5=[
 ];
 const gen5=()=>mk(P5,8);
 
+/* ---------- Welt 6: At school (Sätze) ---------- */
+const AN=w=>/^[aeiou]/.test(w)?'an':'a';
+const ATT=[['this','dis',['dis','thiss']],['the','de',['de','te']],['go','gou',['goo','gou']],['teacher','tiitscha',['ticher','teatcher']],['schoolbag','skuulbäg',['skulbäg','schoolbeg']],['class','klaas',['klass','clas']],['school','skuul',['skul','schul']]];
+const GAPS=[['Hello. My ___ is Emma.','name',['go','teacher']],['I ___ to Park School.','go',['name','class']],["I'm in ___ 3b.",'class',['school','teacher']],['My ___ is Mr Brown.','teacher',['class','schoolbag']],
+ ["In my ___ I've got a pencil and a ruler.",'schoolbag',['teacher','class']],['___ is a glue stick.','This',['The','Is']],['The pencil is in ___ pencil case.','the',['a','this']],['I go to ___.','school',['class','teacher']]];
+const TYG=[['___ is a pencil.','This',ATT[0]],['The book is in ___ schoolbag.','the',ATT[1]],['I ___ to school.','go',ATT[2]],['My ___ is Mrs Miller.','teacher',ATT[3]],["In my ___ I've got a book.",'schoolbag',ATT[4]],["I'm in ___ 3c.",'class',ATT[5]],['I go to ___.','school',ATT[6]]];
+const gapL=s=>s.replace('___','<u>&nbsp;?&nbsp;</u>');
+const SENT6=["I've got a pencil case.",'This is a glue stick.','I go to school.','My teacher is Mrs Miller.',"I'm in class 3c.","I've got a ruler and a rubber.",'This is my schoolbag.','My name is Tom.'];
+const SCH1=()=>pick(SCH.filter(s=>s[0]!=='scissors'));
+const P6=[
+ ()=>{const g=pick(GAPS);return C(`Welches Wort fehlt?<br><b>${gapL(g[0])}</b>`,g[1],g[2],{say:TTS?g[0].replace('___',g[1]):undefined,hint:'Lies den ganzen Satz. Was passt in die Lücke?',expl:g[0].replace('___','<b>'+g[1]+'</b>'),label:'Lücke: '+g[0]});},
+ ()=>{const g=pick(TYG),a=g[2];return T.type('Schreib das fehlende Wort.',`<b>${gapL(g[0])}</b>`,[g[1]],{say:g[0].replace('___',g[1]),auto:false,hint:`Man spricht „${a[1]}“ – aber man schreibt es anders! Es beginnt mit „${g[1].slice(0,2).toLowerCase()}…“.${/^th/i.test(g[1])?' Denk an th!':''}`,label:'Schreiben: '+g[1]});},
+ ()=>{const s=SCH1(),o=others(SCH.filter(x=>x[0]!=='scissors'),s,2);return C('What have you got? Was sagst du?',`I've got ${AN(s[0])} ${s[0]}.`,o.map(x=>`I've got ${AN(x[0])} ${x[0]}.`),{img:bigp(s),hint:`I've got … = Ich habe … Was ist das auf dem Bild?`,label:"I've got: "+s[0]});},
+ ()=>{const s=SCH1(),o=others(SCH.filter(x=>x[0]!=='scissors'),s,1)[0];return C("What is it? Was ist richtig?",`This is ${AN(s[0])} ${s[0]}.`,[`Dis is ${AN(s[0])} ${s[0]}.`,`This is ${AN(o[0])} ${o[0]}.`],{img:bigp(s),hint:'Achte auf das Ding und auf die Schreibweise von this.',label:'This is: '+s[0]});},
+ ()=>{const s=SCH1(),ph=`I've got ${AN(s[0])} ${s[0]}.`,q=lq(ph,`Tippe auf das Bild: <b>${ph}</b>`);return T.choice(q.q,[s,...others(SCH,s,3)].map(sp),0,{say:q.say,grid:4,hint:`${s[0]} = ${s[1]}.`,label:'Hören: '+ph});},
+ ()=>{const s=pick(SENT6);return T.order('Baue den Satz.',s.split(' '),{sub:'Tippe die Wörter in der richtigen Reihenfolge an.',label:'Satz: '+s});},
+ ()=>{const a=pick(ATT);return C('Welches Wort ist richtig geschrieben?',a[0],a[2],{say:TTS?a[0]:undefined,hint:`Man spricht „${a[1]}“, aber man schreibt es anders.`,label:'Schreibweise: '+a[0]});},
+ ()=>{const p=pick([['Ich gehe zur Schule.','I go to school.',['I go to class.','I like school.']],['Ich habe einen Bleistift.',"I've got a pencil.",['This is a pencil.','I like pencils.']],['Das ist ein Radiergummi.','This is a rubber.',["I've got a rubber.",'The rubber is here.']],['Ich bin in Klasse 3c.',"I'm in class 3c.",["I'm 3c.",'I go to class 3c.']],['Meine Lehrerin ist Frau Miller.','My teacher is Mrs Miller.',['My name is Mrs Miller.','I like Mrs Miller.']]]);
+   return C(`Was heißt <b>${p[0]}</b> auf Englisch?`,p[1],p[2],{hint:'Schau in die Lernkarte 📖.',label:'Deutsch→Englisch: '+p[0]});}
+];
+const gen6=()=>mk(P6,8);
+
+/* ---------- Welt 7: In, on or under? ---------- */
+const nest=(svg,x,y,w,h)=>svg.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+const CONT={
+ schoolbag:{de:'dem Schulranzen',top:46,box:[24,46,72,62],draw:(dy,op=1)=>`<g transform="translate(0 ${dy})" opacity="${op}"><rect x="24" y="46" width="72" height="62" rx="14" fill="#e63946" stroke="#9b1d2a" stroke-width="3"/><path d="M24 62q36 18 72 0" fill="#c22f3d" stroke="#9b1d2a" stroke-width="3"/><rect x="54" y="68" width="12" height="9" rx="2" fill="#ffd23f"/><rect x="34" y="84" width="52" height="16" rx="5" fill="#c22f3d"/></g>`},
+ 'pencil case':{de:'dem Federmäppchen',top:72,box:[14,72,92,36],draw:(dy,op=1)=>`<g transform="translate(0 ${dy})" opacity="${op}"><rect x="14" y="72" width="92" height="36" rx="17" fill="#2fa84f" stroke="#1d7a36" stroke-width="3"/><path d="M22 80h76" stroke="#ffd23f" stroke-width="3" stroke-dasharray="4 3"/><rect x="96" y="75" width="7" height="10" rx="2" fill="#c3c9cf"/></g>`}};
+const ITEM={book:{de:'Das Buch',svg:()=>OBJS.book('#2f6fdb')},rubber:{de:'Der Radiergummi',svg:()=>SV.rub},pencil:{de:'Der Bleistift',svg:()=>OBJS.pencil('#ffd23f')},ruler:{de:'Das Lineal',svg:()=>OBJS.ruler('#ff8c1a')}};
+const PREP=['in','on','under'],PDE={in:'in',on:'auf',under:'unter'};
+function prepSVG(it,ct,p){const c=CONT[ct],s=ITEM[it].svg(),S=40,x=40;let body;
+  if(p==='in'){const[bx,by,bw,bh]=c.box,z=Math.min(bh-6,40);body=nest(s,bx+bw/2-z/2,by+bh/2-z/2,z,z)+c.draw(0,.5)+`<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2" stroke-dasharray="5 4"/>`;}
+  else if(p==='on')body=c.draw(0)+nest(s,x,c.top-S+2,S,S);
+  else{const n=nest(s,x-4,70,S+8,S+8);body=(it==='book'?`<g transform="rotate(90 60 94)">${n}</g>`:n)+c.draw(-38);}
+  return `<svg viewBox="0 0 120 122" class="prep"><path d="M4 118h112" stroke="#c9d2dc" stroke-width="3" stroke-linecap="round"/>${body}</svg>`;}
+const prepS=(it,ct,p)=>`The ${it} is ${p} the ${ct}.`;
+const pIC=()=>[pick(Object.keys(ITEM)),pick(Object.keys(CONT)),pick(PREP)];
+const pHint=ct=>`in = drin · on = obendrauf · under = darunter. Schau, wo das Ding beim ${ct} ist.`;
+const P7=[
+ ()=>{const[it,ct,p]=pIC();return T.choice('In, on or under?',PREP,PREP.indexOf(p),{keep:1,img:prepSVG(it,ct,p),hint:pHint(ct),expl:prepS(it,ct,p),label:`Wo: ${it} ${p} ${ct}`});},
+ ()=>{const[it,ct,p]=pIC();return C('Welcher Satz passt zum Bild?',prepS(it,ct,p),PREP.filter(x=>x!==p).map(x=>prepS(it,ct,x)),{img:prepSVG(it,ct,p),hint:pHint(ct),label:`Satz: ${it} ${p} ${ct}`});},
+ ()=>{const[it,ct,p]=pIC();return T.choice(`Tippe auf das Bild: <b>${prepS(it,ct,p)}</b>`,[p,...PREP.filter(x=>x!==p)].map(x=>prepSVG(it,ct,x)),0,{grid:3,hint:pHint(ct),label:`Bild: ${it} ${p} ${ct}`});},
+ ()=>{const[it,ct,p]=pIC();if(!TTS)return T.choice(`Tippe auf das Bild: <b>${prepS(it,ct,p)}</b>`,[p,...PREP.filter(x=>x!==p)].map(x=>prepSVG(it,ct,x)),0,{grid:3,hint:pHint(ct),label:`Bild: ${it} ${p} ${ct}`});
+   return T.choice('🔊 Hör gut zu! Tippe auf das richtige Bild.',[p,...PREP.filter(x=>x!==p)].map(x=>prepSVG(it,ct,x)),0,{say:prepS(it,ct,p),grid:3,hint:pHint(ct),label:`Hören: ${it} ${p} ${ct}`});},
+ ()=>{const[it,ct,p]=pIC(),w=pick(PREP.filter(x=>x!==p)),s=prepS(it,ct,p);return T.order(`Stimmt nicht! <i>„${prepS(it,ct,w)}“</i><br>Schau aufs Bild und baue den richtigen Satz.`,s.split(' '),{img:prepSVG(it,ct,p),sub:'Tippe die Wörter in der richtigen Reihenfolge an.',hint:pHint(ct),label:`Korrigieren: ${it} ${p} ${ct}`});},
+ ()=>{const[it,ct,p]=pIC();return T.type('In, on or under? Schreib das fehlende Wort.',`The ${it} is <u>&nbsp;?&nbsp;</u> the ${ct}.`,[p],{img:prepSVG(it,ct,p),say:prepS(it,ct,p),auto:false,hint:pHint(ct),label:`Schreiben: ${p}`});},
+ ()=>{const[it,ct,p]=pIC();return T.type('Schreib das fehlende Wort. Denk an th!',`The ${it} is ${p} <u>&nbsp;?&nbsp;</u> ${ct}.`,['the'],{img:prepSVG(it,ct,p),say:'the',auto:false,hint:'Man spricht „de“, aber man schreibt t-h-e.',label:'Schreiben: the'});},
+ ()=>{const[it,ct,p]=pIC();return C(`Was heißt <b>${ITEM[it].de} ist ${PDE[p]} ${CONT[ct].de}.</b>`,prepS(it,ct,p),PREP.filter(x=>x!==p).map(x=>prepS(it,ct,x)),{hint:'in = in · on = auf · under = unter',label:`Deutsch→Englisch: ${it} ${p} ${ct}`});}
+];
+const gen7=()=>mk(P7,8);
+
 /* ---------- Lernkarten ---------- */
 const row=(say,cells)=>`<tr class="sp" data-say="${esc(say)}">${cells}<td class="sb">🔊</td></tr>`;
 const tapNote=TTS?'<p class="tipx">Tippe auf eine Zeile, dann hörst du das Wort.</p>':'';
+const inNote='<p class="tipx">Bei <b>in</b> ist der Ranzen oder das Mäppchen durchsichtig gemalt – so siehst du, was drin ist.</p>';
 const LEARN={
  hello:()=>`<div class="lc"><h3>👋 Hello!</h3>${tapNote}<table class="ftab">${[["Hello!",'Hallo!'],["Hi!",'Hi!'],["What's your name?",'Wie heißt du?'],["My name is Sally.",'Ich heiße Sally.'],["How are you?",'Wie geht es dir?'],["I'm fine, thank you.",'Mir geht es gut, danke.'],["How old are you?",'Wie alt bist du?'],["I'm eight.",'Ich bin acht.']].map(p=>row(p[0],`<td><b>${p[0]}</b></td><td>${p[1]}</td>`)).join('')}</table></div>
   <div class="lc"><h3>🕒 Wann sage ich was?</h3><table class="ftab">${[['Good morning!','morgens'],['Good night!','abends, vor dem Schlafen'],['Goodbye! / Bye!','zum Abschied'],['Thank you!','danke']].map(p=>row(p[0],`<td><b>${p[0]}</b></td><td>${p[1]}</td>`)).join('')}</table></div>`,
@@ -370,10 +422,15 @@ const LEARN={
  numbers:()=>`<div class="lc"><h3>🔢 Numbers 0–12</h3>${tapNote}<table class="ftab">${NUM.map((n,i)=>row(n[0],`<td class="pic"><span class="dig">${i}</span></td><td><b>${n[0]}</b></td><td class="aus">„${n[1]}“</td>`)).join('')}</table></div>
   <div class="lc"><h3>⚠️ Achtung beim Schreiben!</h3><ul><li><b>two</b> – mit <b>w</b>: t-w-o</li><li><b>three</b> – mit <b>th</b> und <b>ee</b></li><li><b>five</b> – mit <b>i</b> und <b>e</b> am Ende: f-i-v-e</li><li><b>eight</b> – mit <b>gh</b></li><li><b>nine</b> – nicht wie „nein“!</li><li><b>twelve</b> – mit <b>ve</b> am Ende</li></ul></div>`,
  school:()=>`<div class="lc"><h3>🎒 School things – Schulsachen</h3>${tapNote}<table class="ftab">${SCH.map(s=>row(s[0],`<td class="pic">${sp(s)}</td><td><b>${s[0]}</b><br><span class="aus">„${s[2]}“</span></td><td>${s[1]}</td>`)).join('')}</table></div>
-  <div class="lc"><h3>⚠️ Achtung beim Schreiben!</h3><ul><li><b>pencil</b> – mit <b>c</b>: p-e-n-c-i-l</li><li><b>sharpener</b> – mit <b>sh</b> am Anfang</li><li><b>scissors</b> – mit <b>sc</b> und <b>ss</b></li><li><b>computer</b> – fast wie im Deutschen</li></ul></div>`,
+  <div class="lc"><h3>⚠️ Achtung beim Schreiben!</h3><ul><li><b>pencil</b> – mit <b>c</b>: p-e-n-c-i-l</li><li><b>pencil sharpener</b> – mit <b>sh</b>: sharpener</li><li><b>scissors</b> – mit <b>sc</b> und <b>ss</b>. Man sagt oft <b>a pair of scissors</b> (eine Schere).</li><li><b>computer</b> – fast wie im Deutschen</li></ul></div>`,
  mix:()=>`<div class="lc"><h3>🌈 Farbe + Ding</h3><p>Die Farbe steht <b>vor</b> dem Ding – wie im Deutschen:</p>${[['a red pencil','ein roter Bleistift'],['a blue book','ein blaues Buch'],['an orange ruler','ein orangenes Lineal']].map(p=>`<table class="ftab">${row(p[0],`<td><b>${p[0]}</b></td><td>${p[1]}</td>`)}</table>`).join('')}<div class="merk">Vor <b>orange</b> sagt man <b>an</b>, nicht a!</div></div>
   <div class="lc"><h3>👥 Mehr als eins</h3><p>Bei mehr als einem Ding kommt ein <b>s</b> dran:</p><table class="ftab">${[['one pencil','two pencils'],['one book','three books'],['one ruler','four rulers']].map(p=>row(p[1],`<td>${p[0]}</td><td><b>${p[1]}</b></td>`)).join('')}</table></div>`,
- probe:()=>`<div class="lc"><h3>🏆 Großer English-Test</h3><p>Hier kommen Aufgaben aus allen Welten gemischt: Hello, Colours, Numbers und School things.</p><p>Tipp: Mit 📖 oben rechts kannst du alles nachlesen und anhören.</p></div>`
+ atschool:()=>`<div class="lc"><h3>📝 At school – Sätze</h3>${tapNote}<table class="ftab">${[["I've got a pencil.",'Ich habe einen Bleistift.'],['This is a rubber.','Das ist ein Radiergummi.'],['I go to school.','Ich gehe zur Schule.'],["I'm in class 3c.",'Ich bin in Klasse 3c.'],['My teacher is Mrs Miller.','Meine Lehrerin ist Frau Miller.'],["In my schoolbag I've got a book.",'In meinem Ranzen habe ich ein Buch.'],['I like …','Ich mag …'],["I don't like …",'Ich mag … nicht.']].map(p=>row(p[0],`<td><b>${p[0]}</b></td><td>${p[1]}</td>`)).join('')}</table></div>
+  <div class="lc"><h3>👅 Das „th“</h3><p>Bei <b>th</b> kommt die Zunge kurz zwischen die Zähne.</p><table class="ftab">${[['the','nicht „de“'],['this','nicht „dis“'],['three','nicht „tree“']].map(p=>row(p[0],`<td><b>${p[0]}</b></td><td>${p[1]}</td>`)).join('')}</table></div>
+  <div class="lc"><h3>⚠️ Achtung beim Schreiben!</h3><ul><li><b>schoolbag</b> – school + bag, nicht „skulbäg“</li><li><b>teacher</b> – mit <b>ea</b> und <b>ch</b></li><li><b>go</b> – nur g-o</li><li><b>class</b> – mit <b>c</b> und <b>ss</b></li></ul></div>`,
+ inon:()=>`<div class="lc"><h3>📦 In, on or under?</h3>${tapNote}${inNote}<table class="ftab">${PREP.map(p=>row(prepS('book','schoolbag',p),`<td class="pic">${prepSVG('book','schoolbag',p)}</td><td><b>${p}</b> = ${PDE[p]}<br><span class="aus">${prepS('book','schoolbag',p)}</span></td>`)).join('')}</table></div>
+  <div class="lc"><h3>🧩 So baust du den Satz</h3><p class="ex">The rubber is under the pencil case.</p><p>Vor jedem Ding steht <b>the</b>: <b>The</b> rubber … <b>the</b> pencil case.</p></div>`,
+ probe:()=>`<div class="lc"><h3>🏆 Großer English-Test</h3><p>Hier kommen Aufgaben aus allen Welten gemischt: Hello, Colours, Numbers, School things, At school und In, on or under.</p><p>Tipp: Mit 📖 oben rechts kannst du alles nachlesen und anhören.</p></div>`
 };
 
 const WORLDS=[
@@ -381,8 +438,10 @@ const WORLDS=[
  {id:'colours',ic:'🎨',nm:'Colours',ds:'red, blue, yellow …',gen:gen2},
  {id:'numbers',ic:'🔢',nm:'Numbers',ds:'zero bis twelve',gen:gen3},
  {id:'school',ic:'🎒',nm:'School things',ds:'pencil, ruler, book …',gen:gen4},
+ {id:'atschool',ic:'📝',nm:'At school',ds:"I've got … · This is …",gen:gen6},
+ {id:'inon',ic:'📦',nm:'In, on or under?',ds:'Wo ist das Buch?',gen:gen7},
  {id:'mix',ic:'🌈',nm:'Colours & things',ds:'a red pencil, two books',gen:gen5},
- {id:'probe',ic:'🏆',nm:'Großer English-Test',ds:'Alles gemischt',gen:()=>shuffle([gen1,gen2,gen3,gen4,gen5].flatMap(g=>g().slice(0,2))),wide:1}];
+ {id:'probe',ic:'🏆',nm:'Großer English-Test',ds:'Alles gemischt',gen:()=>shuffle([gen1,gen2,gen3,gen4,gen5,gen6,gen7].flatMap(g=>g().slice(0,2))),wide:1}];
 const WM=Object.fromEntries(WORLDS.map(w=>[w.id,w]));
 
 /* ---------- Ablauf ---------- */
